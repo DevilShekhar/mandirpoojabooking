@@ -19,12 +19,64 @@
                         @endif
                         @if($homeBanner->btn_name)
                             <div class="default-btn slide-btn">
-                                <a class="links" href="{{ $homeBanner->btn_url ?: '#' }}">
-                                    {{ $homeBanner->btn_name }}
+                                <a class="bookapuja" href="{{ $homeBanner->btn_url ?: '#' }}">
+                                   <i class="fa fa-calendar" aria-hidden="true"></i> {{ $homeBanner->btn_name }} <i class="fa fa-arrow-right" aria-hidden="true"></i>
+
                                 </a>
                             </div>
                         @endif
                     </div>
+                <!-- Static Banner Statistics -->
+                    <div class="banner-stats">
+                        <div class="banner-stat-item">
+                            <i class="fa fa-university"></i>
+                            <div>
+                                <strong>10,000+</strong>
+                                <span>Temples</span>
+                            </div>
+                        </div>
+
+                        <div class="banner-stat-item">
+                            <i class="fa fa-leaf"></i>
+                            <div>
+                                <strong>500+</strong>
+                                <span>Puja & Rituals</span>
+                            </div>
+                        </div>
+
+                        <div class="banner-stat-item">
+                            <i class="fa fa-users"></i>
+                            <div>
+                                <strong>5,000+</strong>
+                                <span>Verified Pandits</span>
+                            </div>
+                        </div>
+
+                        <div class="banner-stat-item">
+                            <i class="fa fa-play-circle"></i>
+                            <div>
+                                <strong>Live Darshan</strong>
+                                <span>From Holy Temples</span>
+                            </div>
+                        </div>
+
+                        <div class="banner-stat-item">
+                            <i class="fa fa-gift"></i>
+                            <div>
+                                <strong>Prasad</strong>
+                                <span>& Devotional Store</span>
+                            </div>
+                        </div>
+
+                        <div class="banner-stat-item">
+                            <i class="fa fa-shield"></i>
+                            <div>
+                                <strong>Trusted &</strong>
+                                <span>Secure</span>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             @empty
                 <div class="single-slide align-center-left animation-style-01">
