@@ -3,18 +3,32 @@
 @section('meta_keyword', 'Sri Mandir News, Temple News, Religious News, Spiritual Updates')
 @section('meta_description', 'Stay updated with the latest temple news, religious events, spiritual updates and announcements from Sri Mandir.')
 @section('content')
+<style>
+    .temple-hero{position:relative;min-height:360px;display:flex;align-items:center;overflow:hidden;background-image:url("{{ asset('assets/frontend/assets/images/banner/GoldenTemple.png') }}");background-size:cover;background-position:center 48%;background-repeat:no-repeat}.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,247,235,.92) 0,rgba(255,241,221,.82) 35%,rgba(255,229,190,.2) 68%,rgba(0,0,0,.08) 100%)}
+</style>
+<section class="temple-hero">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="temple-page-header text-center">
+                    <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2 mb-3">
+                        <i class="fa fa-om me-2"></i>
+                        DIVINE EXPERIENCES
+                    </span>
+                    <h1 class="fw-bold text-dark mb-3">
+                       Sri Mandir 
+                        <span class="text-danger">News</span>
+                    </h1>
+                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                       Stay connected with the latest temple news, spiritual updates  and religious announcements.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 <div class="news-page">
     <div class="container">
-        <div class="news-section-header">
-            <span class="section-subtitle">
-                <i class="fa fa-book-open"></i> News & Updates
-            </span>
-            <h2>Sri Mandir News</h2>
-            <p>
-                Stay connected with the latest temple news, spiritual updates
-                and religious announcements.
-            </p>
-        </div>
+        
         <div class="row">
             @forelse($news as $item)
                 <div class="col-lg-4 col-md-6 mb-4">

@@ -285,12 +285,7 @@
                         </div>
                     </div>
 
-                    @if(isset($sanatan->creator) && $sanatan->creator && $sanatan->creator->email)
-                        <div class="sanatan-creator-detail">
-                            <i class="fa fa-envelope-o"></i>
-                            <span>{{ $sanatan->creator->email }}</span>
-                        </div>
-                    @endif
+                    
 
                     @if(isset($sanatan->creator) && $sanatan->creator && $sanatan->creator->created_at)
                         <div class="sanatan-creator-detail">
