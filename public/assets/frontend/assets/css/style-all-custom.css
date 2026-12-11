@@ -250,8 +250,8 @@ textarea {
 /*----------------------------------------*/
 button.li-btn {
     border: none;
-    background: #ea0505;
-    color: #fff;
+    background: #f3af4b;
+    color: #000;
     font-size: 20px;
     width: 45px;
     border-radius: 0 2px 2px 0;
@@ -1556,7 +1556,7 @@ textarea:focus {
     background: #fff;
     border-radius: 5px;
     border: 1px solid #e1e1e1;
-    min-width: 638px;
+    min-width: 380px;
     height: 45px;
     float: left;
 }
@@ -1854,32 +1854,16 @@ textarea:focus {
     background: #ea0505;
     color: #ffffff;
 }
-/*Header Bottom Menu*/
-.header-bottom {
-    background: #ea0505;
-}
+
+
 .hb-menu > nav > ul {
     position: relative;
-    background: #ea0505;
 }
-.hb-menu nav > ul > li {
-    display: inline-block;
-    position: relative;
-    padding-right: 40px;
-    transition: all 0.3s ease-in-out;
-}
-.hb-menu nav > ul > li > a {
-    display: flex;
-    color: #fff;
-    text-transform: uppercase;
-    font-size: 14px;
-    line-height: 35px;
-    font-weight: 500;
-    padding: 8px 0;
-}
+
 .hb-menu-2 nav > ul > li > a {
     display: flex;
     color: #242424;
+    background: #000;
     text-transform: uppercase;
     font-size: 14px;
     line-height: 35px;
@@ -1888,7 +1872,8 @@ textarea:focus {
 }
 .hb-menu nav > ul > li:hover > a,
 .hb-menu nav > ul > li:hover > a::after {
-    color: #ffffff;
+    color: #200a2e;
+   
 }
 
 .hb-menu nav > ul > li:nth-child(n + 5) > a::after {
@@ -2157,16 +2142,16 @@ textarea:focus {
 }
 .slider-content {
     position: absolute;
-    padding-left: 58px;
+    padding-left: 130px;
 }
 .slider-content > h5 {
     font-weight: 400;
-    line-height: 25px;
+    line-height: 20px;
     text-transform: capitalize;
-    max-width: 500px;
-    margin-bottom: 10px;
+    max-width: 324px;
+    margin-bottom: 15px;
     color: #fff;
-    font-size: 16px;
+    font-size: 13px;
 }
 .slider-content > h5 > span {
     color: #e80f0f;
@@ -2175,9 +2160,9 @@ textarea:focus {
     font-size: 40px;
     font-weight: 400;
     text-transform: capitalize;
-    max-width: 400px;
+    max-width: 440px;
     margin-bottom: 20px;
-    color: #fff;
+    color: #fdf1cc;
 }
 .slider-content > h3 {
     font-size: 18px;
@@ -6235,8 +6220,8 @@ span.required {
 
 .full-screen-slider .single-slide {
     width: 100%;
-    height: 80vh;
-    min-height: 80vh;
+    height: 70vh;
+    min-height: 70vh;
 
     background-size: cover;
     background-position: center center;
@@ -8971,7 +8956,8 @@ span.required {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 5px;
+    margin-top: 25px;
 }
 
 .header-top-right .ht-menu > li {
@@ -10586,5 +10572,148 @@ nav.temple-pagination {
 
     .news-pagination .li-pagination-box {
         gap: 5px;
+    }
+}
+
+/* Header Navigation Menu */
+.hb-menu nav > ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+
+
+
+
+/* Dropdown alignment */
+.hb-menu nav > ul > li.dropdown-holder > a {
+    gap: 8px;
+}
+
+/* Mobile responsive */
+@media (max-width: 991px) {
+    .hb-menu nav > ul {
+        display: block;
+    }
+
+    .hb-menu nav > ul > li > a {
+        justify-content: flex-start;
+    }
+}
+
+.bookapuja {
+    background: #eead3b none repeat scroll 0 0;
+    color: #000;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    height: 40px;
+    line-height: 40px;
+    position: relative;
+    transition: all 0.3s ease-in-out 0s;
+    width: 170px;
+    text-align: center;
+    border-radius: 50px;
+}
+
+
+/* Banner Statistics */
+.single-slide {
+    position: relative;
+}
+.banner-stats {
+    position: absolute;
+    bottom: 12px;
+    left: 5%;
+    width: 90%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 12px;
+    padding: 13px 15px;
+    background: rgba(111, 62, 142, 0.45);
+    border: 1px solid #ffc107;
+    border-radius: 20px;
+    background-clip: padding-box;
+    position: absolute;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+}
+
+.banner-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: #fff;
+}
+
+.banner-stat-item i {
+    font-size: 25px;
+    color: #ffc65b;
+    flex-shrink: 0;
+}
+
+.banner-stat-item div {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.banner-stat-item strong {
+    color: #ffd477;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.banner-stat-item span {
+    color: #fff;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+    .banner-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px 25px;
+        padding: 12px;
+    }
+
+    .banner-stat-item {
+        width: 28%;
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .banner-stats {
+        bottom: 8px;
+        left: 3%;
+        width: 94%;
+        gap: 10px 5px;
+        padding: 10px 5px;
+    }
+
+    .banner-stat-item {
+        width: 31%;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .banner-stat-item i {
+        font-size: 17px;
+    }
+
+    .banner-stat-item strong {
+        font-size: 10px;
+    }
+
+    .banner-stat-item span {
+        font-size: 9px;
+        white-space: normal;
     }
 }
