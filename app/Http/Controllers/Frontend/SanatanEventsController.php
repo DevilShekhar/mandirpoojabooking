@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 
 class SanatanEventsController extends Controller
 {
+    
     public function index(Request $request)
     {
         $query = Sanatan::where('status', 1);
@@ -23,7 +24,72 @@ class SanatanEventsController extends Controller
             $query->where('created_by', $request->created_by);
         }
 
-        $sanatans = $query->latest()->paginate(9)->withQueryString();
+        /*
+        |--------------------------------------------------------------------------
+        | Get All Available Languages
+        |--------------------------------------------------------------------------
+        */
+
+        $languageOptions = Sanatan::where('status', 1)
+            ->whereNotNull('language')
+            ->pluck('language')
+            ->flatMap(function ($languages) {
+                return $this->decodeLanguages($languages);
+            })
+            ->filter()
+            ->map(function ($language) {
+                return trim($language);
+            })
+            ->filter()
+            ->unique(function ($language) {
+                return strtolower($language);
+            })
+            ->sort()
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Language Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('language')) {
+
+            $selectedLanguage = trim($request->language);
+
+            $matchingIds = Sanatan::where('status', 1)
+                ->whereNotNull('language')
+                ->get(['id', 'language'])
+                ->filter(function ($sanatan) use ($selectedLanguage) {
+
+                    $languages = $this->decodeLanguages(
+                        $sanatan->language
+                    );
+
+                    return collect($languages)->contains(function ($language) use ($selectedLanguage) {
+                        return strcasecmp(trim($language), $selectedLanguage) === 0;
+                    });
+                })
+                ->pluck('id');
+
+            $query->whereIn('id', $matchingIds);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pagination
+        |--------------------------------------------------------------------------
+        */
+
+        $sanatans = $query->latest()
+            ->paginate(9)
+            ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Program Types
+        |--------------------------------------------------------------------------
+        */
 
         $programTypes = Sanatan::where('status', 1)
             ->whereNotNull('program_type')
@@ -31,6 +97,12 @@ class SanatanEventsController extends Controller
             ->distinct()
             ->orderBy('program_type')
             ->pluck('program_type');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Creators
+        |--------------------------------------------------------------------------
+        */
 
         $creatorIds = Sanatan::where('status', 1)
             ->whereNotNull('created_by')
@@ -40,6 +112,12 @@ class SanatanEventsController extends Controller
         $creators = User::whereIn('id', $creatorIds)
             ->orderBy('name')
             ->get(['id', 'name']);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Creator Names
+        |--------------------------------------------------------------------------
+        */
 
         $usersById = User::whereIn(
             'id',
@@ -51,6 +129,7 @@ class SanatanEventsController extends Controller
 
         $sanatans->getCollection()->transform(
             function ($sanatan) use ($usersById) {
+
                 $sanatan->languages = $this->decodeLanguages(
                     $sanatan->language
                 );
@@ -62,11 +141,21 @@ class SanatanEventsController extends Controller
             }
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | AJAX Response
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->ajax()) {
+
             return response()->json([
+
                 'events' => $sanatans->getCollection()->map(
                     function ($sanatan) {
+
                         return [
+
                             'id' => $sanatan->id,
                             'name' => $sanatan->name,
                             'slug' => $sanatan->slug,
@@ -96,6 +185,7 @@ class SanatanEventsController extends Controller
                             ),
 
                             'languages' => $sanatan->languages,
+
                             'creator_name' => $sanatan->creator_name,
 
                             'detail_url' => route(
@@ -107,25 +197,35 @@ class SanatanEventsController extends Controller
                                 'frontend.sanatanevents.buy',
                                 $sanatan->slug
                             ),
+
                         ];
                     }
                 )->values(),
 
                 'pagination' => [
+
                     'current_page' => $sanatans->currentPage(),
                     'last_page' => $sanatans->lastPage(),
                     'total' => $sanatans->total(),
                     'from' => $sanatans->firstItem(),
                     'to' => $sanatans->lastItem(),
+
                 ],
+
             ]);
         }
 
         return view(
             'frontend.sanatanevents.index',
-            compact('sanatans', 'programTypes', 'creators')
+            compact(
+                'sanatans',
+                'programTypes',
+                'creators',
+                'languageOptions'
+            )
         );
     }
+
 
     public function buy(string $slug)
     {

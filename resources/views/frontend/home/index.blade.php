@@ -126,7 +126,7 @@
                             </div>
                             <div class="temple-content">
                                 <span class="temple-location">
-                                    <i class="fa fa-map-marker"></i>
+                                    <i class="fa fa-map-marker" aria-hidden="true"></i>
                                     {{ $temple->city->name ?? '' }},
                                     {{ $temple->state->name ?? '' }}
                                 </span>

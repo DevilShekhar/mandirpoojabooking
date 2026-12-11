@@ -1,13 +1,32 @@
 @extends('frontend.layouts.app')
 @section('content')
-<section class="our-puja-section py-5">
+<style>
+    .temple-hero{position:relative;min-height:360px;display:flex;align-items:center;overflow:hidden;background-image:url("{{ asset('assets/frontend/assets/images/banner/GoldenTemple.png') }}");background-size:cover;background-position:center 48%;background-repeat:no-repeat}.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,247,235,.92) 0,rgba(255,241,221,.82) 35%,rgba(255,229,190,.2) 68%,rgba(0,0,0,.08) 100%)}
+</style>
+<section class="temple-hero">
     <div class="container">
         <div class="row mb-4">
-            <div class="col-12 text-center">
-                <h2 class="our-puja-title">Our Sacred Pujas</h2>
-                <p class="our-puja-subtitle">Discover sacred rituals and book a puja for divine blessings.</p>
+            <div class="col-12">
+                <div class="temple-page-header text-center">
+                    <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2 mb-3">
+                        <i class="fa fa-om me-2"></i>
+                        DIVINE EXPERIENCES
+                    </span>
+                    <h1 class="fw-bold text-dark mb-3">
+                        Our Sacred Pujas
+                        <span class="text-danger">Pujas</span>
+                    </h1>
+                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                       Discover sacred rituals and book a puja for divine blessings.
+                    </p>
+                </div>
             </div>
         </div>
+    </div>
+</section>
+<section class="our-puja-section py-5">
+    <div class="container">
+        
         <div class="row">
             <div class="col-lg-3 col-md-4 mb-4">
                 <div class="puja-filter-card">

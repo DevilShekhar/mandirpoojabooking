@@ -1195,9 +1195,9 @@
     @stack('scripts')
     <!-- WhatsApp Floating Button -->
     <a href="https://wa.me/919767555737?text=Hello%20METAVERSE%20INFO,%20I%20would%20like%20to%20know%20more%20about%20your%20products."
-        class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"
-       title="Chat with us on WhatsApp">
-        <i class="fa fa-whatsapp"></i>
+        class="whatsapp-float" target="_blank"  rel="noopener noreferrer"  aria-label="Chat with us on WhatsApp"
+        title="Chat with us on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
     </a>
 </body>
 
