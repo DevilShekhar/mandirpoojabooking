@@ -11,11 +11,18 @@ use Illuminate\Support\Str;
 
 class SanatanController extends Controller
 {
-public function index()
-{
-    $sanatans = Sanatan::where('created_by', Auth::id())->latest()->get();
-    return view('admin.sanatans.index', compact('sanatans'));
-}
+    public function index()
+    {
+        $user = Auth::user();
+        $query = Sanatan::query();
+        // Super Admin and Admin can view all records
+        if (!$user->hasAnyRole(['Super Admin', 'Admin'])) {
+            // Other users can view only their own records
+            $query->where('created_by', $user->id);
+        }
+        $sanatans = $query->latest()->get();
+        return view('admin.sanatans.index', compact('sanatans'));
+    }
 
     public function create()
     {

@@ -139,7 +139,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse($registrations as $registration)
+                                    @foreach($registrations as $registration)
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>
@@ -217,11 +217,7 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="9" class="text-center py-4">No temple registrations found.</td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
@@ -236,7 +232,8 @@
 @push('scripts')
 <script>
 $(document).ready(function () {
-    if ($.fn.DataTable && !$.fn.DataTable.isDataTable('#table-1')) {
+    // Same DataTables initialization as Puja Categories.
+    if ($.fn.DataTable) {
         $('#table-1').DataTable({
             ordering: true,
             order: [],
@@ -255,14 +252,15 @@ $(document).ready(function () {
                 }
             ],
             language: {
-                search: 'Search:',
-                searchPlaceholder: 'Search registrations...',
                 emptyTable: 'No temple registrations found.',
                 zeroRecords: 'No matching registrations found.'
             }
         });
+    } else {
+        console.error('DataTables is not loaded.');
     }
 
+    // Approve confirmation.
     $('.approve-registration-form').on('submit', function (e) {
         e.preventDefault();
         let form = this;
@@ -283,6 +281,7 @@ $(document).ready(function () {
         });
     });
 
+    // Reject confirmation.
     $('.reject-registration-form').on('submit', function (e) {
         e.preventDefault();
         let form = this;

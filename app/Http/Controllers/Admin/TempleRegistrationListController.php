@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -17,36 +18,41 @@ class TempleRegistrationListController extends Controller
     
     public function index(Request $request)
     {
-        $query = DB::table('temple_user as tu')
+        $user = Auth::user();
+        $baseQuery = DB::table('temple_user as tu')
             ->join('users as u', 'u.id', '=', 'tu.user_id')
             ->join('temples as t', 't.id', '=', 'tu.temple_id')
             ->leftJoin('countries as co', 'co.id', '=', 't.country_id')
             ->leftJoin('states as s', 's.id', '=', 't.state_id')
             ->leftJoin('districts as d', 'd.id', '=', 't.district_id')
-            ->leftJoin('cities as c', 'c.id', '=', 't.city_id')
-            ->select(
-                'tu.id as registration_id',
-                'tu.user_id as registered_user_id',
-                'tu.temple_id',
-                'tu.approval_status',
-                'tu.created_at as registration_date',
-                'u.id as user_id',
-                'u.name as manager_name',
-                'u.email',
-                'u.phone',
-                'u.status as user_status',
-                't.name as temple_name',
-                't.temple_code',
-                't.address',
-                't.status as temple_status',
-                't.is_verified',
-                't.created_by as temple_created_by',
-                't.updated_by as temple_updated_by',
-                'co.name as country_name',
-                's.name as state_name',
-                'd.name as district_name',
-                'c.name as city_name'
-            );
+            ->leftJoin('cities as c', 'c.id', '=', 't.city_id');
+        if (!$user->hasAnyRole(['Super Admin', 'Admin'])) {
+            $baseQuery->where('t.created_by', $user->id);
+        }
+        $query = clone $baseQuery;
+        $query->select(
+            'tu.id as registration_id',
+            'tu.user_id as registered_user_id',
+            'tu.temple_id',
+            'tu.approval_status',
+            'tu.created_at as registration_date',
+            'u.id as user_id',
+            'u.name as manager_name',
+            'u.email',
+            'u.phone',
+            'u.status as user_status',
+            't.name as temple_name',
+            't.temple_code',
+            't.address',
+            't.status as temple_status',
+            't.is_verified',
+            't.created_by as temple_created_by',
+            't.updated_by as temple_updated_by',
+            'co.name as country_name',
+            's.name as state_name',
+            'd.name as district_name',
+            'c.name as city_name'
+        );
 
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
@@ -71,19 +77,19 @@ class TempleRegistrationListController extends Controller
             ->orderByDesc('tu.created_at')
             ->get();
 
-        $totalCount = DB::table('temple_user')->count();
+        $totalCount = (clone $baseQuery)->count('tu.id');
 
-        $pendingCount = DB::table('temple_user')
-            ->where('approval_status', 'pending')
-            ->count();
+        $pendingCount = (clone $baseQuery)
+            ->where('tu.approval_status', 'pending')
+            ->count('tu.id');
 
-        $approvedCount = DB::table('temple_user')
-            ->where('approval_status', 'approved')
-            ->count();
+        $approvedCount = (clone $baseQuery)
+            ->where('tu.approval_status', 'approved')
+            ->count('tu.id');
 
-        $rejectedCount = DB::table('temple_user')
-            ->where('approval_status', 'rejected')
-            ->count();
+        $rejectedCount = (clone $baseQuery)
+            ->where('tu.approval_status', 'rejected')
+            ->count('tu.id');
 
         return view('admin.temple-registrations.index', compact(
             'registrations',
@@ -93,7 +99,7 @@ class TempleRegistrationListController extends Controller
             'rejectedCount'
         ));
     }
-
+    
 
     public function approve($registrationId)
     {
