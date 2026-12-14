@@ -849,6 +849,183 @@
                 </div>
             </div>
         </section>
+    @elseif(auth()->user()->hasRole('Darshan Verification Officer'))
+        <section class="section">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h4 class="font-weight-bold">Darshan Verification Officer Dashboard</h4>
+                    <p class="text-muted">
+                        Welcome back, {{ auth()->user()->name }}.
+                        Manage and verify ticket bookings for your assigned temple.
+                    </p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                    <div class="card card-statistic-1">
+                        <div class="card-icon l-bg-purple">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div class="card-wrap">
+                            <div class="padding-20">
+                                <div class="text-right">
+                                    <h3 class="font-light mb-0">
+                                        {{ $ticketBookingCount ?? 0 }}
+                                    </h3>
+                                    <span class="text-muted">Total Ticket Bookings</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                    <div class="card card-statistic-1">
+                        <div class="card-icon l-bg-green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="card-wrap">
+                            <div class="padding-20">
+                                <div class="text-right">
+                                    <h3 class="font-light mb-0">
+                                        {{ $ticketConfirmedCount ?? 0 }}
+                                    </h3>
+                                    <span class="text-muted">Confirmed Bookings</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                    <div class="card card-statistic-1">
+                        <div class="card-icon l-bg-red">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="card-wrap">
+                            <div class="padding-20">
+                                <div class="text-right">
+                                    <h3 class="font-light mb-0">
+                                        {{ $ticketCancelledCount ?? 0 }}
+                                    </h3>
+                                    <span class="text-muted">Cancelled Bookings</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                    <div class="card card-statistic-1">
+                        <div class="card-icon l-bg-green">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="card-wrap">
+                            <div class="padding-20">
+                                <div class="text-right">
+                                    <h3 class="font-light mb-0">
+                                        {{ $ticketCompletedCount ?? 0 }}
+                                    </h3>
+                                    <span class="text-muted">Completed Bookings</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-ticket-alt mr-2"></i>
+                        My Recent Ticket Bookings
+                    </h4>
+                    <a href="{{ route('admin.tickit-booking-history') }}" class="btn btn-primary btn-sm">
+                        View All
+                        <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Booking Reference</th>
+                                    <th>Booking Date</th>
+                                    <th>Booking Time</th>
+                                    <th>Price</th>
+                                    <th>Payment Status</th>
+                                    <th>Booking Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($ticketBookings ?? [] as $booking)
+                                    <tr>
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td>
+                                            <strong>
+                                                {{ $booking->booking_reference ?? '-' }}
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            {{ $booking->booking_date
+                                                ? \Carbon\Carbon::parse($booking->booking_date)->format('d M Y')
+                                                : '-' }}
+                                        </td>
+                                        <td>
+                                            {{ $booking->booking_time
+                                                ? \Carbon\Carbon::parse($booking->booking_time)->format('h:i A')
+                                                : '-' }}
+                                        </td>
+                                        <td>
+                                            <strong>
+                                                ₹{{ number_format((float) $booking->price, 2) }}
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            @if($booking->payment_status === 'paid')
+                                                <span class="badge badge-success">Paid</span>
+                                            @elseif($booking->payment_status === 'refunded')
+                                                <span class="badge badge-info">Refunded</span>
+                                            @else
+                                                <span class="badge badge-warning">
+                                                    {{ ucfirst($booking->payment_status ?? 'Pending') }}
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @php
+                                                $statusColors = [
+                                                    'confirmed' => 'success',
+                                                    'completed' => 'primary',
+                                                    'cancelled' => 'danger',
+                                                    'cancel_requested' => 'warning',
+                                                    'not_reached' => 'secondary',
+                                                ];
+                                                $status = $booking->booking_status ?? 'pending';
+                                                $statusColor = $statusColors[$status] ?? 'secondary';
+                                            @endphp
+                                            <span class="badge badge-{{ $statusColor }}">
+                                                {{ ucfirst(str_replace('_', ' ', $status)) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5">
+                                            <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                                            <h6 class="font-weight-bold">
+                                                No Ticket Bookings Found
+                                            </h6>
+                                            <p class="text-muted mb-0">
+                                                No ticket bookings are available for your assigned temple.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
     @elseif(auth()->user()->hasRole('Event Creator'))
         <section class="section">
             <div class="row mb-4">
@@ -941,7 +1118,6 @@
                         </div>
                     </div>
                 </div>
-                {{-- Completed Event Bookings Count --}}
             <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                 <div class="card card-statistic-1">
                     <div class="card-icon l-bg-green">
@@ -963,8 +1139,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Completed Event Booking Amount --}}
             <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                 <div class="card card-statistic-1">
                     <div class="card-icon l-bg-purple">
@@ -1695,7 +1869,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-purple">
                             <i class="fas fa-user-tie"></i>
@@ -1716,7 +1890,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-purple">
                             <i class="fas fa-newspaper"></i>
@@ -1734,7 +1908,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-purple">
                             <i class="fas fa-praying-hands"></i>
@@ -1751,7 +1925,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-green"><i class="fas fa-check-circle"></i></div>
                         <div class="card-wrap"><div class="padding-20"><div class="text-right">
@@ -1760,7 +1934,7 @@
                         </div></div></div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-orange"><i class="fas fa-times-circle"></i></div>
                         <div class="card-wrap"><div class="padding-20"><div class="text-right">
@@ -1769,7 +1943,7 @@
                         </div></div></div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-red"><i class="fas fa-calendar-times"></i></div>
                         <div class="card-wrap"><div class="padding-20"><div class="text-right">
@@ -1778,7 +1952,7 @@
                         </div></div></div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-orange"><i class="fas fa-calendar-times"></i></div>
                         <div class="card-wrap">
@@ -1791,7 +1965,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                          <div class="card-icon l-bg-orange">
                             <i class="fa fa-ticket-alt"></i>
@@ -2691,19 +2865,40 @@
                 'icon' => 'fa-images',
                 'color' => 'purple',
                 'url' => route('home-banners.index')
-            ],
-            [
-                'title' => 'Sanatan Events',
-                'value' => $dateWiseCounts['sanatan_events'] ?? $sanatanEventCount ?? 0,
-                'icon' => 'fa-calendar-alt',
-                'color' => 'blue',
-                'url' => route('admin.sanatan-events.index')
-            ],
+            ],            
             [
                 'title' => 'Total Ticket Bookings',
-                'value' => $dateWiseCounts['ticket_bookings'] ?? $ticketPaidCount ?? 0,
+                'value' => $dateWiseCounts['ticket_bookings'] ?? $ticketBookingCount ?? 0,
                 'icon' => 'fa-ticket-alt',
                 'color' => 'blue',
+                'url' => route('admin.my-tickit-booking')
+            ],
+            [
+                'title' => 'Confirmed Ticket Bookings',
+                'value' => $dateWiseCounts['ticket_confirmed'] ?? $ticketConfirmedCount ?? 0,
+                'icon' => 'fa-calendar-check',
+                'color' => 'green',
+                'url' => route('admin.my-tickit-booking')
+            ],
+            [
+                'title' => 'Completed Ticket Bookings',
+                'value' => $dateWiseCounts['ticket_completed'] ?? $ticketCompletedCount ?? 0,
+                'icon' => 'fa-check-circle',
+                'color' => 'purple',
+                'url' => route('admin.my-tickit-booking')
+            ],
+            [
+                'title' => 'Not Reached Ticket Bookings',
+                'value' => $dateWiseCounts['ticket_not_reached'] ?? $ticketNotReachedCount ?? 0,
+                'icon' => 'fa-phone-slash',
+                'color' => 'orange',
+                'url' => route('admin.my-tickit-booking')
+            ],
+            [
+                'title' => 'Cancelled Ticket Bookings',
+                'value' => $dateWiseCounts['ticket_cancelled'] ?? $ticketCancelledCount ?? 0,
+                'icon' => 'fa-times-circle',
+                'color' => 'red',
                 'url' => route('admin.my-tickit-booking')
             ],
             [
@@ -2791,6 +2986,56 @@
                 'url' => route('pujas.index')
             ],
             [
+            'title' => 'Confirmed Puja Bookings',
+            'value' => $dateWiseCounts['puja_confirmed'] ?? $pujaConfirmedCount ?? 0,
+            'icon' => 'fa-calendar-check',
+            'color' => 'blue',
+            'url' => route('booking-puja-order.index')
+        ],
+        [
+            'title' => 'Completed Puja Bookings',
+            'value' => $dateWiseCounts['puja_completed'] ?? $pujaCompletedCount ?? 0,
+            'icon' => 'fa-check-circle',
+            'color' => 'green',
+            'url' => route('booking-puja-order-completed')
+        ],
+        [
+            'title' => 'Not Reached Puja Bookings',
+            'value' => $dateWiseCounts['puja_not_reached'] ?? $pujaNotReachedCount ?? 0,
+            'icon' => 'fa-phone-slash',
+            'color' => 'orange',
+            'url' => route('booking-puja-order.not-reached')
+        ],
+        [
+            'title' => 'Cancelled Puja Bookings',
+            'value' => $dateWiseCounts['puja_status_cancelled'] ?? $pujaStatusCancelledCount ?? 0,
+            'icon' => 'fa-times-circle',
+            'color' => 'red',
+            'url' => route('booking-puja-order.cancelled')
+        ],
+        [
+                'title' => 'Successful Puja Bookings',
+                'value' => $dateWiseCounts['successful_puja_bookings'] ?? $successfulPujaBookingCount ?? 0,
+                'icon' => 'fa-check-circle',
+                'color' => 'green',
+                'url' => route('booking-puja-order.successful')
+            ],
+            [
+                'title' => 'Failed Puja Payments',
+                'value' => $dateWiseCounts['failed_puja_payments'] ?? $failedPujaPaymentCount ?? 0,
+                'icon' => 'fa-times-circle',
+                'color' => 'red',
+                'url' => route('booking-puja-order.failed')
+            ],
+            [
+                'title' => 'Sanatan Events',
+                'value' => $dateWiseCounts['sanatan_events'] ?? $sanatanEventCount ?? 0,
+                'icon' => 'fa-calendar-alt',
+                'color' => 'blue',
+                'url' => route('admin.sanatan-events.index')
+            ],
+            
+            [
                 'title' => 'Sanatan Event Bookings',
                 'value' => $dateWiseCounts['sanatan_event_bookings'] ?? $sanatanEventBookingCount ?? 0,
                 'icon' => 'fa-calendar-check',
@@ -2818,27 +3063,7 @@
                 'color' => 'red',
                 'url' => route('customer.sanatan-event-bookings.cancelled')
             ],
-            [
-                'title' => 'Successful Puja Bookings',
-                'value' => $dateWiseCounts['successful_puja_bookings'] ?? $successfulPujaBookingCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'green',
-                'url' => route('booking-puja-order.successful')
-            ],
-            [
-                'title' => 'Failed Puja Payments',
-                'value' => $dateWiseCounts['failed_puja_payments'] ?? $failedPujaPaymentCount ?? 0,
-                'icon' => 'fa-times-circle',
-                'color' => 'red',
-                'url' => route('booking-puja-order.failed')
-            ],
-            [
-                'title' => 'Cancelled Puja Bookings',
-                'value' => $dateWiseCounts['cancelled_puja_bookings'] ?? $cancelledPujaBookingCount ?? 0,
-                'icon' => 'fa-ban',
-                'color' => 'orange',
-                'url' => route('booking-puja-order.cancelled')
-            ],
+            
             [
                 'title' => 'Total Online Puja',
                 'value' => $dateWiseCounts['online_pujas'] ?? $onlinePujaCount ?? 0,
