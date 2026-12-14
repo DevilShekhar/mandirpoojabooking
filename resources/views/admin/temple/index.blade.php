@@ -13,9 +13,6 @@
                     <div class="card-header">
                         <h4>Temple Management</h4>
                         <div class="card-header-action">
-                            <a href="{{ route('temples.create') }}" class="btn btn-primary">
-                                <i class="fas fa-plus"></i> Add Temple
-                            </a>
                         </div>
                     </div>
 
@@ -99,11 +96,14 @@
 
                                     <td>
                                         <div class="d-flex">
+                                            @can('temples.edit')
                                             <a href="{{ route('temples.edit', $temple->id) }}"
                                                 class="btn btn-sm btn-primary mr-1"
                                                 title="Edit">
                                                 <i class="fas fa-edit"></i>
                                             </a>
+                                            @endcan
+                                            @can('temples.delete')
 
                                             <form action="{{ route('temples.destroy', $temple->id) }}"
                                                 method="POST"
@@ -117,6 +117,7 @@
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </form>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>
