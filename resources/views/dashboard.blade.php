@@ -861,7 +861,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-purple">
                             <i class="fas fa-calendar-alt"></i>
@@ -882,7 +882,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-green">
                             <i class="fas fa-check-circle"></i>
@@ -901,7 +901,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-orange">
                             <i class="fas fa-calendar-times"></i>
@@ -920,7 +920,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                     <div class="card card-statistic-1">
                         <div class="card-icon l-bg-blue">
                             <i class="fas fa-calendar-check"></i>
@@ -942,7 +942,7 @@
                     </div>
                 </div>
                 {{-- Completed Event Bookings Count --}}
-            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+            <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                 <div class="card card-statistic-1">
                     <div class="card-icon l-bg-green">
                         <i class="fas fa-check-circle"></i>
@@ -965,7 +965,7 @@
             </div>
 
             {{-- Completed Event Booking Amount --}}
-            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
+            <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
                 <div class="card card-statistic-1">
                     <div class="card-icon l-bg-purple">
                         <i class="fas fa-rupee-sign"></i>
@@ -2700,6 +2700,13 @@
                 'url' => route('admin.sanatan-events.index')
             ],
             [
+                'title' => 'Total Ticket Bookings',
+                'value' => $dateWiseCounts['ticket_bookings'] ?? $ticketPaidCount ?? 0,
+                'icon' => 'fa-ticket-alt',
+                'color' => 'blue',
+                'url' => route('admin.my-tickit-booking')
+            ],
+            [
                 'title' => 'Temple Registrations',
                 'value' => $dateWiseCounts['temple_registrations'] ?? $templeRegistrationCount ?? 0,
                 'icon' => 'fa-place-of-worship',
@@ -2725,6 +2732,20 @@
                 'value' => $dateWiseCounts['users'] ?? $totalUsersCount ?? 0,
                 'icon' => 'fa-users',
                 'color' => 'purple',
+                'url' => route('admin.users.index')
+            ],
+            [
+                'title' => 'Active Users',
+                'value' => $dateWiseCounts['active_users'] ?? $activeUsersCount ?? 0,
+                'icon' => 'fa-user-check',
+                'color' => 'green',
+                'url' => route('admin.users.index')
+            ],
+            [
+                'title' => 'Inactive Users',
+                'value' => $dateWiseCounts['inactive_users'] ?? $inactiveUsersCount ?? 0,
+                'icon' => 'fa-user-times',
+                'color' => 'red',
                 'url' => route('admin.users.index')
             ],
             [
@@ -2775,6 +2796,27 @@
                 'icon' => 'fa-calendar-check',
                 'color' => 'purple',
                 'url' => route('customer.sanatan-event-bookings.index')
+            ],
+            [
+                'title' => 'Confirmed Event Bookings',
+                'value' => $dateWisePayments['event']['confirmed_count'] ?? $eventConfirmedCount ?? 0,
+                'icon' => 'fa-calendar-check',
+                'color' => 'green',
+                'url' => route('customer.sanatan-event-bookings.confirmed')
+            ],
+            [
+                'title' => 'Completed Event Bookings',
+                'value' => $dateWisePayments['event']['completed_count'] ?? $eventCompletedCount ?? 0,
+                'icon' => 'fa-check-circle',
+                'color' => 'green',
+                'url' => route('customer.sanatan-event-bookings.completed')
+            ],
+            [
+                'title' => 'Cancelled Event Bookings',
+                'value' => $dateWisePayments['event']['cancelled_count'] ?? $eventCancelledCount ?? 0,
+                'icon' => 'fa-calendar-times',
+                'color' => 'red',
+                'url' => route('customer.sanatan-event-bookings.cancelled')
             ],
             [
                 'title' => 'Successful Puja Bookings',

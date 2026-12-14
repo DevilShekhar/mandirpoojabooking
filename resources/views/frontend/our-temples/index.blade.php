@@ -324,7 +324,7 @@
                 <div id="templeResults">
                     <div class="row g-4">
                         @forelse($temples as $temple)
-                            <div class="col-xl-4 col-lg-6 col-md-12 col-sm-6">
+                            <div class="col-xl-4 col-lg-6 col-md-12 col-sm-6 mb-4">
                                 <div class="temple-directory-card h-100 bg-white rounded-4 shadow-sm overflow-hidden">
                                     <div class="temple-directory-image position-relative overflow-hidden">
                                         <a href="{{ route('frontend.our-temple.show', $temple->slug) }}">
@@ -584,7 +584,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 temple.state
             ].filter(Boolean).map(escapeHtml).join(', ');
             html += `
-                <div class="col-xl-4 col-lg-6 col-md-12 col-sm-6">
+                <div class="col-xl-4 col-lg-6 col-md-12 col-sm-6 mb-4">
                     <div class="temple-directory-card h-100 bg-white rounded-4 shadow-sm overflow-hidden">
                         <div class="temple-directory-image position-relative overflow-hidden">
                             <a href="${url}">
