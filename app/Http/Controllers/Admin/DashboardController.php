@@ -108,6 +108,14 @@ class DashboardController extends Controller
         $ticketPaidAmount = 0;
         $ticketCancelledCount = 0;
         $ticketCancelledAmount = 0;
+        $ticketConfirmedCount = 0;
+        $ticketCompletedCount = 0;
+        $ticketNotReachedCount = 0;
+        // Puja booking status counts
+        $pujaConfirmedCount = 0;
+        $pujaCompletedCount = 0;
+        $pujaNotReachedCount = 0;
+        $pujaStatusCancelledCount = 0;
 
         $eventPaidCount = 0;
         $eventPaidAmount = 0;
@@ -192,33 +200,21 @@ class DashboardController extends Controller
             $ticketBookingCount = DB::query()->fromSub(clone $ticketBookingQuery, 'ticket_orders')->count();
             $ticketBookings = (clone $ticketBookingQuery)->orderByDesc('latest_id')->take(5)->get();
         }
-        if ($user->hasRole('Store Manager') && $user->temple_id) {
-            $templeProductQuery = TempleProduct::where('temple_id', $user->temple_id)->where('created_by', $user->id);
-            $templeProductCount = (clone $templeProductQuery)->count();
-            $templeProducts = $templeProductQuery->latest()->take(5)->get();
-            $samgriBookingQuery = PujaBooking::with(['user','temple','puja','pujaPackage',])
-                ->where('temple_id', $user->temple_id)
-                ->whereNotNull('selected_products')
-                ->whereJsonLength('selected_products', '>', 0)
-                ->where('samgri_otp_verified', 0)
-                ->whereDate('schedule_date', '>=', today());
-            $samgriBookingCount = (clone $samgriBookingQuery)->count();
-            $samgriBookings = $samgriBookingQuery->orderBy('schedule_date', 'asc')->orderBy('schedule_time', 'asc')
-                ->take(5)
-                ->get();
-            $completedSamgriQuery = PujaBooking::with([
-                'user',
-                'temple',
-                'puja',
-                'pujaPackage',
-                'samgriVerification.verifiedBy',
-            ])
-                ->where('temple_id', $user->temple_id)
-                ->whereNotNull('selected_products')
-                ->whereJsonLength('selected_products', '>', 0)
-                ->where('samgri_otp_verified', 1);
-            $completedSamgriBookingCount = (clone $completedSamgriQuery)->count();
-            $completedSamgriBookings = $completedSamgriQuery->latest()->take(5)->get();
+        // Darshan Verification Officer Dashboard
+        // Darshan Verification Officer Dashboard
+        if ($user->hasRole('Darshan Verification Officer')) {
+            $templeId = $user->temple_id;
+            if (empty($templeId)) {
+                abort(403, 'No temple is assigned to your account.');
+            }
+            $ticketQuery = DB::table('ticket_bookings')->where('temple_id', $templeId);
+            $ticketBookingCount = (clone $ticketQuery)->count();
+            $ticketConfirmedCount = (clone $ticketQuery)->where('booking_status', 'confirmed')->count();
+            $ticketCancelledCount = (clone $ticketQuery)->where('booking_status', 'cancelled')->count();
+            $ticketCompletedCount = (clone $ticketQuery)->where('booking_status', 'completed')->count();
+            $ticketNotReachedCount = (clone $ticketQuery)->where('booking_status', 'not_reached')->count();
+            $ticketCancelRequestedCount = (clone $ticketQuery)->where('booking_status', 'cancel_requested')->count();
+            $ticketBookings = (clone $ticketQuery)->orderByDesc('created_at')->take(5)->get();
         }
         if ($user->hasRole('Event Creator')) {
             $sanatanEventQuery = Sanatan::where('created_by', $user->id);
@@ -468,11 +464,47 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             $successfulPujaBookingCount = PujaBooking::where('payment_status', 'paid')->count();
             $failedPujaPaymentCount = PujaBookingPayment::where('status', 'failed')->count();
             $cancelledPujaBookingCount = PujaBooking::where('booking_status', 'cancelled')->count();
+            // Puja Booking Status-wise Counts
+            $pujaConfirmedCount = PujaBooking::where('booking_status', 'confirmed')
+                ->count();
+
+            $pujaCompletedCount = PujaBooking::where('booking_status', 'completed')
+                ->count();
+
+            $pujaNotReachedCount = PujaBooking::where('booking_status', 'not_reached')
+                ->count();
+
+            $pujaStatusCancelledCount = PujaBooking::where('booking_status', 'cancelled')
+                ->count();
             $ticketPaidQuery = DB::table('ticket_bookings')->where('payment_status', 'paid')->where('booking_status', 'confirmed');
             // Total ticket booking records
+            // Total ticket booking records
             $ticketBookingCount = DB::table('ticket_bookings')->count();
-            $ticketPaidCount = (clone $ticketPaidQuery)->whereNotNull('razorpay_order_id')->distinct()->count('razorpay_order_id');
+            // Booking status counts — count booking records, not distinct Razorpay orders
+            $ticketConfirmedCount = DB::table('ticket_bookings')
+                ->where('booking_status', 'confirmed')
+                ->count();
+            $ticketCompletedCount = DB::table('ticket_bookings')
+                ->where('booking_status', 'completed')
+                ->count();
+            $ticketNotReachedCount = DB::table('ticket_bookings')
+                ->where('booking_status', 'not_reached')
+                ->count();
+            $ticketCancelledCount = DB::table('ticket_bookings')
+                ->where('booking_status', 'cancelled')
+                ->count();
+            // Paid booking amount/count — keep these separate from booking-status counts
+            $ticketPaidQuery = DB::table('ticket_bookings')
+                ->where('payment_status', 'paid')
+                ->where('booking_status', 'confirmed');
+            $ticketPaidCount = (clone $ticketPaidQuery)
+                ->whereNotNull('razorpay_order_id')
+                ->distinct()
+                ->count('razorpay_order_id');
             $ticketPaidAmount = (clone $ticketPaidQuery)->sum('price');
+            $ticketCancelledQuery = DB::table('ticket_bookings')
+                ->where('booking_status', 'cancelled');
+            $ticketCancelledAmount = (clone $ticketCancelledQuery)->sum('price');
 
             $ticketCancelledQuery = DB::table('ticket_bookings')->where('booking_status', 'cancelled');
             $ticketCancelledCount = (clone $ticketCancelledQuery)->whereNotNull('razorpay_order_id')->distinct()->count('razorpay_order_id');
@@ -577,6 +609,19 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
                 $dateWiseCounts['cancelled_puja_bookings'] = $applyDateFilter(
                     PujaBooking::where('booking_status', 'cancelled')
                 )->count();
+                // Date-wise Puja Booking Status Counts
+                $dateWiseCounts['puja_confirmed'] = $applyDateFilter(
+                    PujaBooking::where('booking_status', 'confirmed')
+                )->count();
+                $dateWiseCounts['puja_completed'] = $applyDateFilter(
+                    PujaBooking::where('booking_status', 'completed')
+                )->count();
+                $dateWiseCounts['puja_not_reached'] = $applyDateFilter(
+                    PujaBooking::where('booking_status', 'not_reached')
+                )->count();
+                $dateWiseCounts['puja_status_cancelled'] = $applyDateFilter(
+                    PujaBooking::where('booking_status', 'cancelled')
+                )->count();
                 $dateWiseCounts['online_pujas'] = $applyDateFilter(
                     OnlinePuja::query()
                 )->count();
@@ -594,6 +639,22 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
                         ->where('payment_status', 'paid')
                         ->where('booking_status', 'confirmed')
                 );
+                // Date-wise ticket booking status counts
+                $dateWiseCounts['ticket_bookings'] = $applyDateFilter(
+                    DB::table('ticket_bookings')
+                )->count();
+                $dateWiseCounts['ticket_confirmed'] = $applyDateFilter(
+                    DB::table('ticket_bookings')->where('booking_status', 'confirmed')
+                )->count();
+                $dateWiseCounts['ticket_completed'] = $applyDateFilter(
+                    DB::table('ticket_bookings')->where('booking_status', 'completed')
+                )->count();
+                $dateWiseCounts['ticket_not_reached'] = $applyDateFilter(
+                    DB::table('ticket_bookings')->where('booking_status', 'not_reached')
+                )->count();
+                $dateWiseCounts['ticket_cancelled'] = $applyDateFilter(
+                    DB::table('ticket_bookings')->where('booking_status', 'cancelled')
+                )->count();
                 $ticketCancelledDateQuery = $applyDateFilter(
                     DB::table('ticket_bookings')
                         ->where('booking_status', 'cancelled')
@@ -681,13 +742,21 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
                 $successfulPujaBookingCount = $dateWiseCounts['successful_puja_bookings'];
                 $failedPujaPaymentCount = $dateWiseCounts['failed_puja_payments'];
                 $cancelledPujaBookingCount = $dateWiseCounts['cancelled_puja_bookings'];
+                $pujaConfirmedCount = $dateWiseCounts['puja_confirmed'];
+                $pujaCompletedCount = $dateWiseCounts['puja_completed'];
+                $pujaNotReachedCount = $dateWiseCounts['puja_not_reached'];
+                $pujaStatusCancelledCount = $dateWiseCounts['puja_status_cancelled'];
                 $onlinePujaCount = $dateWiseCounts['online_pujas'];
                 $completedOnlinePujaCount = $dateWiseCounts['completed_online_pujas'];
                 $inProcessOnlinePujaCount = $dateWiseCounts['in_process_online_pujas'];
                 $cancelledOnlinePujaCount = $dateWiseCounts['cancelled_online_pujas'];
                 $ticketPaidCount = $dateWisePayments['ticket']['paid_count'];
+                $ticketBookingCount = $dateWiseCounts['ticket_bookings'];
+                $ticketConfirmedCount = $dateWiseCounts['ticket_confirmed'];
+                $ticketCompletedCount = $dateWiseCounts['ticket_completed'];
+                $ticketNotReachedCount = $dateWiseCounts['ticket_not_reached'];
+                $ticketCancelledCount = $dateWiseCounts['ticket_cancelled'];
                 $ticketPaidAmount = $dateWisePayments['ticket']['paid_amount'];
-                $ticketCancelledCount = $dateWisePayments['ticket']['cancelled_count'];
                 $ticketCancelledAmount = $dateWisePayments['ticket']['cancelled_amount'];
                 $eventPaidCount = $dateWisePayments['event']['paid_count'];
                 $eventPaidAmount = $dateWisePayments['event']['paid_amount'];
@@ -712,6 +781,10 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             'cancellations',
             'ticketBookingCount',
             'ticketBookings',
+            'ticketConfirmedCount',
+            'ticketCompletedCount',
+            'ticketNotReachedCount',
+            'ticketCancelledCount',
             'templeProductCount',
             'templeProducts',
             'samgriBookingCount',
@@ -728,6 +801,10 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             'failedPujaPayments',
             'cancelledPujaBookingCount',
             'cancelledPujaBookings',
+            'pujaConfirmedCount',
+            'pujaCompletedCount',
+            'pujaNotReachedCount',
+            'pujaStatusCancelledCount',
             'panditCount',
             'pandits',
             'newsCount',
