@@ -95,7 +95,83 @@
         </div>
     </div>
 </div>
-
+<section class="sanatan-category-section">
+    <div class="container">
+        <div class="sanatan-category-heading">
+            <span class="category-heading-line">
+                <i></i>
+            </span>
+            <h2>Explore by Category</h2>
+            <span class="category-heading-line">
+                <i></i>
+            </span>
+        </div>
+        <div class="sanatan-category-grid">
+            <a href="{{ route('frontend.our-temples') }}" class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/temple.png') }}"
+                         alt="Temple Discovery">
+                </div>
+                <div class="sanatan-category-title">
+                    Temple<br>Discovery
+                </div>
+            </a>
+            <a href="{{ route('frontend.puja') }}"  class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/puja.jpg') }}" alt="Puja Booking">
+                </div>
+                <div class="sanatan-category-title">
+                    Puja<br>Booking
+                </div>
+            </a>
+            <a href="#" class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/pandit.jpg') }}"
+                         alt="Pandit Booking">
+                </div>
+                <div class="sanatan-category-title">
+                    Pandit<br>Booking
+                </div>
+            </a>
+            <a href="#"  class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/darshan.jpg') }}"
+                         alt="Darshan Tickets">
+                </div>
+                <div class="sanatan-category-title">
+                    Darshan<br>Tickets
+                </div>
+            </a>
+            <a href="#" class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/prasad.jpg') }}"
+                         alt="Prasad and Devotional Store">
+                </div>
+                <div class="sanatan-category-title">
+                    Prasad &amp;<br>Devotional Store
+                </div>
+            </a>
+            <a href="#" class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/festivals.jpg') }}"
+                         alt="Festivals and Events">
+                </div>
+                <div class="sanatan-category-title">
+                    Festivals<br>&amp; Events
+                </div>
+            </a>
+            <a href="{{ route('frontend.online-puja.index') }}" class="sanatan-category-card">
+                <div class="sanatan-category-image">
+                    <img src="{{ asset('assets/frontend/assets/images/category/online-puja.jpg') }}"
+                         alt="Online Puja Live">
+                </div>
+                <div class="sanatan-category-title">
+                    Online Puja<br>(Live)
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
 <section class="temples-section">
     <div class="container">
         <div class="temples-header">
