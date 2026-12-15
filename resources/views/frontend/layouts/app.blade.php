@@ -443,7 +443,7 @@
                                         <li>
                                             <a href="{{ route('login') }}">
                                                 <i class="fa fa-sign-in" aria-hidden="true"></i>
-                                                Sign In
+                                                Login
                                             </a>
                                         </li>
 
@@ -452,16 +452,8 @@
                                                 <i class="fa fa-user-plus"></i>
                                                 Registration
                                             </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="{{ route('temple.register') }}">
-                                                <i class="fa fa-registered" aria-hidden="true"></i>
-                                                Temple Registration
-                                            </a>
-                                        </li>
+                                        </li>                                     
                                     @endauth
-
                                 </ul>
                             </div>
                         </div>
@@ -635,69 +627,7 @@
         <div class="footer">
 
             <!-- FOOTER SHIPPING -->
-            <div class="footer-static-top">
-                <div class="container">
-
-                    <div class="footer-shipping pt-60 pb-55 pb-xs-25">
-                        <div class="row">
-
-                            <div class="col-lg-3 col-md-6 col-sm-6 pb-sm-55 pb-xs-55">
-                                <div class="li-shipping-inner-box">
-                                    <div class="shipping-icon">
-                                        <img src="{{ asset('assets/frontend/assets/images/shipping-icon/1.png') }}"
-                                             alt="Shipping Icon">
-                                    </div>
-                                    <div class="shipping-text">
-                                        <h2>Free Delivery</h2>
-                                        <p>And free returns. See checkout for delivery dates.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-md-6 col-sm-6 pb-sm-55 pb-xs-55">
-                                <div class="li-shipping-inner-box">
-                                    <div class="shipping-icon">
-                                        <img src="{{ asset('assets/frontend/assets/images/shipping-icon/2.png') }}"
-                                             alt="Shipping Icon">
-                                    </div>
-                                    <div class="shipping-text">
-                                        <h2>Safe Payment</h2>
-                                        <p>Pay with the world's most popular and secure payment methods.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-md-6 col-sm-6 pb-xs-30">
-                                <div class="li-shipping-inner-box">
-                                    <div class="shipping-icon">
-                                        <img src="{{ asset('assets/frontend/assets/images/shipping-icon/3.png') }}"
-                                             alt="Shipping Icon">
-                                    </div>
-                                    <div class="shipping-text">
-                                        <h2>Shop with Confidence</h2>
-                                        <p>Our Buyer Protection covers your purchase from click to delivery.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-md-6 col-sm-6 pb-xs-30">
-                                <div class="li-shipping-inner-box">
-                                    <div class="shipping-icon">
-                                        <img src="{{ asset('assets/frontend/assets/images/shipping-icon/4.png') }}"
-                                             alt="Shipping Icon">
-                                    </div>
-                                    <div class="shipping-text">
-                                        <h2>24/7 Help Center</h2>
-                                        <p>Have a question? Call a Specialist or chat online.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
-            </div>
+            
 
             <!-- FOOTER MIDDLE -->
             <div class="footer-static-middle">
@@ -706,42 +636,23 @@
                         <div class="row">
 
                             <!-- FOOTER ABOUT -->
-                            <div class="col-lg-6 col-md-6">
+                            <div class="col-lg-2 col-md-2">
                                 <div class="footer-logo">
-                                    <img src="{{ asset('assets/frontend/assets/images/menu/logo/logo.jpeg') }}"
-                                         alt="Footer Logo">
-
-                                    <p class="info">
-                                        Your trusted destination for online puja and temple booking.
-                                        Explore sacred temples across India, book divine rituals and
-                                        special pujas online, and participate in spiritual ceremonies
-                                        from anywhere. Experience a seamless way to connect with
-                                        traditions, seek blessings, and bring peace, happiness, and
-                                        prosperity to your family.
-                                    </p>
-                                </div>
-
-                                <ul class="des">
-                                    <li>
-                                        <span>Address: </span>
-                                        6688 Princess Road, London, Greater London BAS 23JK, UK
-                                    </li>
-                                    <li>
-                                        <span>Phone: </span>
-                                        <a href="#">(+123) 123 321 345</a>
-                                    </li>
-                                    <li>
-                                        <span>Email: </span>
-                                        <a href="mailto:info@yourdomain.com">info@yourdomain.com</a>
-                                    </li>
-                                </ul>
+                                    <img src="{{ asset('assets/frontend/assets/images/menu/logo/allsanatan.png') }}" alt="Footer Logo">                                    
+                                </div>                              
                             </div>
-
+                            <div class="col-lg-3">
+                                <p class="info">
+                                    Your trusted destination for online puja and temple booking.
+                                    Explore sacred temples across India, book divine rituals and
+                                    special pujas online, and participate in spiritual ceremonies
+                                    from anywhere. 
+                                </p>
+                            </div>
                             <!-- QUICK LINKS -->
-                            <div class="col-lg-2 col-md-3 col-sm-6">
+                            <div class="col-lg-2">
                                 <div class="footer-block">
                                     <h3 class="footer-block-title">Quick Links</h3>
-
                                     <ul>
                                         <li>
                                             <a href="{{ route('frontend.home') }}">Home</a>
@@ -749,30 +660,47 @@
                                         <li>
                                             <a href="{{ route('frontend.about-us') }}">About Us</a>
                                         </li>
-                                        <li>
-                                            <a href="{{ route('frontend.puja') }}">Puja</a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ route('frontend.online-puja.index') }}">Online Puja</a>
-                                        </li>
+                                        
                                         <li>
                                             <a href="{{ route('frontend.our-temples') }}">Temples</a>
                                         </li>
                                         <li>
-                                            <a href="{{ route('frontend.sanatanevents') }}">Sanatan Events</a>
+                                            <a href="{{ route('frontend.puja') }}">Puja & Rituals</a>
+                                        </li>
+                                        
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                             <div class="col-lg-2">
+                                <div class="footer-block">
+                                    <h3 class="footer-block-title">Quick Links</h3>
+                                    <ul>                                        
+                                        <li>
+                                            <a href="{{ route('frontend.online-puja.index') }}">Online Puja</a>
+                                        </li>
+                                        
+                                        <li>
+                                            <a href="{{ route('tickit-booking.tickitfillter') }}">Darshan & Ticket</a>
                                         </li>
                                         <li>
-                                            <a href="{{ route('tickit-booking.tickitfillter') }}">Ticket Booking</a>
+                                            <a href="{{ route('frontend.sanatanevents') }}">Festival & Events</a>
                                         </li>
-                                        <li>
+                                         <li>
+                                            <a href="{{ route('frontend.contact-us') }}">Contact Us</a>
+                                        </li>
+                                         <li>
+                                            <a href="{{ route('temple.register') }}">Temple Registration</a>
+                                        </li>
+                                        <!-- <li>
                                             <a href="{{ route('frontend.news') }}">News</a>
-                                        </li>
+                                        </li> -->
                                     </ul>
                                 </div>
                             </div>
 
                             <!-- SOCIAL LINKS -->
-                            <div class="col-lg-4">
+                            <div class="col-lg-3">
                                 <div class="footer-block mb-10">
                                     <h3 class="footer-block-title">Follow Us</h3>
 
@@ -845,7 +773,7 @@
                         <div class="col-lg-7 col-md-7 vh-footer-copyright">
                             <div class="vh-footer-copy-content">
                                 <p>
-                                    © 2026 Computer Hardware. All Rights Reserved. Developed &amp; Marketed by
+                                    © 2026 All Sanatan. All Rights Reserved.  | Developed &amp; Marketed by
                                     <a href="https://eternalhightech.com/"
                                        target="_blank"
                                        rel="noopener noreferrer">

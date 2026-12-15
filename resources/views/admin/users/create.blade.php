@@ -173,21 +173,37 @@
                                         <label for="password">
                                             Password <span class="text-danger">*</span>
                                         </label>
-                                        <input type="password" name="password" id="password"
-                                            class="form-control @error('password') is-invalid @enderror"
-                                            placeholder="Enter password" required>
-                                        @error('password')
-                                            <div class="invalid-feedback">
-                                                {{ $message }}
+                                        <div class="input-group">
+                                            <input type="password" name="password" id="password"
+                                                class="form-control @error('password') is-invalid @enderror"
+                                                placeholder="Enter password" required>
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-light toggle-password"
+                                                    data-target="password" title="Show Password">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
                                             </div>
+                                        </div>
+                                        @error('password')
+                                            <div class="text-danger mt-1">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label for="password_confirmation">
                                             Confirm Password <span class="text-danger">*</span>
                                         </label>
-                                        <input type="password" name="password_confirmation" id="password_confirmation"
-                                            class="form-control" placeholder="Confirm password" required>
+                                        <div class="input-group">
+                                            <input type="password" name="password_confirmation"
+                                                id="password_confirmation"
+                                                class="form-control"
+                                                placeholder="Confirm password" required>
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-light toggle-password"
+                                                    data-target="password_confirmation" title="Show Password">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -209,6 +225,28 @@
             </div>
         </div>
     </section>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.toggle-password').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const targetId = this.getAttribute('data-target');
+                    const passwordInput = document.getElementById(targetId);
+                    const icon = this.querySelector('i');
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                        this.setAttribute('title', 'Hide Password');
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                        this.setAttribute('title', 'Show Password');
+                    }
+                });
+            });
+        });
+    </script>
 @endsection
 
 @else
