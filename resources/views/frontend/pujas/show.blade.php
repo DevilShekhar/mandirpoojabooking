@@ -25,16 +25,14 @@ $imageUrl = $image
             </ol>
         </nav>
         <div class="row g-4 mb-5">
-            <div class="col-lg-6">
-                <div class="puja-detail-image-wrapper">
+            <div class="col-lg-6 puja-detail-image-wrapper">              
                     @if($imageUrl)
                     <img src="{{ $imageUrl }}" alt="{{ $puja->name }}" class="puja-detail-image">
                     @else
                     <div class="puja-detail-placeholder">
                         <i class="fa fa-om"></i>
                     </div>
-                    @endif
-                </div>
+                    @endif                
             </div>
             <div class="col-lg-6">
                 <div class="puja-overview">

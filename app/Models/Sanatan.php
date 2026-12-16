@@ -18,6 +18,7 @@ class Sanatan extends Model
         'description',
         'image',
         'banner_image',
+        'youtube_link',
         'duration',
         'price',
         'is_online',

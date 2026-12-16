@@ -93,6 +93,22 @@
                     </div>
                     <hr>
                     <div class="row mb-3">
+                        <div class="col-md-4 fw-semibold">YouTube Video Link</div>
+                        <div class="col-md-8">
+                            @if($sanatan->youtube_link)
+                                <a href="{{ $sanatan->youtube_link }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-danger">
+                                    <i class="fab fa-youtube"></i> Watch on YouTube
+                                </a>
+                            @else
+                                <span class="text-muted">N/A</span>
+                            @endif
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row mb-3">
                         <div class="col-md-4 fw-semibold">Duration</div>
                         <div class="col-md-8">{{ $sanatan->duration ?: 'N/A' }}</div>
                     </div>
