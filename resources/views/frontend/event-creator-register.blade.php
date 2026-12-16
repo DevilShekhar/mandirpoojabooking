@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event Creator Registration</title>
+    <link rel="stylesheet"  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         * {
             box-sizing: border-box;
@@ -85,6 +85,33 @@
             outline: none;
             border-color: #4263eb;
             box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.10);
+        }
+        /* Password field */
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #72798a;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+        }
+        .password-toggle:hover {
+            color: #4263eb;
+        }
+        .password-toggle:focus-visible {
+            outline: 2px solid #4263eb;
+            border-radius: 4px;
         }
 
         .field-error {
@@ -207,7 +234,7 @@
             </div>
 
             <div class="form-row">
-                <div class="form-group">
+                <div class="form-group"> 
                     <label for="email">Email Address <span class="required">*</span></label>
                     <input
                         type="email"
@@ -274,15 +301,21 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="password">Password <span class="required">*</span></label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Minimum 8 characters"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button  type="button"  class="password-toggle"  onclick="togglePassword('password', 'password-icon', this)"
+                            aria-label="Show password" aria-pressed="false">
+                            <i class="fa-solid fa-eye" id="password-icon"></i>
+                        </button>
+                    </div>
                     @error('password')
                         <div class="field-error">{{ $message }}</div>
                     @enderror
@@ -290,15 +323,22 @@
 
                 <div class="form-group">
                     <label for="password_confirmation">Confirm Password <span class="required">*</span></label>
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        placeholder="Re-enter password"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            placeholder="Re-enter password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button  type="button"  class="password-toggle"
+                            onclick="togglePassword('password_confirmation', 'confirm-password-icon', this)"
+                            aria-label="Show confirm password" aria-pressed="false">
+                            <i class="fa-solid fa-eye" id="confirm-password-icon"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -311,5 +351,24 @@
             Your account will be assigned the Event Creator role automatically.
         </div>
     </div>
+    <script>
+        function togglePassword(inputId, iconId, button) {
+            const passwordInput = document.getElementById(inputId);
+            const passwordIcon = document.getElementById(iconId);
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.classList.remove('fa-eye');
+                passwordIcon.classList.add('fa-eye-slash');
+                button.setAttribute('aria-label', 'Hide password');
+                button.setAttribute('aria-pressed', 'true');
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.classList.remove('fa-eye-slash');
+                passwordIcon.classList.add('fa-eye');
+                button.setAttribute('aria-label', 'Show password');
+                button.setAttribute('aria-pressed', 'false');
+            }
+        }
+    </script>
 </body>
 </html>
