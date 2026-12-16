@@ -85,7 +85,7 @@
             <div class="col-lg-6 offset-lg-1 col-md-12 mb-40">
                 <div class="single-vision-box p-4 p-lg-5 bg-white shadow-sm rounded" style="border-top: 4px solid #EA0505;">
                     <h3 class="mb-3">Contact Us</h3>
-                    <form action="#" method="POST">
+                    <form action="{{ route('frontend.contact-us.store') }}" method="POST">
                         @csrf
                         <div class="form-group mb-3">
                             <label for="name">Full Name</label>
@@ -306,4 +306,32 @@
         </div>
     </div>
 </div>
+@if(session('success'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        Swal.fire({
+            icon: 'success',
+            title: 'Enquiry Submitted!',
+            text: @json(session('success')),
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#EA0505',
+            allowOutsideClick: false
+        });
+    });
+</script>
+@endif
+
+@if($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error!',
+            html: @json($errors->first()),
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#EA0505'
+        });
+    });
+</script>
+@endif
 @endsection

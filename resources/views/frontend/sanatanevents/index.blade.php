@@ -447,7 +447,7 @@
                                 <div class="sanatan-card">
                                     <div class="sanatan-card-image">
                                         @if($sanatan->banner_image || $sanatan->image)
-                                            <img src="{{ asset('storage/' . ($sanatan->banner_image ?: $sanatan->image)) }}"   alt="{{ $sanatan->name }}" >
+                                            <img src="{{ asset('storage/' . ($sanatan->image ?: $sanatan->image)) }}"   alt="{{ $sanatan->name }}" >
                                         @else
                                             <div class="sanatan-card-placeholder">
                                                 <i class="fas fa-om"></i>

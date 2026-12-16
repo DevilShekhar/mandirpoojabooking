@@ -68,14 +68,14 @@
                                     @enderror
                                     <small class="text-muted">Select one or more languages for this event.</small>
                                 </div>
-                                <div class="form-group col-md-6">
+                                <div class="form-group col-md-4">
                                     <label>Duration</label>
                                     <input type="text" name="duration" value="{{ old('duration') }}" class="form-control @error('duration') is-invalid @enderror" placeholder="Example: 2 Hours or 7 Days">
                                     @error('duration')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                                <div class="form-group col-md-6">
+                                <div class="form-group col-md-4">
                                     <label>Base Price <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
@@ -85,6 +85,22 @@
                                     </div>
                                     @error('price')
                                         <div class="text-danger small">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label>YouTube Video Link</label>
+                                    <input
+                                        type="url"
+                                        name="youtube_link"
+                                        value="{{ old('youtube_link') }}"
+                                        class="form-control @error('youtube_link') is-invalid @enderror"
+                                        placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
+                                    >
+                                    <small class="text-muted">
+                                        Enter the YouTube video URL for this event (optional).
+                                    </small>
+                                    @error('youtube_link')
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                                 <div class="form-group col-md-12">

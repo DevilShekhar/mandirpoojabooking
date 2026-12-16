@@ -983,6 +983,14 @@
                             </ul>
                         </li>
                         @endcanany
+                        @can('contact-enquiries.view')
+                        <li class="{{ request()->routeIs('contact-enquiries.*') ? 'active' : '' }}">
+                            <a href="{{ route('contact-enquiries.index') }}">
+                                <i class="fas fa-envelope"></i>
+                                <span>Contact Enquiries</span>
+                            </a>
+                        </li>
+                       @endcan
                 </aside>
             </div>
             <!-- Main Content -->

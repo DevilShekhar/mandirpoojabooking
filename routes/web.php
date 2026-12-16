@@ -89,6 +89,7 @@ use App\Http\Controllers\Admin\OnlinePujaDetailedReportController;
 use App\Http\Controllers\Admin\DarshanVerificationOfficerController;
 use App\Http\Controllers\Frontend\FaqFrontendController;
 use App\Http\Controllers\Frontend\HelpSupportFrontendController;
+use App\Http\Controllers\Admin\ContactEnquiryController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -149,6 +150,7 @@ Route::get('/force-majeure-policy', [PrivacyPolicyFrontendController::class, 'fo
 Route::get('/cookie-tracking-policy', [PrivacyPolicyFrontendController::class, 'cookietrackingpolicy'])->name('frontend.cookie-tracking-policy');
 Route::get('/intellectual-property-policy', [PrivacyPolicyFrontendController::class, 'intellectualpropertypolicy'])->name('frontend.intellectual-property-policy');
 Route::get('/contact-us', [ContactUsFrontendController::class, 'index'])->name('frontend.contact-us');
+Route::post('/contact-us', [ContactUsFrontendController::class, 'store'])->middleware('throttle:5,1')->name('frontend.contact-us.store');
 Route::get('/faq', [FaqFrontendController::class, 'index'])->name('frontend.faq');
 Route::get('/help-support', [HelpSupportFrontendController::class, 'index'])->name('frontend.help-support');
 Route::get('/terms-and-conditions', [TermsandConditionFrontendController::class, 'index'])->name('frontend.terms-and-conditions');
@@ -383,6 +385,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-online-pujabooking', [MyOnlinePujaBookingController::class,'index'])->name('admin.my-online-pujabooking.index');
     Route::get('/my-online-pujabooking/{id}', [MyOnlinePujaBookingController::class,'show'])->name('admin.my-online-pujabooking.show');
     Route::put('/my-online-pujabooking/{id}/cancel', [MyOnlinePujaBookingController::class, 'cancel'])->name('admin.my-online-pujabooking.cancel');
+    // Contact Enquiries
+    Route::get('/contact-enquiries', [ContactEnquiryController::class, 'index'])->name('contact-enquiries.index');
 });
 Route::middleware('auth')->prefix('payment/razorpay')->name('razorpay.')->group(function () {
     Route::post('/create-order', [RazorpayPaymentController::class, 'createOrder'])->name('create-order');

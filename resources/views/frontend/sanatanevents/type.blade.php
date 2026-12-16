@@ -50,9 +50,8 @@
 .sanatan-card-link{display:block;text-decoration:none}
 @media(max-width:991px){.sanatan-page{padding:35px 0 45px}.sanatan-heading h2{font-size:28px}}
 @media(max-width:575px){.sanatan-heading h2{font-size:25px}.sanatan-card-image{height:210px}.sanatan-card-body{padding:17px}.sanatan-results-header{padding:15px}.sanatan-pagination .page-link{padding:8px 11px}}
-</style>
-<style>
-    .temple-hero{position:relative;min-height:360px;display:flex;align-items:center;overflow:hidden;background-image:url("{{ asset('assets/frontend/assets/images/banner/GoldenTemple.png') }}");background-size:cover;background-position:center 48%;background-repeat:no-repeat}.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,247,235,.92) 0,rgba(255,241,221,.82) 35%,rgba(255,229,190,.2) 68%,rgba(0,0,0,.08) 100%)}
+ .temple-hero{position:relative;min-height:360px;display:flex;align-items:center;overflow:hidden;background-image:url("{{ asset('assets/frontend/assets/images/banner/GoldenTemple.png') }}");background-size:cover;background-position:center 48%;background-repeat:no-repeat}.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,247,235,.92) 0,rgba(255,241,221,.82) 35%,rgba(255,229,190,.2) 68%,rgba(0,0,0,.08) 100%)}
+ .temple-hero::before {content: "";position: absolute;inset: 0;background: rgba(0, 0, 0, 0.4);}
 </style>
 <section class="temple-hero">
     <div class="container">
@@ -63,11 +62,11 @@
                         <i class="fa fa-om me-2"></i>
                         DIVINE EXPERIENCES
                     </span>
-                    <h1 class="fw-bold text-dark mb-3">
+                    <h1 class="fw-bold  mb-3">
                       Explore Sanatan 
                         <span class="text-danger">Events</span>
                     </h1>
-                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                    <p class="text-white mx-auto mb-0" style="max-width:720px;">
                        Discover spiritual programs, devotional gatherings and traditional religious events. Find an experience that connects you with your faith and traditions.
                 </div>
             </div>
@@ -90,8 +89,8 @@
                     <div class="sanatan-card">
                         <a class="sanatan-card-link" href="{{ route('frontend.sanatanevents.show', $sanatan->slug) }}">
                             <div class="sanatan-card-image">
-                                @if($sanatan->banner_image || $sanatan->image)
-                                    <img src="{{ asset('storage/' . ($sanatan->banner_image ?: $sanatan->image)) }}" alt="{{ $sanatan->name }}" loading="lazy">
+                                @if($sanatan->image || $sanatan->image)
+                                    <img src="{{ asset('storage/' . ($sanatan->image ?: $sanatan->image)) }}" alt="{{ $sanatan->name }}" loading="lazy">
                                 @else
                                     <div class="sanatan-card-placeholder"><i class="fa fa-om"></i></div>
                                 @endif

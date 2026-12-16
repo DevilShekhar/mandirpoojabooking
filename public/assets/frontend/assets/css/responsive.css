@@ -621,10 +621,12 @@ Note: responsive.css, All Responsive CSS Style For This Theme Included In This F
 	}
 	.header-top-right {
 		display: flex;
-		justify-content: center;
+		justify-content: left;
 	}
 	.ht-menu {
 		flex-direction: row-reverse;
+		margin-top: 0px !important;
+        margin-bottom: 5px;
 	}
 	.ht-menu > li {
 		padding: 0 15px;
@@ -639,6 +641,7 @@ Note: responsive.css, All Responsive CSS Style For This Theme Included In This F
 	/*Header Middle*/
 	.logo {
 		text-align: center;
+		height: 60px;
 	}
 	.hm-searchbox {
 		min-width: 268px;
