@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="{{ asset('assets/frontend/assets/css/magnific-popup.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/frontend/assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/frontend/assets/css/helper.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/frontend/assets/css/style-new-custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/frontend/assets/css/style-new-all-custom.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/frontend/assets/css/responsive.css') }}">
 
     <script src="{{ asset('assets/frontend/assets/js/vendor/modernizr-2.8.3.min.js') }}"></script>
