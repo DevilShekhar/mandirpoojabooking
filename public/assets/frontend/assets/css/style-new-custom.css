@@ -11697,3 +11697,7 @@ li.breadcrumb-item a {
     text-decoration: none;
     font-weight: 600;
 }
+.puja-detail-image-wrapper img {
+    height: 100%;
+    width: 100%;
+}
