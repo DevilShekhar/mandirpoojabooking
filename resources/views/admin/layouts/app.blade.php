@@ -991,6 +991,16 @@
                             </a>
                         </li>
                        @endcan
+                       @can('support-tickets.view')
+                            <li class="{{ request()->routeIs('support-tickets.*') ? 'active' : '' }}">
+                                <a href="{{ route('support-tickets.index') }}">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    <span>
+                                        {{ auth()->user()->hasRole('Customer') ? 'Get Help' : 'Support Tickets' }}
+                                    </span>
+                                </a>
+                            </li>
+                        @endcan
                 </aside>
             </div>
             <!-- Main Content -->
