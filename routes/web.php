@@ -90,6 +90,7 @@ use App\Http\Controllers\Admin\DarshanVerificationOfficerController;
 use App\Http\Controllers\Frontend\FaqFrontendController;
 use App\Http\Controllers\Frontend\HelpSupportFrontendController;
 use App\Http\Controllers\Admin\ContactEnquiryController;
+use App\Http\Controllers\Admin\SupportTicketController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -387,6 +388,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/my-online-pujabooking/{id}/cancel', [MyOnlinePujaBookingController::class, 'cancel'])->name('admin.my-online-pujabooking.cancel');
     // Contact Enquiries
     Route::get('/contact-enquiries', [ContactEnquiryController::class, 'index'])->name('contact-enquiries.index');
+    Route::get('/support-tickets', [SupportTicketController::class, 'index'])->name('support-tickets.index');
+    Route::get('/support-tickets/create', [SupportTicketController::class, 'create'])->name('support-tickets.create');
+    Route::post('/support-tickets', [SupportTicketController::class, 'store'])->name('support-tickets.store');
+    Route::get('/support-tickets/{support_ticket}',[SupportTicketController::class, 'show'])->name('support-tickets.show');
+    Route::get('/track-ticket/{ticketnumber}', [SupportTicketController::class, 'trackticket'])->name('track-ticket.tracknumber');
+    Route::post('/track-ticket/{ticketnumber}/reply', [SupportTicketController::class,'trackReply'])->name('support-tickets.track.reply');
 });
 Route::middleware('auth')->prefix('payment/razorpay')->name('razorpay.')->group(function () {
     Route::post('/create-order', [RazorpayPaymentController::class, 'createOrder'])->name('create-order');

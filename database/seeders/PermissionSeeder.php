@@ -284,7 +284,12 @@ class PermissionSeeder extends Seeder
             'temple-timings.show',
             'sanatan-otp.show',
             'contact-enquiries.index',
-            'contact-enquiries.view'
+            'contact-enquiries.view',
+            'support-tickets.create',
+            'support-tickets.show',
+            'support-tickets.index',
+            'support-tickets.view',
+            'support-tickets.track'
         ];
         foreach ($permissions as $permission) {
             Permission::firstOrCreate([
