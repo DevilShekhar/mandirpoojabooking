@@ -147,11 +147,15 @@
                                                 <div class="d-flex align-items-center">
                                                    
                                                         <a href="{{ route('booking-puja-order.show', $booking->id) }}"
-                                                           class="btn btn-info btn-sm mr-1"
+                                                           class="btn btn-primary btn-sm mr-1"
                                                            title="View Booking">
                                                             <i class="fas fa-eye mr-1"></i>
                                                         </a>
-                                                   
+                                                        <a href="{{ route('booking-puja-order.get-help', $booking->id) }}" class="btn btn-info btn-sm"
+                                                            title="Get Help">
+                                                            <i class="fas fa-headset"></i>
+                                                            Get Help
+                                                        </a>
                                                 </div>
                                             </td>
                                         </tr>

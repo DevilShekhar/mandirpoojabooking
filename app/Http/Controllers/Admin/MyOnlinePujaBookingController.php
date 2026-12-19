@@ -26,7 +26,7 @@ class MyOnlinePujaBookingController extends Controller
             compact('bookings')
         );
     }
-
+    
     /**
      * Display booking details.
      */

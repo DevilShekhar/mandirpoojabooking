@@ -91,6 +91,7 @@ use App\Http\Controllers\Frontend\FaqFrontendController;
 use App\Http\Controllers\Frontend\HelpSupportFrontendController;
 use App\Http\Controllers\Admin\ContactEnquiryController;
 use App\Http\Controllers\Admin\SupportTicketController;
+use App\Http\Controllers\Admin\GetHelpController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -385,7 +386,7 @@ Route::middleware('auth')->group(function () {
     });
     Route::get('/my-online-pujabooking', [MyOnlinePujaBookingController::class,'index'])->name('admin.my-online-pujabooking.index');
     Route::get('/my-online-pujabooking/{id}', [MyOnlinePujaBookingController::class,'show'])->name('admin.my-online-pujabooking.show');
-    Route::put('/my-online-pujabooking/{id}/cancel', [MyOnlinePujaBookingController::class, 'cancel'])->name('admin.my-online-pujabooking.cancel');
+    Route::put('/my-online-pujabooking/{id}/cancel', [MyOnlinePujaBookingController::class, 'cancel'])->name('admin.my-online-pujabooking.cancel');    
     // Contact Enquiries
     Route::get('/contact-enquiries', [ContactEnquiryController::class, 'index'])->name('contact-enquiries.index');
     Route::get('/support-tickets', [SupportTicketController::class, 'index'])->name('support-tickets.index');
@@ -394,6 +395,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/support-tickets/{support_ticket}',[SupportTicketController::class, 'show'])->name('support-tickets.show');
     Route::get('/track-ticket/{ticketnumber}', [SupportTicketController::class, 'trackticket'])->name('track-ticket.tracknumber');
     Route::post('/track-ticket/{ticketnumber}/reply', [SupportTicketController::class,'trackReply'])->name('support-tickets.track.reply');
+
+    Route::get('/my-online-pujabooking/{id}/get-help',[GetHelpController::class, 'getHelp'])->name('my-online-pujabooking.get-help');
+    Route::post('/my-online-pujabooking/{id}/get-help',[GetHelpController::class, 'store'])->name('my-online-pujabooking.get-help.store');
+    Route::get('/sanatan-event-bookings/{id}/get-help',[GetHelpController::class, 'sanatanEventIndex'])->whereNumber('id')->name('customer.sanatan-event-bookings.get-help');
+    Route::post('/sanatan-event-bookings/{id}/get-help',[GetHelpController::class, 'sanatanEventStore'])->whereNumber('id')->name('customer.sanatan-event-bookings.get-help.store');
+    Route::get('/my-tickit-booking/{orderId}/get-help',[GetHelpController::class, 'ticketBookingIndex'])->name('admin.my-tickit-booking.get-help');
+    Route::post('/my-tickit-booking/{orderId}/get-help', [GetHelpController::class, 'ticketBookingStore'])->name('admin.my-tickit-booking.get-help.store');
+    Route::get('/booking-puja-order/{id}/get-help',[GetHelpController::class, 'pujaBookingIndex'])->whereNumber('id')->name('booking-puja-order.get-help');
+    Route::post('/booking-puja-order/{id}/get-help',[GetHelpController::class, 'pujaBookingStore'])->whereNumber('id')->name('booking-puja-order.get-help.store');
 });
 Route::middleware('auth')->prefix('payment/razorpay')->name('razorpay.')->group(function () {
     Route::post('/create-order', [RazorpayPaymentController::class, 'createOrder'])->name('create-order');

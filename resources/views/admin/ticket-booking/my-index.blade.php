@@ -79,8 +79,12 @@
                                             </td>
                                             <td>
                                                 <a href="{{ route('admin.my-tickit-booking.show', ['orderId' => $booking->razorpay_order_id]) }}"
-                                                    class="btn btn-info btn-sm" title="View Booking Members">
+                                                    class="btn btn-primary btn-sm" title="View Booking Members">
                                                     <i class="fas fa-eye"></i>
+                                                </a>
+                                                 <a href="{{ route('admin.my-tickit-booking.get-help', ['orderId' => $booking->razorpay_order_id]) }}"
+                                                    class="btn btn-info btn-sm" title="Get Help">
+                                                    <i class="fas fa-headset"></i> Get Help
                                                 </a>
                                             </td>
                                         </tr>

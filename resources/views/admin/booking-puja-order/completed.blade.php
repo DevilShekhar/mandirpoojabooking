@@ -118,8 +118,13 @@
 
                                 <td>
                                     <a href="{{ route('booking-puja-order.show', $booking->id) }}"
-                                       class="btn btn-sm btn-info">
+                                       class="btn btn-sm btn-primary">
                                         <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ route('booking-puja-order.get-help', $booking->id) }}" class="btn btn-info btn-sm"
+                                        title="Get Help">
+                                        <i class="fas fa-headset"></i>
+                                        Get Help
                                     </a>
                                 </td>
                             </tr>

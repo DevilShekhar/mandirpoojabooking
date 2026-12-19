@@ -129,7 +129,7 @@
         }
 
         .header-middle.pl-sm-0.pr-sm-0.pl-xs-0.pr-xs-0 {
-            background: #200a2e;
+            background: #4d0348;
         }
 
         /* =========================================
@@ -157,7 +157,7 @@
 
         /* Sign In */
         .ht-menu li:nth-child(1) a {
-            background: linear-gradient(135deg, #396afc, #2948ff);
+            background: linear-gradient(135deg, #370954, #370953);border: 1px solid #fff;
         }
 
         .ht-menu li:nth-child(1) a:hover {
@@ -167,7 +167,7 @@
 
         /* Registration */
         .ht-menu li:nth-child(2) a {
-            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+            background: linear-gradient(135deg, #9306c6, #8405ae);
         }
 
         .ht-menu li:nth-child(2) a:hover {
