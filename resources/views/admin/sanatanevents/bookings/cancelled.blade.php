@@ -98,6 +98,10 @@
                                             <td>{{ $booking->cancelled_by_name ?? 'N/A' }}</td>
                                             <td>
                                                 <a href="{{ route('customer.sanatan-event-bookings.show', $booking->id) }}" class="btn btn-sm btn-primary"><i class="fas fa-eye"></i></a>
+                                                <a href="{{ route('customer.sanatan-event-bookings.get-help', $booking->id) }}" class="btn btn-info btn-sm"  title="Get Help">
+                                                    <i class="fas fa-headset"></i>
+                                                    Get Help
+                                                </a>
                                             </td>
                                         </tr>
                                     @empty
