@@ -83,4 +83,11 @@ class GetHelp extends Model
             'id'
         );
     }
+    public function replies()
+    {
+        return $this->hasMany(
+            SupportTicketReply::class,
+            'support_ticket_id'
+        )->with('user')->orderBy('created_at', 'asc');
+    }
 }

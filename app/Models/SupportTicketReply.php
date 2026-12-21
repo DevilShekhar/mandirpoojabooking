@@ -22,7 +22,14 @@ class SupportTicketReply extends Model
 
     public function ticket(): BelongsTo
     {
-        return $this->belongsTo(SupportTicket::class, 'support_ticket_id');
+        return $this->belongsTo(SupportTicket::class,'support_ticket_id');
+    }
+    public function getHelpTicket(): BelongsTo
+    {
+        return $this->belongsTo(
+            GetHelp::class,
+            'support_ticket_id'
+        );
     }
 
     public function user(): BelongsTo
