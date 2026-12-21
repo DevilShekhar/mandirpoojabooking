@@ -214,13 +214,14 @@
                                                         <i class="fas fa-eye"></i>
                                                         View
                                                     </a>
-
+                                                    @can('get-help')
                                                     <a href="{{ route('booking-puja-order.get-help', $bookingId) }}"
                                                        class="btn btn-sm btn-info mb-1"
                                                        title="Get Help">
                                                         <i class="fas fa-headset"></i>
                                                         Get Help
                                                     </a>
+                                                    @endcan
 
                                                 @else
                                                     <span class="text-muted">Booking unavailable</span>
