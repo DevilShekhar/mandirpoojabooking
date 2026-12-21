@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GetHelp extends Model
 {
@@ -33,11 +34,13 @@ class GetHelp extends Model
         'resolved_at' => 'datetime',
     ];
 
+    // Customer
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
 
+    // Assigned Support Executive
     public function supportExecutive(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
@@ -53,19 +56,27 @@ class GetHelp extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    // Online Puja Booking
     public function booking(): BelongsTo
     {
-        return $this->belongsTo(OnlinePujaOrder::class, 'online_order_id');
+        return $this->belongsTo(
+            OnlinePujaOrder::class,
+            'online_order_id',
+            'id'
+        );
     }
 
+    // Sanatan Event Booking
     public function sanatanEventBooking(): BelongsTo
     {
         return $this->belongsTo(
             Sanatan::class,
-            'sanatan_event_order_id'
+            'sanatan_event_order_id',
+            'id'
         );
     }
 
+    // Darshan / Ticket Booking
     public function ticketBooking(): BelongsTo
     {
         return $this->belongsTo(
@@ -75,6 +86,7 @@ class GetHelp extends Model
         );
     }
 
+    // Mandir Puja Booking
     public function pujaBooking(): BelongsTo
     {
         return $this->belongsTo(
@@ -83,11 +95,16 @@ class GetHelp extends Model
             'id'
         );
     }
-    public function replies()
+
+    // Ticket conversation
+    public function replies(): HasMany
     {
         return $this->hasMany(
             SupportTicketReply::class,
-            'support_ticket_id'
-        )->with('user')->orderBy('created_at', 'asc');
+            'support_ticket_id',
+            'id'
+        )
+        ->with('user')
+        ->orderBy('created_at', 'asc');
     }
 }

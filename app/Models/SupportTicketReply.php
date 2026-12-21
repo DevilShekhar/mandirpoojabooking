@@ -20,15 +20,13 @@ class SupportTicketReply extends Model
         'updated_by',
     ];
 
+    // Reply belongs to GetHelp ticket
     public function ticket(): BelongsTo
-    {
-        return $this->belongsTo(SupportTicket::class,'support_ticket_id');
-    }
-    public function getHelpTicket(): BelongsTo
     {
         return $this->belongsTo(
             GetHelp::class,
-            'support_ticket_id'
+            'support_ticket_id',
+            'id'
         );
     }
 
