@@ -201,8 +201,8 @@ class TicketBookingHistoryController extends Controller
             ->get();
 
         return view('admin.ticket-booking.cancel', compact('bookings'));
-    }    
-    
+    }
+
     public function myBookingDetails(string $orderId)
     {
         $user = Auth::user();
@@ -217,17 +217,14 @@ class TicketBookingHistoryController extends Controller
         }
 
         // Base booking query
-        $bookingQuery = TicketBooking::with('temple','ticketOtpVerifiedBy',)
-            ->where('razorpay_order_id', $orderId);
+        $bookingQuery = TicketBooking::with(['temple','ticketOtpVerifiedBy',])->where('razorpay_order_id', $orderId);
 
-        // Role-wise booking access
         if ($user->hasAnyRole(['Admin', 'Super Admin'])) {
 
-            // Admin and Super Admin can view all bookings
+            // Admin and Super Admin can view all bookings.
 
         } elseif ($user->hasRole('Temple Manager')) {
 
-            // Temple Manager: approved assigned temples
             $templeIds = DB::table('temple_user')
                 ->where('user_id', $user->id)
                 ->where('approval_status', 'approved')
@@ -241,7 +238,6 @@ class TicketBookingHistoryController extends Controller
 
         } elseif ($user->hasRole('Darshan Verification Officer')) {
 
-            // Darshan Verification Officer: only assigned temple
             if (empty($user->temple_id)) {
                 abort(403, 'No temple is assigned to your account.');
             }
@@ -250,9 +246,18 @@ class TicketBookingHistoryController extends Controller
 
         } elseif ($user->hasRole('Customer')) {
 
-            // Customer: only own bookings
+            // Customer can view only their own bookings.
             $bookingQuery->where('user_id', $user->id);
 
+        } elseif ($user->hasRole('Support Executive')) {
+            $hasAssignedRequest = DB::table('gethelp')
+                ->where('assigned_to', $user->id)
+                ->where('ticket_booking_order_id', $orderId)
+                ->exists();
+            if (!$hasAssignedRequest) {
+                abort(403, 'This booking is not assigned to you.');
+            }
+            $bookingQuery->where('razorpay_order_id', $orderId);
         } else {
             abort(403, 'You do not have permission to view ticket booking details.');
         }
@@ -262,7 +267,7 @@ class TicketBookingHistoryController extends Controller
             ->whereIn('payment_status', [
                 'paid',
                 'refunded',
-                'partially_refunded'
+                'partially_refunded',
             ])
             ->whereIn('booking_status', [
                 'confirmed',
@@ -272,7 +277,6 @@ class TicketBookingHistoryController extends Controller
                 'not_reached',
             ]);
 
-        // Fetch authorized bookings
         $bookings = (clone $bookingQuery)
             ->orderBy('id')
             ->get();
@@ -294,7 +298,7 @@ class TicketBookingHistoryController extends Controller
             ->whereIn('cancellation_status', [
                 'pending',
                 'approved',
-                'cancelled'
+                'cancelled',
             ])
             ->latest('id')
             ->first();
@@ -350,17 +354,17 @@ class TicketBookingHistoryController extends Controller
                     ->first();
 
                 if ($latestRefundStatus === 'processed') {
+                    $refundAmount = (float) $existingCancellation->refund_amount;
 
                     (clone $bookingQuery)->update([
-                        'payment_status' =>
-                            (float) $existingCancellation->refund_amount >= $totalAmount
-                                ? 'refunded'
-                                : 'partially_refunded',
+                        'payment_status' => $refundAmount >= $totalAmount
+                            ? 'refunded'
+                            : 'partially_refunded',
                         'updated_at' => now(),
                     ]);
 
+                    // Refresh the same authorized booking collection.
                     $bookings = (clone $bookingQuery)
-                        ->where('booking_status', 'cancelled')
                         ->orderBy('id')
                         ->get();
                 }
@@ -378,7 +382,8 @@ class TicketBookingHistoryController extends Controller
             }
         }
 
-        $canCancel = $cancellationPolicy['allowed']
+        $canCancel = !$user->hasRole('Support Executive')
+            && $cancellationPolicy['allowed']
             && !$existingCancellation;
 
         return view('admin.ticket-booking.my-details', compact(
@@ -389,7 +394,6 @@ class TicketBookingHistoryController extends Controller
             'canCancel'
         ));
     }
-
     public function managerHistory(Request $request)
     {
         $user = Auth::user();

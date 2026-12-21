@@ -1,101 +1,67 @@
 @extends('admin.layouts.app')
-@section('title', 'Support Ticket Management')
+@section('title', 'Get Help Management')
 @section('content')
-@can('support-tickets.index')
 @php
-    $currentStatus = $selectedStatus ?? request('status', 'open');
+    $currentStatus = $status ?? request('status', 'open');
     $statusTitles = [
-        'open' => 'Open Support Tickets',
-        'in_progress' => 'In Progress Support Tickets',
-        'closed' => 'Closed Support Tickets',
-        'resolved' => 'Resolved Support Tickets',
-        'cancelled' => 'Cancelled Support Tickets',
-    ];  
-    $pageTitle = $statusTitles[$currentStatus] ?? 'Support Ticket Management';
+        'open'        => 'Open Get Help Requests',
+        'in_progress' => 'In Progress Get Help Requests',
+        'resolved'    => 'Resolved Get Help Requests',
+        'closed'      => 'Closed Get Help Requests',
+        'cancelled'   => 'Cancelled Get Help Requests',
+    ];
+    $pageTitle = $statusTitles[$currentStatus] ?? 'Get Help Management';
+    $statusColors = [
+        'open'        => 'green',
+        'in_progress' => 'info',
+        'resolved'    => 'success',
+        'closed'      => 'secondary',
+        'cancelled'   => 'danger',
+    ];
 @endphp
 <section class="section">
+    <div class="section-header">
+        <h1>
+            <i class="fas fa-headset mr-2"></i>
+            {{ $pageTitle }}
+        </h1>
+    </div>
     <div class="section-body">
         <div class="row">
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <h4>{{ $pageTitle }}</h4>
-                        <div class="card-header-action">
-                            @can('support-tickets.create')
-                                <a href="{{ route('support-tickets.create') }}" class="btn btn-primary">
-                                    <i class="fas fa-plus"></i>
-                                    Create Support Ticket
-                                </a>
-                            @endcan
-                        </div>
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                        <h4>Get Help Management</h4>
+                        <span class="badge badge-primary">
+                            Total: {{ $statusCounts->sum() }}
+                        </span>
                     </div>
                     <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
-                                <a href="{{ route('support-tickets.index', ['status' => 'open']) }}" class="text-decoration-none">
-                                    <div class="card card-primary mb-0 {{ $currentStatus == 'open' ? 'border border-primary' : '' }}">
-                                        <div class="card-body p-3">
-                                            <h6 class="text-muted mb-1">Open</h6>
-                                            <h4 class="mb-0 text-grey">
-                                                {{ $statusCounts['open'] ?? 0 }}
-                                            </h4>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
-                                <a href="{{ route('support-tickets.index', ['status' => 'in_progress']) }}" class="text-decoration-none">
-                                    <div class="card card-info mb-0 {{ $currentStatus == 'in_progress' ? 'border border-info' : '' }}">
-                                        <div class="card-body p-3">
-                                            <h6 class="text-muted mb-1">In Progress</h6>
-                                            <h4 class="mb-0 text-info">
-                                                {{ $statusCounts['in_progress'] ?? 0 }}
-                                            </h4>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
-                                <a href="{{ route('support-tickets.index', ['status' => 'resolved']) }}" class="text-decoration-none">
-                                    <div class="card card-success mb-0 {{ $currentStatus == 'resolved' ? 'border border-success' : '' }}">
-                                        <div class="card-body p-3">
-                                            <h6 class="text-muted mb-1">Resolved</h6>
-                                            <h4 class="mb-0 text-success">
-                                                {{ $statusCounts['resolved'] ?? 0 }}
-                                            </h4>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
-                                <a href="{{ route('support-tickets.index', ['status' => 'closed']) }}" class="text-decoration-none">
-                                    <div class="card card-secondary mb-0 {{ $currentStatus == 'closed' ? 'border border-secondary' : '' }}">
-                                        <div class="card-body p-3">
-                                            <h6 class="text-muted mb-1">Closed</h6>
-                                            <h4 class="mb-0 text-secondary">
-                                                {{ $statusCounts['closed'] ?? 0 }}
-                                            </h4>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
-                                <a href="{{ route('support-tickets.index', ['status' => 'cancelled']) }}" class="text-decoration-none">
-                                    <div class="card card-danger mb-0 {{ $currentStatus == 'cancelled' ? 'border border-danger' : '' }}">
-                                        <div class="card-body p-3">
-                                            <h6 class="text-muted mb-1">Cancelled</h6>
-                                            <h4 class="mb-0 text-danger">
-                                                {{ $statusCounts['cancelled'] ?? 0 }}
-                                            </h4>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="mb-3">
+                        <div class="row mb-4">
                             @foreach($statusTitles as $key => $title)
-                                <a href="{{ route('support-tickets.index', ['status' => $key]) }}"
-                                   class="btn btn-sm {{ $currentStatus == $key ? 'btn-primary' : 'btn-outline-primary' }} mb-2">
+                                @php
+                                    $color = $statusColors[$key];
+                                    $count = $statusCounts[$key] ?? 0;
+                                @endphp
+                                <div class="col-lg col-md-4 col-sm-6 mb-3">
+                                    <a href="{{ request()->url() }}?status={{ $key }}"  class="text-decoration-none">
+                                        <div class="card status-card mb-0 {{ $currentStatus == $key ? 'active-status' : '' }}">
+                                            <div class="card-body p-3">
+                                                <h6 class="text-muted mb-2">
+                                                    {{ ucfirst(str_replace('_', ' ', $key)) }}
+                                                </h6>
+                                                <h3 class="mb-0 text-{{ $color }}">
+                                                    {{ $count }}
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="mb-4">
+                            @foreach($statusTitles as $key => $title)
+                                <a href="{{ request()->url() }}?status={{ $key }}" class="btn btn-sm mb-2 {{ $currentStatus == $key ? 'btn-primary' : 'btn-outline-primary' }}">
                                     {{ ucfirst(str_replace('_', ' ', $key)) }}
                                     <span class="badge badge-light ml-1">
                                         {{ $statusCounts[$key] ?? 0 }}
@@ -105,8 +71,18 @@
                         </div>
                         @if(session('success'))
                             <div class="alert alert-success alert-dismissible fade show">
+                                <i class="fas fa-check-circle mr-1"></i>
                                 {{ session('success') }}
-                                <button type="button" class="close" data-dismiss="alert">
+                                <button type="button"  class="close"  data-dismiss="alert">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                        @endif
+                        @if(session('error'))
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                {{ session('error') }}
+                                <button type="button"  class="close" data-dismiss="alert">
                                     <span>&times;</span>
                                 </button>
                             </div>
@@ -121,113 +97,126 @@
                             </div>
                         @endif
                         <div class="table-responsive">
-                            <table class="table table-striped" id="table-1">
+                            <table class="table table-striped table-hover" id="table-1" style="width:100%">
                                 <thead>
                                     <tr>
                                         <th class="text-center">#</th>
                                         <th>Ticket Number</th>
                                         <th>Customer</th>
-                                        <th>Subject</th>
-                                        <th>Category</th>
-                                        <th>Priority</th>
+                                        <th>Booking Type</th>
+                                        <th>Booking Reference</th>
                                         <th>Status</th>
                                         <th>Created</th>
                                         <th class="text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse($tickets as $ticket)
+                                    @foreach($getHelps as $help)
+                                        @php
+                                            $customer = $help->customer ?? $help->creator;
+                                            $bookingType = 'Other';
+                                            $bookingReference = '-';
+                                            if ($help->online_order_id) {
+                                                $bookingType = 'Online Puja';
+                                                $bookingReference =  optional($help->booking)->order_number  ?? $help->online_order_id;
+                                            } elseif ($help->sanatan_event_order_id) {
+                                                $bookingType = 'Sanatan Event';
+                                                $bookingReference = optional($help->sanatanEventBooking)->order_number ?? $help->sanatan_event_order_id;
+                                            } elseif ($help->ticket_booking_order_id) {
+                                                $bookingType = 'Darshan / Ticket Booking';
+                                                $bookingReference = optional($help->ticketBooking)->razorpay_order_id ?? $help->ticket_booking_order_id;
+                                            } elseif ($help->puja_booking_order_id) {
+                                                $bookingType = 'Puja Booking';
+                                                $bookingReference =  optional($help->pujaBooking)->booking_number ?? $help->puja_booking_order_id;
+                                            }
+                                            $statusLabels = [
+                                                'open'        => 'Open',
+                                                'in_progress' => 'In Progress',
+                                                'resolved'    => 'Resolved',
+                                                'closed'      => 'Closed',
+                                                'cancelled'   => 'Cancelled',
+                                            ];
+                                            $statusColor = $statusColors[$help->status] ?? 'dark';
+                                        @endphp
                                         <tr>
                                             <td class="text-center">
                                                 {{ $loop->iteration }}
                                             </td>
                                             <td>
-                                                <strong>{{ $ticket->ticket_number }}</strong>
+                                                <strong>
+                                                    {{ $help->ticket_number }}
+                                                </strong>
                                             </td>
                                             <td>
-                                                @if($ticket->creator)
-                                                    <strong>{{ $ticket->creator->name }}</strong>
+                                                @if($customer)
+                                                    <strong>
+                                                        {{ $customer->name ?? 'N/A' }}
+                                                    </strong>
                                                     <br>
                                                     <small class="text-muted">
-                                                        {{ $ticket->creator->email ?? '-' }}
+                                                        {{ $customer->email ?? '-' }}
                                                     </small>
                                                 @else
                                                     -
                                                 @endif
                                             </td>
-                                            <td>{{ $ticket->subject }}</td>
                                             <td>
-                                                {{ $serviceCategories[$ticket->service_category] ?? ucfirst(str_replace('_', ' ', $ticket->service_category)) }}
+                                                <span class="badge badge-light">
+                                                    {{ $bookingType }}
+                                                </span>
                                             </td>
                                             <td>
-                                                @switch($ticket->priority)
-                                                    @case('low')
-                                                        <span class="badge badge-success">Low</span>
-                                                        @break
-                                                    @case('medium')
-                                                        <span class="badge badge-info">Medium</span>
-                                                        @break
-                                                    @case('high')
-                                                        <span class="badge badge-warning">High</span>
-                                                        @break
-                                                    @case('urgent')
-                                                        <span class="badge badge-danger">Urgent</span>
-                                                        @break
-                                                    @default
-                                                        <span class="badge badge-secondary">
-                                                            {{ ucfirst($ticket->priority) }}
-                                                        </span>
-                                                @endswitch
+                                                <small class="text-muted">
+                                                    {{ $bookingReference }}
+                                                </small>
                                             </td>
                                             <td>
-                                                @switch($ticket->status)
-                                                    @case('open')
-                                                        <span class="badge badge-primary">Open</span>
-                                                        @break
-                                                    @case('in_progress')
-                                                        <span class="badge badge-info">In Progress</span>
-                                                        @break
-                                                    @case('resolved')
-                                                        <span class="badge badge-success">Resolved</span>
-                                                        @break
-                                                    @case('closed')
-                                                        <span class="badge badge-dark">Closed</span>
-                                                        @break
-                                                    @case('cancelled')
-                                                        <span class="badge badge-danger">Cancelled</span>
-                                                        @break
-                                                    @default
-                                                        <span class="badge badge-secondary">
-                                                            {{ ucfirst($ticket->status) }}
-                                                        </span>
-                                                @endswitch
+                                                <span class="badge badge-{{ $statusColor }}">
+                                                    {{ $statusLabels[$help->status] ?? ucfirst(str_replace('_', ' ', $help->status)) }}
+                                                </span>
                                             </td>
                                             <td>
-                                                {{ optional($ticket->created_at)->format('d M Y') }}
+                                                {{ optional($help->created_at)->format('d M Y') }}
+                                                <br>
+                                                <small class="text-muted">
+                                                    {{ optional($help->created_at)->format('h:i A') }}
+                                                </small>
                                             </td>
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center justify-content-center">
-                                                    @can('support-tickets.show')
-                                                    <a href="{{ route('support-tickets.show', $ticket->id) }}"  class="btn btn-info btn-sm mr-1" title="View Ticket">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                    @endcan
-                                                    @can('support-tickets.track')
-                                                    <a href="{{ route('track-ticket.tracknumber', $ticket->ticket_number) }}"  class="btn btn-success btn-sm" title="Track Ticket">
-                                                        <i class="fas fa-search-location"></i>
-                                                    </a>
-                                                    @endcan
+                                                    @if(!empty($help->online_order_id))
+                                                        <a href="{{ route('my-online-pujabooking.get-help', [
+                                                            'id' => $help->online_order_id
+                                                        ]) }}" class="btn btn-info btn-sm"  title="View Online Puja Get Help">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    @elseif(!empty($help->sanatan_event_order_id))
+                                                        <a href="{{ route('customer.sanatan-event-bookings.get-help', [
+                                                            'id' => $help->sanatan_event_order_id
+                                                        ]) }}"  class="btn btn-info btn-sm" title="View Sanatan Event Get Help">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    @elseif(!empty($help->ticket_booking_order_id))
+                                                        <a href="{{ route('admin.my-tickit-booking.get-help', [
+                                                            'orderId' => $help->ticket_booking_order_id
+                                                        ]) }}" class="btn btn-info btn-sm" title="View Ticket Booking Get Help">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    @elseif(!empty($help->puja_booking_order_id))
+                                                        <a href="{{ route('booking-puja-order.get-help', [
+                                                            'id' => $help->puja_booking_order_id
+                                                        ]) }}" class="btn btn-info btn-sm" title="View Puja Booking Get Help">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    @else
+                                                        <button type="button"  class="btn btn-secondary btn-sm"  disabled title="No booking reference available">
+                                                            <i class="fas fa-eye"></i>
+                                                        </button>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="9" class="text-center">
-                                                No {{ strtolower(str_replace('_', ' ', $currentStatus)) }}
-                                                support tickets found.
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
@@ -237,31 +226,104 @@
         </div>
     </div>
 </section>
-@else
-    @php abort(403); @endphp
-@endif
 @endsection
+@push('styles')
+<style>
+    .status-card {
+        transition: all .2s ease;
+        border: 1px solid #eee;
+    }
+    .status-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0,0,0,.08);
+    }
+    .active-status {
+        border: 2px solid #6777ef;
+    }
+    #table-1 {
+        width: 100% !important;
+    }
+    #table-1 th {
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    #table-1 td {
+        vertical-align: middle;
+    }
+    .badge {
+        font-size: 11px;
+        padding: 6px 9px;
+    }
+    .dataTables_wrapper .dataTables_filter input {
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        padding: 7px 12px;
+        margin-left: 8px;
+    }
+    .dataTables_wrapper .dataTables_length select {
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        padding: 5px 10px;
+    }
+</style>
+@endpush
 @push('scripts')
 <script>
 $(document).ready(function () {
-    $('#table-1').DataTable({
-        ordering: true,
-        order: [],
-        searching: true,
-        paging: true,
-        info: true,
-        pageLength: 10,
-        lengthMenu: [
-            [10, 25, 50, 100, -1],
-            [10, 25, 50, 100, 'All']
-        ],
-        columnDefs: [
-            {
-                orderable: false,
-                targets: [0, 8]
+    if ($.fn.DataTable && !$.fn.DataTable.isDataTable('#table-1')) {
+        $('#table-1').DataTable({
+            ordering: true,
+            order: [[6, 'desc']],
+            paging: true,
+            searching: true,
+            info: true,
+            pageLength: 10,
+            lengthMenu: [
+                [10, 25, 50, 100, -1],
+                [10, 25, 50, 100, 'All']
+            ],
+            columnDefs: [
+                {
+                    orderable: false,
+                    searchable: false,
+                    targets: [0, 7]
+                }
+            ],
+            language: {
+                search: "Search:",
+                searchPlaceholder: "Search Get Help requests...",
+                emptyTable: "No Get Help requests found.",
+                zeroRecords: "No matching Get Help requests found.",
+                lengthMenu: "Show _MENU_ requests",
+                info: "Showing _START_ to _END_ of _TOTAL_ requests",
+                infoEmpty: "Showing 0 to 0 of 0 requests",
+                paginate: {
+                    previous: "Previous",
+                    next: "Next"
+                }
             }
-        ]
-    });
+        });
+    } else if (!$.fn.DataTable) {
+        console.error('DataTables library is not loaded.');
+    }
+    @if(session('success'))
+        Swal.fire({
+            title: 'Success!',
+            text: @json(session('success')),
+            icon: 'success',
+            confirmButtonColor: '#6777ef',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    @if(session('error'))
+        Swal.fire({
+            title: 'Error!',
+            text: @json(session('error')),
+            icon: 'error',
+            confirmButtonColor: '#6777ef',
+            confirmButtonText: 'OK'
+        });
+    @endif
 });
 </script>
 @endpush

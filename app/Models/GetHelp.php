@@ -61,7 +61,7 @@ class GetHelp extends Model
     public function sanatanEventBooking(): BelongsTo
     {
         return $this->belongsTo(
-            SanatanEventOrder::class,
+            Sanatan::class,
             'sanatan_event_order_id'
         );
     }

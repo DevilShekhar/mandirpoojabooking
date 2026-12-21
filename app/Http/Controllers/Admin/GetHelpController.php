@@ -18,16 +18,24 @@ class GetHelpController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | Common Helpers
+    | COMMON HELPERS
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Generate ticket number.
+     * Format: AS-TKT-2026-00001
+     */
     private function generateTicketNumber()
     {
         $year = now()->format('Y');
         $prefix = 'AS-TKT-' . $year . '-';
 
-        $lastTicket = GetHelp::where('ticket_number', 'LIKE', $prefix . '%')
+        $lastTicket = GetHelp::where(
+            'ticket_number',
+            'LIKE',
+            $prefix . '%'
+        )
             ->orderByDesc('id')
             ->lockForUpdate()
             ->value('ticket_number');
@@ -36,9 +44,17 @@ class GetHelpController extends Controller
             ? ((int) substr($lastTicket, -5)) + 1
             : 1;
 
-        return $prefix . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
+        return $prefix . str_pad(
+            $nextNumber,
+            5,
+            '0',
+            STR_PAD_LEFT
+        );
     }
 
+    /**
+     * Round-robin Support Executive assignment.
+     */
     private function getNextSupportExecutive()
     {
         $executives = User::whereHas('roles', function ($query) {
@@ -61,6 +77,9 @@ class GetHelpController extends Controller
         ) ?? $executives->first();
     }
 
+    /**
+     * Store attachment.
+     */
     private function storeAttachment(Request $request)
     {
         if (!$request->hasFile('attachment')) {
@@ -73,6 +92,9 @@ class GetHelpController extends Controller
         );
     }
 
+    /**
+     * Delete attachment.
+     */
     private function deleteAttachment($attachment)
     {
         if ($attachment) {
@@ -80,6 +102,9 @@ class GetHelpController extends Controller
         }
     }
 
+    /**
+     * Validation rules.
+     */
     private function validationRules(array $categories)
     {
         return [
@@ -87,16 +112,19 @@ class GetHelpController extends Controller
                 'required',
                 Rule::in($categories),
             ],
+
             'subject' => [
                 'required',
                 'string',
                 'max:255',
             ],
+
             'description' => [
                 'required',
                 'string',
                 'max:5000',
             ],
+
             'attachment' => [
                 'nullable',
                 'file',
@@ -106,6 +134,9 @@ class GetHelpController extends Controller
         ];
     }
 
+    /**
+     * Validation messages.
+     */
     private function validationMessages()
     {
         return [
@@ -119,6 +150,133 @@ class GetHelpController extends Controller
         ];
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE HELPERS
+    |--------------------------------------------------------------------------
+    */
+
+    private function isAdmin($user)
+    {
+        return $user->hasRole('Admin')
+            || $user->hasRole('Super Admin');
+    }
+
+    private function isSupportExecutive($user)
+    {
+        return $user->hasRole('Support Executive');
+    }
+
+    private function isCustomer($user)
+    {
+        return $user->hasRole('Customer');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | BOOKING AUTHORIZATION
+    |--------------------------------------------------------------------------
+    |
+    | Customer:
+    | Own booking only.
+    |
+    | Support Executive:
+    | Assigned Get Help request only.
+    |
+    | Admin / Super Admin:
+    | All bookings.
+    |
+    | IMPORTANT:
+    | Darshan Ticket uses Razorpay order ID in gethelp.ticket_booking_order_id.
+    | Other booking types use their database booking IDs.
+    |--------------------------------------------------------------------------
+    */
+
+    private function authorizeGetHelpBooking(
+        $booking,
+        string $bookingColumn,
+        $user,
+        array $customerIds = [],
+        $bookingReference = null
+    ) {
+        // Admin and Super Admin can access everything.
+        if ($this->isAdmin($user)) {
+            return;
+        }
+
+        // Support Executive can access assigned requests only.
+        if ($this->isSupportExecutive($user)) {
+
+            // Use Razorpay order ID for Darshan Ticket.
+            // Use booking primary key for other bookings.
+            $reference = $bookingReference ?? $booking->id;
+
+            $assigned = GetHelp::where(
+                $bookingColumn,
+                $reference
+            )
+                ->where('assigned_to', $user->id)
+                ->exists();
+
+            abort_if(
+                !$assigned,
+                403,
+                'This Get Help request is not assigned to you.'
+            );
+
+            return;
+        }
+
+        // Customer can access their own booking only.
+        if ($this->isCustomer($user)) {
+
+            $customerIds = array_filter(
+                $customerIds,
+                fn ($id) => $id !== null
+            );
+
+            abort_if(
+                !in_array($user->id, $customerIds),
+                403,
+                'You cannot access this booking.'
+            );
+
+            return;
+        }
+
+        abort(
+            403,
+            'You do not have permission to access this booking.'
+        );
+    }
+
+    /**
+     * Filter Get Help requests according to logged-in role.
+     */
+    private function visibleHelpRequests($query, $user)
+    {
+        if ($this->isSupportExecutive($user)) {
+
+            $query->where('assigned_to', $user->id);
+
+        } elseif ($this->isCustomer($user)) {
+
+            $query->where('created_by', $user->id);
+
+        } elseif (!$this->isAdmin($user)) {
+
+            abort(403, 'You do not have permission to view these requests.');
+        }
+
+        return $query;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE GET HELP REQUEST
+    |--------------------------------------------------------------------------
+    */
+
     private function createHelpRequest(
         array $data,
         string $bookingColumn,
@@ -127,6 +285,7 @@ class GetHelpController extends Controller
         $attachment = null
     ) {
         return GetHelp::create([
+
             'ticket_number' => $this->generateTicketNumber(),
 
             'online_order_id' => $bookingColumn === 'online_order_id'
@@ -142,22 +301,39 @@ class GetHelpController extends Controller
                 ? $bookingId : null,
 
             'customer_id' => $user->id,
+
             'help_category' => $data['help_category'],
+
             'subject' => $data['subject'],
+
             'description' => $data['description'],
+
             'attachment' => $attachment,
+
             'status' => 'open',
+
             'priority' => 'medium',
+
             'assigned_to' => $this->getNextSupportExecutive(),
+
             'admin_remark' => null,
+
             'resolved_at' => null,
+
             'created_by' => $user->id,
+
             'updated_by' => $user->id,
         ]);
     }
 
-    private function existingTicketResponse($help, $route, $bookingId)
-    {
+    /**
+     * Existing ticket response.
+     */
+    private function existingTicketResponse(
+        $help,
+        $route,
+        $bookingId
+    ) {
         return redirect()
             ->route($route, $bookingId)
             ->with(
@@ -167,8 +343,13 @@ class GetHelpController extends Controller
             );
     }
 
-    private function successMessage($help, $prefix = 'Your Get Help request')
-    {
+    /**
+     * Success message.
+     */
+    private function successMessage(
+        $help,
+        $prefix = 'Your Get Help request'
+    ) {
         $message = $prefix
             . ' has been submitted successfully. Ticket Number: '
             . $help->ticket_number;
@@ -182,7 +363,7 @@ class GetHelpController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Online Puja Booking
+    | 1. ONLINE PUJA BOOKING
     |--------------------------------------------------------------------------
     */
 
@@ -191,37 +372,65 @@ class GetHelpController extends Controller
         return $this->getHelp($id);
     }
 
+    /**
+     * Display Online Puja Get Help.
+     */
     public function getHelp($id)
     {
         $user = Auth::user();
+
         abort_if(!$user, 403);
 
-        $booking = OnlinePujaOrder::with(['puja', 'package'])
+        $booking = OnlinePujaOrder::with([
+            'puja',
+            'package',
+        ])
             ->where('id', $id)
-            ->where(function ($query) use ($user) {
-                $query->where('customer_id', $user->id)
-                    ->orWhere('created_by', $user->id);
-            })
             ->firstOrFail();
 
-        $helpRequests = GetHelp::with(['supportExecutive', 'customer'])
-            ->where('online_order_id', $booking->id)
-            ->latest()
+        $this->authorizeGetHelpBooking(
+            $booking,
+            'online_order_id',
+            $user,
+            [
+                $booking->customer_id,
+                $booking->created_by,
+            ]
+        );
+
+        $helpRequests = $this->visibleHelpRequests(
+            GetHelp::with([
+                'supportExecutive',
+                'customer',
+            ])->where('online_order_id', $booking->id),
+            $user
+        )
+            ->latest('id')
             ->get();
 
         $existingHelp = $helpRequests->first();
+
         $hasExistingHelp = $existingHelp !== null;
 
         return view(
             'admin.my-online-pujabooking.get-help',
-            compact('booking', 'helpRequests', 'existingHelp', 'hasExistingHelp')
+            compact(
+                'booking',
+                'helpRequests',
+                'existingHelp',
+                'hasExistingHelp'
+            )
         );
     }
 
+    /**
+     * Customer submits Online Puja Get Help.
+     */
     public function store(Request $request, $id)
     {
         $user = Auth::user();
-        abort_if(!$user, 403);
+
+        abort_if(!$user || !$this->isCustomer($user), 403);
 
         $booking = OnlinePujaOrder::where('id', $id)
             ->where(function ($query) use ($user) {
@@ -245,17 +454,22 @@ class GetHelpController extends Controller
         $attachment = $this->storeAttachment($request);
 
         try {
+
             $result = DB::transaction(function () use (
                 $booking,
                 $user,
                 $validated,
                 $attachment
             ) {
+
                 OnlinePujaOrder::where('id', $booking->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                $existing = GetHelp::where('online_order_id', $booking->id)
+                $existing = GetHelp::where(
+                    'online_order_id',
+                    $booking->id
+                )
                     ->lockForUpdate()
                     ->first();
 
@@ -272,13 +486,18 @@ class GetHelpController extends Controller
                         $attachment
                     ),
                 ];
+
             }, 3);
+
         } catch (\Throwable $e) {
+
             $this->deleteAttachment($attachment);
+
             throw $e;
         }
 
         if (isset($result['existing'])) {
+
             $this->deleteAttachment($attachment);
 
             return $this->existingTicketResponse(
@@ -289,26 +508,45 @@ class GetHelpController extends Controller
         }
 
         return redirect()
-            ->route('my-online-pujabooking.get-help', $booking->id)
-            ->with('success', $this->successMessage($result['help']));
+            ->route(
+                'my-online-pujabooking.get-help',
+                $booking->id
+            )
+            ->with(
+                'success',
+                $this->successMessage($result['help'])
+            );
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Sanatan Event Booking
+    | 2. SANATAN EVENT BOOKING
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Display Sanatan Event Get Help.
+     */
     public function sanatanEventIndex($id)
     {
         $user = Auth::user();
+
         abort_if(!$user, 403);
 
         $booking = DB::table('sanatan_event_orders as bookings')
-            ->join('sanatans as events', 'events.id', '=', 'bookings.sanatan_id')
-            ->leftJoin('users as customers', 'customers.id', '=', 'bookings.user_id')
+            ->join(
+                'sanatans as events',
+                'events.id',
+                '=',
+                'bookings.sanatan_id'
+            )
+            ->leftJoin(
+                'users as customers',
+                'customers.id',
+                '=',
+                'bookings.user_id'
+            )
             ->where('bookings.id', $id)
-            ->where('bookings.user_id', $user->id)
             ->select(
                 'bookings.*',
                 'events.name as event_name',
@@ -319,25 +557,51 @@ class GetHelpController extends Controller
             )
             ->first();
 
-        abort_if(!$booking, 404);
+        abort_if(!$booking, 404, 'Booking not found.');
 
-        $helpRequests = GetHelp::with(['supportExecutive', 'customer'])
-            ->where('sanatan_event_order_id', $booking->id)
-            ->latest()
+        $this->authorizeGetHelpBooking(
+            $booking,
+            'sanatan_event_order_id',
+            $user,
+            [$booking->user_id]
+        );
+
+        $helpRequests = $this->visibleHelpRequests(
+            GetHelp::with([
+                'supportExecutive',
+                'customer',
+            ])->where(
+                'sanatan_event_order_id',
+                $booking->id
+            ),
+            $user
+        )
+            ->latest('id')
             ->get();
 
         $existingHelp = $helpRequests->first();
 
+        $hasExistingHelp = $existingHelp !== null;
+
         return view(
             'admin.sanatanevents.bookings.get-help',
-            compact('booking', 'helpRequests', 'existingHelp')
+            compact(
+                'booking',
+                'helpRequests',
+                'existingHelp',
+                'hasExistingHelp'
+            )
         );
     }
 
+    /**
+     * Customer submits Sanatan Event Get Help.
+     */
     public function sanatanEventStore(Request $request, $id)
     {
         $user = Auth::user();
-        abort_if(!$user, 403);
+
+        abort_if(!$user || !$this->isCustomer($user), 403);
 
         $booking = DB::table('sanatan_event_orders')
             ->where('id', $id)
@@ -360,18 +624,23 @@ class GetHelpController extends Controller
         $attachment = $this->storeAttachment($request);
 
         try {
+
             $result = DB::transaction(function () use (
                 $booking,
                 $user,
                 $validated,
                 $attachment
             ) {
+
                 DB::table('sanatan_event_orders')
                     ->where('id', $booking->id)
                     ->lockForUpdate()
                     ->first();
 
-                $existing = GetHelp::where('sanatan_event_order_id', $booking->id)
+                $existing = GetHelp::where(
+                    'sanatan_event_order_id',
+                    $booking->id
+                )
                     ->lockForUpdate()
                     ->first();
 
@@ -388,13 +657,18 @@ class GetHelpController extends Controller
                         $attachment
                     ),
                 ];
+
             }, 3);
+
         } catch (\Throwable $e) {
+
             $this->deleteAttachment($attachment);
+
             throw $e;
         }
 
         if (isset($result['existing'])) {
+
             $this->deleteAttachment($attachment);
 
             return $this->existingTicketResponse(
@@ -405,7 +679,10 @@ class GetHelpController extends Controller
         }
 
         return redirect()
-            ->route('customer.sanatan-event-bookings.get-help', $booking->id)
+            ->route(
+                'customer.sanatan-event-bookings.get-help',
+                $booking->id
+            )
             ->with(
                 'success',
                 $this->successMessage(
@@ -417,38 +694,79 @@ class GetHelpController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Darshan / Ticket Booking
+    | 3. DARSHAN / TICKET BOOKING
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Display Darshan Ticket Get Help.
+     *
+     * IMPORTANT:
+     * $orderId is a Razorpay order ID.
+     * gethelp.ticket_booking_order_id also stores Razorpay order ID.
+     */
     public function ticketBookingIndex($orderId)
     {
         $user = Auth::user();
+
         abort_if(!$user, 403);
 
-        $booking = TicketBooking::where('razorpay_order_id', $orderId)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $booking = TicketBooking::where(
+            'razorpay_order_id',
+            $orderId
+        )->firstOrFail();
 
-        $helpRequests = GetHelp::with(['supportExecutive', 'customer'])
-            ->where('ticket_booking_order_id', $orderId)
-            ->latest()
+        // FIX: Pass $orderId as booking reference.
+        // Do not use $booking->id here.
+        $this->authorizeGetHelpBooking(
+            $booking,
+            'ticket_booking_order_id',
+            $user,
+            [$booking->user_id],
+            $orderId
+        );
+
+        $helpRequests = $this->visibleHelpRequests(
+            GetHelp::with([
+                'supportExecutive',
+                'customer',
+            ])->where(
+                'ticket_booking_order_id',
+                $orderId
+            ),
+            $user
+        )
+            ->latest('id')
             ->get();
 
         $existingHelp = $helpRequests->first();
 
+        $hasExistingHelp = $existingHelp !== null;
+
         return view(
             'admin.ticket-booking.get-help',
-            compact('booking', 'helpRequests', 'existingHelp')
+            compact(
+                'booking',
+                'helpRequests',
+                'existingHelp',
+                'hasExistingHelp'
+            )
         );
     }
 
+    /**
+     * Customer submits Darshan Ticket Get Help.
+     */
     public function ticketBookingStore(Request $request, $orderId)
     {
         $user = Auth::user();
-        abort_if(!$user, 403);
 
-        $booking = TicketBooking::where('razorpay_order_id', $orderId)
+        abort_if(!$user || !$this->isCustomer($user), 403);
+
+        $booking = TicketBooking::where(
+            'razorpay_order_id',
+            $orderId
+        )
             ->where('user_id', $user->id)
             ->firstOrFail();
 
@@ -467,6 +785,7 @@ class GetHelpController extends Controller
         $attachment = $this->storeAttachment($request);
 
         try {
+
             $result = DB::transaction(function () use (
                 $booking,
                 $user,
@@ -474,12 +793,19 @@ class GetHelpController extends Controller
                 $attachment,
                 $orderId
             ) {
-                TicketBooking::where('razorpay_order_id', $orderId)
+
+                TicketBooking::where(
+                    'razorpay_order_id',
+                    $orderId
+                )
                     ->where('user_id', $user->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                $existing = GetHelp::where('ticket_booking_order_id', $orderId)
+                $existing = GetHelp::where(
+                    'ticket_booking_order_id',
+                    $orderId
+                )
                     ->lockForUpdate()
                     ->first();
 
@@ -487,6 +813,7 @@ class GetHelpController extends Controller
                     return ['existing' => $existing];
                 }
 
+                // Store Razorpay order ID, NOT numeric booking ID.
                 return [
                     'help' => $this->createHelpRequest(
                         $validated,
@@ -496,13 +823,18 @@ class GetHelpController extends Controller
                         $attachment
                     ),
                 ];
+
             }, 3);
+
         } catch (\Throwable $e) {
+
             $this->deleteAttachment($attachment);
+
             throw $e;
         }
 
         if (isset($result['existing'])) {
+
             $this->deleteAttachment($attachment);
 
             return $this->existingTicketResponse(
@@ -513,7 +845,10 @@ class GetHelpController extends Controller
         }
 
         return redirect()
-            ->route('admin.my-tickit-booking.get-help', $orderId)
+            ->route(
+                'admin.my-tickit-booking.get-help',
+                $orderId
+            )
             ->with(
                 'success',
                 $this->successMessage(
@@ -525,12 +860,17 @@ class GetHelpController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Regular Puja Booking
+    | 4. REGULAR / MANDIR PUJA BOOKING
     |--------------------------------------------------------------------------
     */
+
+    /**
+     * Display Mandir Puja Get Help.
+     */
     public function pujaBookingIndex($id)
     {
         $user = Auth::user();
+
         abort_if(!$user, 403);
 
         $booking = PujaBooking::with([
@@ -542,14 +882,25 @@ class GetHelpController extends Controller
             'pandit',
         ])
             ->where('id', $id)
-            ->where('user_id', $user->id)
             ->firstOrFail();
 
-        $helpRequests = GetHelp::with([
-            'supportExecutive',
-            'customer',
-        ])
-            ->where('puja_booking_order_id', (string) $booking->id)
+        $this->authorizeGetHelpBooking(
+            $booking,
+            'puja_booking_order_id',
+            $user,
+            [$booking->user_id]
+        );
+
+        $helpRequests = $this->visibleHelpRequests(
+            GetHelp::with([
+                'supportExecutive',
+                'customer',
+            ])->where(
+                'puja_booking_order_id',
+                (string) $booking->id
+            ),
+            $user
+        )
             ->latest('id')
             ->get();
 
@@ -568,10 +919,14 @@ class GetHelpController extends Controller
         );
     }
 
+    /**
+     * Customer submits Mandir Puja Get Help.
+     */
     public function pujaBookingStore(Request $request, $id)
     {
         $user = Auth::user();
-        abort_if(!$user, 403);
+
+        abort_if(!$user || !$this->isCustomer($user), 403);
 
         $booking = PujaBooking::where('id', $id)
             ->where('user_id', $user->id)
@@ -591,35 +946,21 @@ class GetHelpController extends Controller
             $this->validationMessages()
         );
 
-        // Check existing ticket before uploading attachment.
-        $existing = GetHelp::where(
-            'puja_booking_order_id',
-            (string) $booking->id
-        )->first();
-
-        if ($existing) {
-            return $this->existingTicketResponse(
-                $existing,
-                'booking-puja-order.get-help',
-                $booking->id
-            );
-        }
-
         $attachment = $this->storeAttachment($request);
 
         try {
+
             $result = DB::transaction(function () use (
                 $booking,
                 $user,
                 $validated,
                 $attachment
             ) {
-                // Lock booking to prevent duplicate submissions.
+
                 PujaBooking::where('id', $booking->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                // Check again inside transaction.
                 $existing = GetHelp::where(
                     'puja_booking_order_id',
                     (string) $booking->id
@@ -631,15 +972,16 @@ class GetHelpController extends Controller
                     return ['existing' => $existing];
                 }
 
-                $help = $this->createHelpRequest(
-                    $validated,
-                    'puja_booking_order_id',
-                    (string) $booking->id,
-                    $user,
-                    $attachment
-                );
+                return [
+                    'help' => $this->createHelpRequest(
+                        $validated,
+                        'puja_booking_order_id',
+                        (string) $booking->id,
+                        $user,
+                        $attachment
+                    ),
+                ];
 
-                return ['help' => $help];
             }, 3);
 
         } catch (\Throwable $e) {
@@ -661,7 +1003,10 @@ class GetHelpController extends Controller
         }
 
         return redirect()
-            ->route('booking-puja-order.get-help', $booking->id)
+            ->route(
+                'booking-puja-order.get-help',
+                $booking->id
+            )
             ->with(
                 'success',
                 $this->successMessage(

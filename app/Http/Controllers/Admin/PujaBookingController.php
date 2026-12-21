@@ -7,6 +7,7 @@ use App\Models\PujaBooking;
 use App\Models\User;
 use App\Models\PujaBookingPayment;
 use App\Models\PujaAssignment;
+use App\Models\GetHelp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -58,6 +59,7 @@ class PujaBookingController extends Controller
     public function show($id)
     {
         $user = auth()->user();
+        abort_if(!$user, 403, 'You must be logged in to view this booking.');
 
         $pujaBooking = PujaBooking::query()
             ->where(function ($query) use ($id) {
@@ -66,7 +68,16 @@ class PujaBookingController extends Controller
             })
             ->firstOrFail();
 
-        if (!$this->canViewBooking($user, $pujaBooking)) {
+        $isAssignedSupportExecutive = false;
+        if ($user->hasRole('Support Executive')) {
+            $isAssignedSupportExecutive = GetHelp::where(
+                'puja_booking_order_id',
+                $pujaBooking->id
+            )->where('assigned_to', $user->id)->exists();
+        }
+        if (!$this->canViewBooking($user, $pujaBooking)
+            && !$isAssignedSupportExecutive
+        ) {
             abort(403, 'You are not authorized to view this booking.');
         }
 
@@ -82,9 +93,20 @@ class PujaBookingController extends Controller
             'completedBy',
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Selected Products
+        |--------------------------------------------------------------------------
+        */
         $selectedProducts = $this->normalizeSelectedProducts(
             $pujaBooking->selected_products
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Booking Payments
+        |--------------------------------------------------------------------------
+        */
         $paymentTable = (new PujaBookingPayment())->getTable();
         $bookingPayments = collect();
 
@@ -96,14 +118,17 @@ class PujaBookingController extends Controller
                     $paymentForeignKey,
                     $pujaBooking->id
                 );
+
                 $bookingPayments = (clone $paymentQuery)
                     ->latest()
                     ->get();
+
                 if ($selectedProducts->isEmpty()) {
                     $paymentProducts = (clone $paymentQuery)
                         ->whereNotNull('selected_products')
                         ->latest()
                         ->value('selected_products');
+
                     $selectedProducts = $this->normalizeSelectedProducts(
                         $paymentProducts
                     );
@@ -111,6 +136,11 @@ class PujaBookingController extends Controller
             }
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Puja Assignments
+        |--------------------------------------------------------------------------
+        */
         $assignments = collect();
         $assignmentTable = (new PujaAssignment())->getTable();
 
