@@ -99,9 +99,11 @@
                                                 title="View Details">
                                                 <i class="fas fa-eye mr-1"></i>
                                             </a>
+                                            @can('get-help')
                                             <a href="{{ route('my-online-pujabooking.get-help', $booking->id) }}"  class="btn btn-info btn-sm"  title="Get Help">
                                                 <i class="fas fa-headset mr-1"></i> Get Help
                                             </a>
+                                            @endcan
                                         </td>
                                     </tr>
                                     @empty
