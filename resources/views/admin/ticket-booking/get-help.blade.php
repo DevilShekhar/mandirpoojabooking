@@ -13,35 +13,35 @@
     $user = auth()->user();
     $isCustomer = $user && $user->hasRole('Customer');
     $helpCategories = [
-        'Booking Related' => [
-            'title' => 'Booking related issue',
-            'icon' => 'fas fa-calendar-check',
-            'description' => 'Get help with your ticket booking details and booking reference.',
+        'reschedule' => [
+            'title' => 'Reschedule Booking',
+            'icon' => 'fas fa-calendar-alt',
+            'description' => 'Request assistance with changing your puja booking date or schedule.',
         ],
-        'Payment Related' => [
-            'title' => 'Payment related issue',
-            'icon' => 'far fa-credit-card',
-            'description' => 'Report payment failure, duplicate payment or payment-related problems.',
-        ],
-        'Darshan Ticket' => [
-            'title' => 'Darshan ticket issue',
-            'icon' => 'fas fa-ticket-alt',
-            'description' => 'Get help with your Darshan ticket, member details or entry information.',
-        ],
-        'Cancellation' => [
-            'title' => 'Cancel booking',
+        'cancellation' => [
+            'title' => 'Cancel Booking',
             'icon' => 'fas fa-calendar-times',
-            'description' => 'Request cancellation of your Darshan ticket booking.',
+            'description' => 'Request assistance with cancelling your booking.',
         ],
-        'Payment Refund' => [
-            'title' => 'Payment refund',
-            'icon' => 'fas fa-rupee-sign',
-            'description' => 'Get assistance with refund status or refund-related issues.',
+        'online_puja' => [
+            'title' => 'Online Puja',
+            'icon' => 'fas fa-praying-hands',
+            'description' => 'Get help with online puja arrangements or participation.',
         ],
-        'Other' => [
-            'title' => 'Other assistance',
-            'icon' => 'fas fa-headset',
-            'description' => 'Tell us about any other issue related to your booking.',
+        'darshan_ticket' => [
+            'title' => 'Darshan Ticket',
+            'icon' => 'fas fa-ticket-alt',
+            'description' => 'Get help with darshan ticket details or booking issues.',
+        ],
+        'payment_refund' => [
+            'title' => 'Payment & Refund',
+            'icon' => 'fas fa-credit-card',
+            'description' => 'Report payment failures, duplicate payments or refund queries.',
+        ],
+        'other' => [
+            'title' => 'Other Issue',
+            'icon' => 'fas fa-question-circle',
+            'description' => 'Contact support for any other booking-related question.',
         ],
     ];
     $helpStatuses = [
