@@ -146,6 +146,7 @@ class SanatanEventBookingController extends Controller
         $isSuperAdmin = $user->hasRole('Super Admin');
         $isCustomer = $user->hasRole('Customer');
         $isEventCreator = $user->hasRole('Event Creator');
+        $isSupportExecutive = $user->hasRole('Support Executive');
 
         $query = DB::table('sanatan_event_orders as bookings')
             ->join('sanatans as events', 'events.id', '=', 'bookings.sanatan_id')
@@ -169,7 +170,7 @@ class SanatanEventBookingController extends Controller
             )
             ->where('bookings.id', $id);
 
-        if (!$isAdmin && !$isSuperAdmin) {
+        if (!$isAdmin && !$isSuperAdmin && !$isSupportExecutive) {
             if ($isCustomer && $isEventCreator) {
                 $query->where(function ($q) use ($user) {
                     $q->where('bookings.user_id', $user->id)

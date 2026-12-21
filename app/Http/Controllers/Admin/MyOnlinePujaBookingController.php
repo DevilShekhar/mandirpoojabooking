@@ -32,19 +32,20 @@ class MyOnlinePujaBookingController extends Controller
      */
     public function show($id)
     {
-        
-        $booking = OnlinePujaOrder::with([
-            'puja',
-            'package',
-            'cancelledBy'
-        ])
-        ->where('created_by', auth()->id())
-        ->findOrFail($id);
-
-        return view(
-            'admin.my-online-pujabooking.show',
-            compact('booking')
-        );
+        $user = auth()->user();
+        abort_if(!$user, 403);
+        $query = OnlinePujaOrder::with(['puja','package','cancelledBy']);
+        // Customer: Only their own bookings
+        if ($user->hasRole('Customer')) {
+            $query->where('created_by', $user->id);
+        }
+        elseif ($user->hasRole('Support Executive') ||  $user->hasRole('Admin') || $user->hasRole('Super Admin')) {
+            // No customer ownership restriction here.
+        } else {
+            abort(403, 'You are not authorized to view this booking.');
+        }
+        $booking = $query->findOrFail($id);
+        return view('admin.my-online-pujabooking.show',compact('booking'));
     }
 
     /**

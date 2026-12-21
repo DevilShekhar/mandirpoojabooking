@@ -510,13 +510,12 @@
                 </div>
             </div>
             <div class="col-md-5 text-md-right header-actions">
-                @if(!$isCancelled)
+                @if(!$isCancelled && !auth()->user()->hasRole('Support Executive'))
                     <button type="button" class="btn btn-danger mr-2 mb-1" data-toggle="modal" data-target="#cancelBookingModal">
                         <i class="fa fa-times mr-1"></i> Cancel Booking
                     </button>
                 @endif
-                <a href="{{ route('admin.my-online-pujabooking.index') }}"
-                   class="btn btn-light mb-1">
+                <a href="{{ route('admin.my-online-pujabooking.index') }}"  class="btn btn-light mb-1">
                     <i class="fa fa-arrow-left mr-1"></i>
                     Back to Bookings
                 </a>
