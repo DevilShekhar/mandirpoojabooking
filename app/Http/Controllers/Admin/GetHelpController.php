@@ -235,12 +235,24 @@ class GetHelpController extends Controller
         );
         $existingHelp = $helpRequests->first();
         $hasExistingHelp = $existingHelp !== null;
+        // Retrieve the existing escalation record.
+        $existingEscalation = null;
+        if ($existingHelp) {
+            $existingEscalation = \App\Models\GetHelpEscalation::where(
+                'get_help_id',
+                $existingHelp->id
+            )->latest('id')->first();
+        }
+        // Check forwarding status.
+        $isAlreadyForwarded = $existingEscalation !== null;
         return view('admin.my-online-pujabooking.get-help',
             compact(
                 'booking',
                 'helpRequests',
                 'existingHelp',
-                'hasExistingHelp'
+                'hasExistingHelp',
+                'isAlreadyForwarded',
+                'existingEscalation'
             )
         );
     }
@@ -310,57 +322,76 @@ class GetHelpController extends Controller
             ->route('my-online-pujabooking.get-help', $booking->id)
             ->with('success', $this->successMessage($result['help']));
     }
-
-    public function sanatanEventIndex($id)
-    {
-        $user = Auth::user();
-        abort_if(!$user, 403);
-        $booking = DB::table('sanatan_event_orders as bookings')
-            ->join(
-                'sanatans as events',
-                'events.id',
-                '=',
-                'bookings.sanatan_id'
-            )
-            ->leftJoin(
-                'users as customers',
-                'customers.id',
-                '=',
-                'bookings.user_id'
-            )
-            ->where('bookings.id', $id)
-            ->select(
-                'bookings.*',
-                'events.name as event_name',
-                'events.description as event_description',
-                'customers.name as customer_name',
-                'customers.email as customer_email',
-                'customers.phone as customer_phone'
-            )
-            ->first();
-        abort_if(!$booking, 404, 'Booking not found.');
-        $this->authorizeGetHelpBooking(
-            $booking,
-            'sanatan_event_order_id',
-            $user,
-            [$booking->user_id]
-        );
-        $helpRequests = $this->helpRequests(
-            'sanatan_event_order_id',
-            $booking->id,
-            $user
-        );
-        $existingHelp = $helpRequests->first();
-        $hasExistingHelp = $existingHelp !== null;
-        return view('admin.sanatanevents.bookings.get-help',
-            compact(
-                'booking',
-                'helpRequests',
-                'existingHelp',
-                'hasExistingHelp'
-            )
-        );
+   
+public function sanatanEventIndex($id)
+{
+    $user = Auth::user();
+    abort_if(!$user, 403);
+    $booking = DB::table('sanatan_event_orders as bookings')
+        ->join(
+            'sanatans as events',
+            'events.id',
+            '=',
+            'bookings.sanatan_id'
+        )
+        ->leftJoin(
+            'users as customers',
+            'customers.id',
+            '=',
+            'bookings.user_id'
+        )
+        ->where('bookings.id', $id)
+        ->select(
+            'bookings.*',
+            'events.name as event_name',
+            'events.description as event_description',
+            'customers.name as customer_name',
+            'customers.email as customer_email',
+            'customers.phone as customer_phone'
+        )
+        ->first();
+    abort_if(!$booking, 404, 'Booking not found.');
+    $this->authorizeGetHelpBooking(
+        $booking,
+        'sanatan_event_order_id',
+        $user,
+        [$booking->user_id,]
+    );
+    $helpRequests = $this->helpRequests(
+        'sanatan_event_order_id',
+        $booking->id,
+        $user
+    );
+    $existingHelp = $helpRequests->first();
+    $hasExistingHelp = $existingHelp !== null;
+    $escalations = collect();
+    foreach ($helpRequests as $help) {
+        $escalation = \App\Models\GetHelpEscalation::where(
+            'get_help_id',
+            $help->id
+        )
+        ->latest('id')
+        ->first();
+        if ($escalation) {
+            $escalations->put($help->id, $escalation);
+        }
     }
+    $existingEscalation = $existingHelp
+        ? $escalations->get($existingHelp->id)
+        : null;
+    $isAlreadyForwarded = $existingEscalation !== null;
+    return view('admin.sanatanevents.bookings.get-help',
+        compact(
+            'booking',
+            'helpRequests',
+            'existingHelp',
+            'hasExistingHelp',
+            'isAlreadyForwarded',
+            'existingEscalation',
+            'escalations'
+        )
+    );
+}
 
     public function sanatanEventStore(Request $request, $id)
     {
@@ -455,12 +486,20 @@ class GetHelpController extends Controller
         );
         $existingHelp = $helpRequests->first();
         $hasExistingHelp = $existingHelp !== null;
+        $escalations = \App\Models\GetHelpEscalation::whereIn(
+            'get_help_id',
+            $helpRequests->pluck('id')
+        )
+        ->latest('id')
+        ->get()
+        ->keyBy('get_help_id');
         return view('admin.ticket-booking.get-help',
             compact(
                 'booking',
                 'helpRequests',
                 'existingHelp',
-                'hasExistingHelp'
+                'hasExistingHelp',
+                'escalations'
             )
         );
     }
@@ -574,13 +613,21 @@ class GetHelpController extends Controller
         $existingHelp = $helpRequests->first();
         $hasExistingHelp = $existingHelp !== null;
 
+        $escalations = \App\Models\GetHelpEscalation::whereIn(
+            'get_help_id',
+            $helpRequests->pluck('id')
+        )
+            ->latest('id')
+            ->get()
+            ->keyBy('get_help_id');
         return view(
             'admin.puja-bookings.get-help',
             compact(
                 'booking',
                 'helpRequests',
                 'existingHelp',
-                'hasExistingHelp'
+                'hasExistingHelp',
+                'escalations'
             )
         );
     }

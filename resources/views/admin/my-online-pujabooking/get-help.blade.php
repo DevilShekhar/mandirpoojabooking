@@ -6,6 +6,8 @@
     use Carbon\Carbon;
     $user = auth()->user();
     $isCustomer = $user && $user->hasRole('Customer');
+    $isExecutive = $user && $user->hasRole('Support Executive');
+    $isAdmin = $user && $user->hasRole(['Admin', 'Super Admin']);
     $puja = $booking->puja ?? null;
     $bookingStatus = strtolower($booking->booking_status ?? 'pending');
     $statusClass = [
@@ -16,7 +18,7 @@
     ][$bookingStatus] ?? 'secondary';
     $pujaName = $puja->title ?? 'Online Puja Booking';
     $templeName = $puja->temple_name ?? 'Not Available';
-    $pujaDate = !empty($puja->puja_datetime) ? Carbon::parse($puja->puja_datetime)->format('d F Y, h:i A')  : 'Not Available';
+    $pujaDate = !empty($puja->puja_datetime) ? Carbon::parse($puja->puja_datetime)->format('d F Y, h:i A') : 'Not Available';
     $packageName = $booking->package_name ?? ($booking->package->name ?? 'Not Available');
     $bookingReference = $booking->order_number ?? $booking->id;
     $currency = $booking->currency ?? 'INR';
@@ -74,396 +76,318 @@
     $hasExistingHelp = isset($existingHelp) && $existingHelp;
 @endphp
 <style>
-.help-page {
-    color: #343a40;
-}
+.help-page { color:#343a40; }
 .help-page .card {
-    border: 1px solid #e8e8e8;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.035);
-    overflow: hidden;
+    border:1px solid #e8e8e8;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.035);
+    overflow:hidden;
 }
-
-.booking-card {
-    margin-bottom: 24px;
-}
-
+.booking-card { margin-bottom:24px; }
 .booking-card .card-body,
 .category-select-card .card-body,
-.help-form-card .card-body {
-    padding: 22px;
-}
-
+.help-form-card .card-body { padding:22px; }
 .booking-title {
-    font-size: 19px;
-    font-weight: 700;
-    color: #292d32;
-    margin-bottom: 7px;
+    font-size:19px;
+    font-weight:700;
+    color:#292d32;
+    margin-bottom:7px;
 }
-
 .booking-number {
-    font-size: 13px;
-    color: #858585;
-    margin-bottom: 15px;
-    overflow-wrap: anywhere;
+    font-size:13px;
+    color:#858585;
+    margin-bottom:15px;
+    overflow-wrap:anywhere;
 }
-
 .booking-info {
-    font-size: 14px;
-    margin-bottom: 9px;
-    color: #42464b;
-    overflow-wrap: anywhere;
+    font-size:14px;
+    margin-bottom:9px;
+    color:#42464b;
+    overflow-wrap:anywhere;
 }
-
-.booking-info i {
-    width: 20px;
-    color: #a58b68;
-}
-
+.booking-info i { width:20px; color:#a58b68; }
 .booking-actions {
-    display: flex;
-    gap: 10px;
-    border-top: 1px solid #eee;
-    padding-top: 16px;
-    margin-top: 17px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    border-top:1px solid #eee;
+    padding-top:16px;
+    margin-top:17px;
 }
-
 .booking-action-btn {
-    flex: 1;
-    text-align: center;
-    border: 1px solid #dedede;
-    background: #fff;
-    border-radius: 25px;
-    padding: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #555;
-    transition: .2s;
+    flex:1;
+    text-align:center;
+    border:1px solid #dedede;
+    background:#fff;
+    border-radius:25px;
+    padding:10px;
+    font-size:13px;
+    font-weight:600;
+    color:#555;
+    transition:.2s;
 }
-
 .booking-action-btn:hover {
-    border-color: #6777ef;
-    color: #6777ef;
-    text-decoration: none;
+    border-color:#6777ef;
+    color:#6777ef;
+    text-decoration:none;
 }
-
 .booking-help-text {
-    font-size: 12px;
-    color: #888;
-    margin: 11px 0 0;
+    font-size:12px;
+    color:#888;
+    margin:11px 0 0;
 }
-
 .help-section-title {
-    font-size: 17px;
-    font-weight: 700;
-    margin-bottom: 16px;
-    color: #30343a;
+    font-size:17px;
+    font-weight:700;
+    margin-bottom:16px;
+    color:#30343a;
 }
-
 .category-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #343a40;
-    margin-bottom: 9px;
+    font-size:14px;
+    font-weight:600;
+    color:#343a40;
+    margin-bottom:9px;
 }
-
 .category-select {
-    height: 48px !important;
-    border: 1px solid #dedede !important;
-    border-radius: 8px !important;
-    font-size: 14px;
-    color: #495057;
-    padding: 10px 14px;
-    box-shadow: none !important;
-    cursor: pointer;
+    height:48px!important;
+    border:1px solid #dedede!important;
+    border-radius:8px!important;
+    font-size:14px;
+    color:#495057;
+    padding:10px 14px;
+    box-shadow:none!important;
+    cursor:pointer;
 }
-
 .category-select:focus {
-    border-color: #a58b68 !important;
-    box-shadow: 0 0 0 3px rgba(165,139,104,.10) !important;
+    border-color:#a58b68!important;
+    box-shadow:0 0 0 3px rgba(165,139,104,.10)!important;
 }
-
 .category-help-text {
-    font-size: 12px;
-    color: #888;
-    margin-top: 9px;
+    font-size:12px;
+    color:#888;
+    margin-top:9px;
 }
-
 .selected-category-info {
-    display: none;
-    padding: 14px 16px;
-    margin-top: 16px;
-    background: #fcf9f4;
-    border: 1px solid #eee4d6;
-    border-radius: 8px;
+    display:none;
+    padding:14px 16px;
+    margin-top:16px;
+    background:#fcf9f4;
+    border:1px solid #eee4d6;
+    border-radius:8px;
 }
-
 .selected-category-info.show {
-    display: flex;
-    align-items: flex-start;
+    display:flex;
+    align-items:flex-start;
 }
-
 .selected-category-icon {
-    font-size: 20px;
-    color: #a58b68;
-    margin-right: 13px;
-    margin-top: 3px;
+    font-size:20px;
+    color:#a58b68;
+    margin-right:13px;
+    margin-top:3px;
 }
-
 .selected-category-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: #343a40;
-    margin-bottom: 4px;
+    font-size:14px;
+    font-weight:700;
+    color:#343a40;
+    margin-bottom:4px;
 }
-
 .selected-category-description {
-    font-size: 13px;
-    color: #777;
-    margin-bottom: 0;
+    font-size:13px;
+    color:#777;
+    margin-bottom:0;
 }
-
 .help-form-card {
-    margin-top: 20px;
-    display: none;
+    margin-top:20px;
+    display:none;
 }
-
-.help-form-card.show {
-    display: block;
-}
-
+.help-form-card.show { display:block; }
 .help-form-card .form-control {
-    border-radius: 7px;
-    min-height: 42px;
+    border-radius:7px;
+    min-height:42px;
 }
-
-.help-form-card textarea.form-control {
-    min-height: 120px;
-}
-
+.help-form-card textarea.form-control { min-height:120px; }
 .help-submit-btn {
-    border-radius: 7px;
-    padding: 10px 20px;
-    font-weight: 600;
+    border-radius:7px;
+    padding:10px 20px;
+    font-weight:600;
 }
-
-.request-card {
-    margin-top: 25px;
-}
-
+.request-card { margin-top:25px; }
 .request-item {
-    padding: 18px 0;
-    border-bottom: 1px solid #eee;
+    padding:18px 0;
+    border-bottom:1px solid #eee;
 }
-
-.request-item:last-child {
-    border-bottom: 0;
-}
-
+.request-item:last-child { border-bottom:0; }
 .request-ticket {
-    font-size: 14px;
-    font-weight: 700;
-    color: #6777ef;
-    overflow-wrap: anywhere;
+    font-size:14px;
+    font-weight:700;
+    color:#6777ef;
+    overflow-wrap:anywhere;
 }
-
 .request-subject {
-    font-weight: 600;
-    font-size: 14px;
-    margin: 10px 0;
+    font-weight:600;
+    font-size:14px;
+    margin:10px 0;
 }
-
 .request-meta {
-    font-size: 12px;
-    color: #888;
+    font-size:12px;
+    color:#888;
 }
-
 .ticket-status-column {
-    min-width: 110px;
-    text-align: right;
+    min-width:110px;
+    text-align:right;
 }
-
 .ticket-status-column .badge {
-    padding: 7px 11px;
-    font-size: 12px;
+    padding:7px 11px;
+    font-size:12px;
 }
-
 .conversation-box {
-    margin-top: 18px;
-    padding: 18px;
-    border-radius: 9px;
-    background: #fafafa;
-    border: 1px solid #eee;
+    margin-top:18px;
+    padding:18px;
+    border-radius:9px;
+    background:#fafafa;
+    border:1px solid #eee;
 }
-
 .conversation-item {
-    padding: 14px;
-    border-left: 3px solid #5b9bd5;
-    background: #f5f9fd;
-    border-radius: 0 8px 8px 0;
-    margin-bottom: 12px;
+    padding:14px;
+    border-left:3px solid #5b9bd5;
+    background:#f5f9fd;
+    border-radius:0 8px 8px 0;
+    margin-bottom:12px;
 }
-
 .conversation-item.support-reply {
-    border-left-color: #4e9b73;
-    background: #f5faf7;
+    border-left-color:#4e9b73;
+    background:#f5faf7;
 }
-
 .conversation-message {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    margin: 10px 0;
-    color: #444;
-    font-size: 13px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    margin:10px 0;
+    color:#444;
+    font-size:13px;
 }
-
 .conversation-meta {
-    font-size: 11px;
-    color: #888;
+    font-size:11px;
+    color:#888;
 }
-
 .conversation-attachment {
-    display: inline-block;
-    margin-top: 6px;
-    font-size: 12px;
+    display:inline-block;
+    margin-top:6px;
+    font-size:12px;
 }
-
 .conversation-empty {
-    text-align: center;
-    padding: 20px;
-    color: #888;
+    text-align:center;
+    padding:20px;
+    color:#888;
 }
-
 .conversation-empty i {
-    display: block;
-    font-size: 30px;
-    margin-bottom: 8px;
+    display:block;
+    font-size:30px;
+    margin-bottom:8px;
 }
-
 .ticket-action-buttons {
-    text-align: right;
-    margin-top: 15px;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:15px;
 }
-
+.forward-admin-btn {
+    background:#74304c;
+    border-color:#74304c;
+    color:#fff;
+}
+.forward-admin-btn:hover {
+    background:#592239;
+    border-color:#592239;
+    color:#fff;
+}
 .help-modal .modal-content {
-    border: 0;
-    border-radius: 12px;
-    overflow: hidden;
+    border:0;
+    border-radius:12px;
+    overflow:hidden;
 }
-
 .help-modal .modal-header {
-    background: #74304c;
-    color: #fff;
+    background:#74304c;
+    color:#fff;
 }
-
 .help-modal .modal-header .close {
-    color: #fff;
-    opacity: 1;
-    text-shadow: none;
+    color:#fff;
+    opacity:1;
+    text-shadow:none;
 }
-
-.help-modal .modal-body {
-    padding: 22px;
-}
-
-.help-modal .form-control {
-    border-radius: 7px;
-}
-
-.help-modal .modal-footer {
-    border-top: 1px solid #eee;
-}
-
+.help-modal .modal-body { padding:22px; }
+.help-modal .form-control { border-radius:7px; }
+.help-modal .modal-footer { border-top:1px solid #eee; }
 .attachment-box {
-    border: 1px dashed #d5d5d5;
-    border-radius: 9px;
-    padding: 16px;
-    background: #fafafa;
+    border:1px dashed #d5d5d5;
+    border-radius:9px;
+    padding:16px;
+    background:#fafafa;
 }
-
 .attachment-preview-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    background: #fff;
-    margin-top: 12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    border:1px solid #eee;
+    border-radius:8px;
+    background:#fff;
+    margin-top:12px;
 }
-
 .attachment-preview-item img {
-    width: 65px;
-    height: 60px;
-    object-fit: cover;
-    border-radius: 6px;
+    width:65px;
+    height:60px;
+    object-fit:cover;
+    border-radius:6px;
 }
-
 .attachment-file-icon {
-    width: 50px;
-    height: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f1f3ff;
-    border-radius: 7px;
-    color: #6777ef;
-    font-size: 23px;
-    flex-shrink: 0;
+    width:50px;
+    height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f1f3ff;
+    border-radius:7px;
+    color:#6777ef;
+    font-size:23px;
+    flex-shrink:0;
 }
-
 .attachment-name {
-    font-size: 13px;
-    font-weight: 600;
-    word-break: break-all;
+    font-size:13px;
+    font-weight:600;
+    word-break:break-all;
 }
-
 .attachment-meta {
-    font-size: 11px;
-    color: #888;
+    font-size:11px;
+    color:#888;
 }
-
 .status-select {
-    height: 44px !important;
-    border: 1px solid #dedede !important;
-    border-radius: 7px !important;
-    font-size: 14px;
-    box-shadow: none !important;
+    height:44px!important;
+    border:1px solid #dedede!important;
+    border-radius:7px!important;
+    font-size:14px;
+    box-shadow:none!important;
 }
-
 .status-select:focus {
-    border-color: #74304c !important;
-    box-shadow: 0 0 0 3px rgba(116,48,76,.10) !important;
+    border-color:#74304c!important;
+    box-shadow:0 0 0 3px rgba(116,48,76,.10)!important;
 }
-
 @media(max-width:576px) {
     .booking-card .card-body,
     .category-select-card .card-body,
-    .help-form-card .card-body {
-        padding: 15px;
-    }
-
-    .booking-actions {
-        gap: 7px;
-    }
-
+    .help-form-card .card-body { padding:15px; }
+    .booking-actions { gap:7px; }
     .booking-action-btn {
-        padding: 9px 5px;
-        font-size: 12px;
+        padding:9px 5px;
+        font-size:12px;
     }
-
     .ticket-status-column {
-        text-align: left;
-        margin-top: 10px;
+        text-align:left;
+        margin-top:10px;
     }
-
-    .conversation-box {
-        padding: 12px;
-    }
-
-    .ticket-action-buttons {
-        text-align: left;
-    }
+    .conversation-box { padding:12px; }
+    .ticket-action-buttons { justify-content:flex-start; }
 }
 </style>
 <section class="section help-page">
@@ -515,9 +439,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start flex-wrap">
                     <div>
-                        <h5 class="booking-title">
-                            {{ $pujaName }}
-                        </h5>
+                        <h5 class="booking-title">{{ $pujaName }}</h5>
                         <div class="booking-number">
                             Booking Reference: {{ $bookingReference }}
                         </div>
@@ -562,7 +484,8 @@
                     Booked On: {{ $bookingDate }}
                 </div>
                 <div class="booking-actions">
-                    <a href="{{ route('admin.my-online-pujabooking.show', $booking->id) }}"  class="booking-action-btn">
+                    <a href="{{ route('admin.my-online-pujabooking.show', $booking->id) }}"
+                       class="booking-action-btn">
                         <i class="fas fa-eye mr-1"></i>
                         View Booking
                     </a>
@@ -598,9 +521,7 @@
                                 <span class="text-danger">*</span>
                             </label>
                             <select id="help_category_selector"  class="form-control category-select">
-                                <option value="">
-                                    -- Select Your Issue --
-                                </option>
+                                <option value="">-- Select Your Issue --</option>
                                 @foreach($helpCategories as $key => $category)
                                     <option value="{{ $key }}"
                                         {{ old('help_category') == $key ? 'selected' : '' }}>
@@ -624,7 +545,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card help-form-card {{ old('help_category') ? 'show' : '' }}"   id="help-form-card">
+            <div class="card help-form-card {{ old('help_category') ? 'show' : '' }}"  id="help-form-card">
                 <div class="card-header">
                     <h4>
                         <i class="fas fa-comment-dots text-primary mr-2"></i>
@@ -632,9 +553,13 @@
                     </h4>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('my-online-pujabooking.get-help.store', $booking->id) }}"  method="POST" enctype="multipart/form-data" id="support-request-form">
+                    <form action="{{ route('my-online-pujabooking.get-help.store', $booking->id) }}"
+                          method="POST" enctype="multipart/form-data" id="support-request-form">
                         @csrf
-                        <input type="hidden"  name="help_category" id="help_category" value="{{ old('help_category') }}">
+                        <input type="hidden"
+                               name="help_category"
+                               id="help_category"
+                               value="{{ old('help_category') }}">
                         <div class="form-group">
                             <label>
                                 Subject <span class="text-danger">*</span>
@@ -676,7 +601,7 @@
                 <div class="card-header">
                     <h4>
                         <i class="fas fa-history text-primary mr-2"></i>
-                        Your Previous Help Requests
+                        Your Help Requests
                     </h4>
                 </div>
                 <div class="card-body">
@@ -686,6 +611,7 @@
                             $statusColor = $helpStatuses[$currentStatus] ?? 'secondary';
                             $statusText = $statusLabels[$currentStatus] ?? ucfirst(str_replace('_', ' ', $currentStatus));
                             $categoryText = $helpCategories[$help->help_category]['title'] ?? ucfirst(str_replace('_', ' ', $help->help_category ?? 'Other'));
+                            $isAssignedExecutive = $isExecutive && (int) $help->assigned_to === (int) auth()->id();
                         @endphp
                         <div class="request-item">
                             <div class="row align-items-center">
@@ -734,7 +660,7 @@
                                     </a>
                                 </div>
                             @endif
-                            @if($help->admin_remark)
+                            @if(!$isCustomer && $help->admin_remark)
                                 <div class="alert alert-light border mt-3 mb-0">
                                     <strong>
                                         <i class="fas fa-headset mr-1 text-primary"></i>
@@ -746,86 +672,88 @@
                                 </div>
                             @endif
                             <div class="ticket-action-buttons">
-                                <button type="button"
-                                        class="btn btn-sm btn-success open-reply-modal"
-                                        data-ticket="{{ $help->ticket_number }}"
-                                        data-status="{{ $help->status ?? 'open' }}"
-                                        data-reply-url="{{ route('support-tickets.track.reply', ['ticketnumber' => $help->ticket_number]) }}">
-                                    @if($isCustomer)
-                                        <i class="fas fa-headset mr-1"></i>
-                                        Contact Support Team
-                                    @else
-                                        <i class="fas fa-reply mr-1"></i>
-                                        Reply to Customer
-                                    @endif
-                                </button>
-                            </div>
-                            <div class="conversation-box">
-                                <h6 class="font-weight-bold mb-3">
-                                    <i class="fas fa-comments mr-1 text-primary"></i>
-                                   Conversation History
-                                </h6>
-                                @if($help->replies && $help->replies->count())
-                                    @foreach($help->replies as $reply)
-                                        @php
-                                            $isCustomerReply =
-                                                (string)($reply->user_id ?? '') ===
-                                                (string)($help->customer_id ?? '');
-                                            $replyStatus = $reply->status ?? null;
-                                        @endphp
-                                        <div class="conversation-item {{ $isCustomerReply ? '' : 'support-reply' }}">
-                                            <div class="d-flex justify-content-between flex-wrap">
-                                                <strong>
-                                                    <i class="fas {{ $isCustomerReply ? 'fa-user' : 'fa-headset' }} mr-1"></i>
-                                                    {{ $reply->user->name ?? ($isCustomerReply ? 'Customer' : 'Support Team') }}
-                                                </strong>
-                                                <span class="conversation-meta">
-                                                    {{ $reply->created_at?->format('d M Y, h:i A') ?? 'N/A' }}
-                                                </span>
-                                            </div>
-                                            <div class="conversation-message">
-                                                {{ $reply->remark }}
-                                            </div>
-                                            @if($replyStatus)
-                                                <span class="badge badge-{{ $helpStatuses[$replyStatus] ?? 'secondary' }}">
-                                                    {{ $statusLabels[$replyStatus] ?? ucfirst(str_replace('_', ' ', $replyStatus)) }}
-                                                </span>
-                                            @endif
-                                            @if($reply->attachment)
-                                                <div>
-                                                    <a href="{{ Storage::disk('public')->url($reply->attachment) }}"
-                                                       target="_blank"
-                                                       rel="noopener noreferrer"
-                                                       class="conversation-attachment">
-                                                       <i class="fas fa-paperclip mr-1"></i>
-                                                        {{ $reply->attachment_name ?? 'View Attachment' }}
-                                                    </a>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endforeach
+                            @if($isAssignedExecutive)
+                                @if($existingEscalation)
+                                    <a href="{{ route('get-help-escalations.show', $existingEscalation->id) }}"  class="btn btn-sm btn-info">
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        Already Forwarded to Admin
+                                    </a>
                                 @else
-                                    <div class="conversation-empty">
-                                        <i class="far fa-comments"></i>
-                                        No replies yet. Your support conversation will appear here.
-                                    </div>
+                                    <a href="{{ route('get-help-escalations.create', $help->id) }}" class="btn btn-sm forward-admin-btn">
+                                        <i class="fas fa-share-square mr-1"></i>
+                                        Forward to Admin
+                                    </a>
+                                @endif
+                            @endif
+                                @if($isCustomer || $isAssignedExecutive)
+                                    <button type="button"
+                                            class="btn btn-sm btn-success open-reply-modal"
+                                            data-ticket="{{ $help->ticket_number }}"
+                                            data-status="{{ $help->status ?? 'open' }}"
+                                            data-reply-url="{{ route('support-tickets.track.reply', ['ticketnumber' => $help->ticket_number]) }}">
+                                        @if($isCustomer)
+                                            <i class="fas fa-headset mr-1"></i>
+                                            Contact Support Team
+                                        @else
+                                            <i class="fas fa-reply mr-1"></i>
+                                            Reply to Customer
+                                        @endif
+                                    </button>
                                 @endif
                             </div>
-                            <div class="ticket-action-buttons">
-                                <button type="button"
-                                        class="btn btn-sm btn-success open-reply-modal"
-                                        data-ticket="{{ $help->ticket_number }}"
-                                        data-status="{{ $help->status ?? 'open' }}"
-                                        data-reply-url="{{ route('support-tickets.track.reply', ['ticketnumber' => $help->ticket_number]) }}">
-                                    @if($isCustomer)
-                                        <i class="fas fa-headset mr-1"></i>
-                                        Contact Support Team
+                            @if($isCustomer || $isAssignedExecutive)
+                                <div class="conversation-box">
+                                    <h6 class="font-weight-bold mb-3">
+                                        <i class="fas fa-comments mr-1 text-primary"></i>
+                                        Conversation History
+                                    </h6>
+                                    @if($help->replies && $help->replies->count())
+                                        @foreach($help->replies as $reply)
+                                            @php
+                                                $isCustomerReply =
+                                                    (string) ($reply->user_id ?? '') ===
+                                                    (string) ($help->customer_id ?? '');
+                                                $replyStatus = $reply->status ?? null;
+                                            @endphp
+                                            <div class="conversation-item {{ $isCustomerReply ? '' : 'support-reply' }}">
+                                                <div class="d-flex justify-content-between flex-wrap">
+                                                    <strong>
+                                                        <i class="fas {{ $isCustomerReply ? 'fa-user' : 'fa-headset' }} mr-1"></i>
+                                                        {{ $reply->user->name ?? ($isCustomerReply ? 'Customer' : 'Support Team') }}
+                                                    </strong>
+                                                    <span class="conversation-meta">
+                                                        {{ $reply->created_at?->format('d M Y, h:i A') ?? 'N/A' }}
+                                                    </span>
+                                                </div>
+                                                <div class="conversation-message">
+                                                    {{ $reply->remark }}
+                                                </div>
+                                                @if($replyStatus)
+                                                    <span class="badge badge-{{ $helpStatuses[$replyStatus] ?? 'secondary' }}">
+                                                        {{ $statusLabels[$replyStatus] ?? ucfirst(str_replace('_', ' ', $replyStatus)) }}
+                                                    </span>
+                                                @endif
+                                                @if($reply->attachment)
+                                                    <div>
+                                                        <a href="{{ Storage::disk('public')->url($reply->attachment) }}"
+                                                           target="_blank"
+                                                           rel="noopener noreferrer"
+                                                           class="conversation-attachment">
+                                                            <i class="fas fa-paperclip mr-1"></i>
+                                                            {{ $reply->attachment_name ?? 'View Attachment' }}
+                                                        </a>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @endforeach
                                     @else
-                                        <i class="fas fa-reply mr-1"></i>
-                                        Reply to Customer
+                                        <div class="conversation-empty">
+                                            <i class="far fa-comments"></i>
+                                            No replies yet. Your support conversation will appear here.
+                                        </div>
                                     @endif
-                                </button>
-                            </div>
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -839,10 +767,16 @@
         </div>
     </div>
 </section>
-<div class="modal fade help-modal" id="helpReplyModal"  tabindex="-1" role="dialog" aria-labelledby="helpReplyModalLabel" aria-hidden="true">
+@if($isCustomer || $isExecutive)
+<div class="modal fade help-modal"
+     id="helpReplyModal"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="helpReplyModalLabel"
+     aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content">
-            <form id="helpReplyForm"  method="POST"  enctype="multipart/form-data">
+            <form id="helpReplyForm" method="POST"  enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header">
                     <div>
@@ -855,7 +789,10 @@
                             <strong id="replyTicketNumber">-</strong>
                         </small>
                     </div>
-                    <button type="button" class="close" data-dismiss="modal"  aria-label="Close">
+                    <button type="button"
+                            class="close"
+                            data-dismiss="modal"
+                            aria-label="Close">
                         <span>&times;</span>
                     </button>
                 </div>
@@ -877,13 +814,16 @@
                                   placeholder="Write your message here..."
                                   required></textarea>
                     </div>
-                    @if(!$isCustomer)
+                    @if($isExecutive)
                         <div class="form-group">
                             <label for="reply_status">
                                 Ticket Status
                                 <span class="text-danger">*</span>
                             </label>
-                            <select name="status" id="reply_status" class="form-control status-select"  required>
+                            <select name="status"
+                                    id="reply_status"
+                                    class="form-control status-select"
+                                    required>
                                 <option value="open">Open</option>
                                 <option value="in_progress">In Progress</option>
                                 <option value="resolved">Resolved</option>
@@ -899,14 +839,18 @@
                             <i class="fas fa-info-circle text-primary mr-1"></i>
                             Your message will be sent to the support team.
                             Ticket status can only be updated by the support team.
-                        </div>
+                       </div>
                     @endif
                     <div class="form-group">
                         <label for="reply_attachment">
                             Attach File (Optional)
                         </label>
                         <div class="attachment-box">
-                            <input type="file" name="attachment"  id="reply_attachment"  class="form-control"  accept=".jpg,.jpeg,.png,.pdf,.doc,.docx">
+                            <input type="file"
+                                   name="attachment"
+                                   id="reply_attachment"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.png,.pdf,.doc,.docx">
                             <small class="form-text text-muted">
                                 JPG, JPEG, PNG, PDF, DOC, DOCX. Maximum 5 MB.
                             </small>
@@ -921,10 +865,14 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button"  class="btn btn-light" data-dismiss="modal">
+                    <button type="button"
+                            class="btn btn-light"
+                            data-dismiss="modal">
                         Cancel
                     </button>
-                    <button type="submit" class="btn btn-success"  id="submit-reply-btn">
+                    <button type="submit"
+                            class="btn btn-success"
+                            id="submit-reply-btn">
                         <i class="fas fa-paper-plane mr-1"></i>
                         Submit Reply
                     </button>
@@ -933,6 +881,7 @@
         </div>
     </div>
 </div>
+@endif
 @endsection
 @push('scripts')
 <script>
@@ -948,15 +897,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const changeCategoryBtn = document.getElementById('change-category');
     function selectCategory(value, shouldScroll = true) {
         if (!categories[value]) {
-            if (categoryInput) {
-                categoryInput.value = '';
-            }
-            if (categoryInfo) {
-                categoryInfo.classList.remove('show');
-            }
-            if (formCard) {
-                formCard.classList.remove('show');
-            }
+            if (categoryInput) categoryInput.value = '';
+            if (categoryInfo) categoryInfo.classList.remove('show');
+            if (formCard) formCard.classList.remove('show');
             return;
         }
         if (!categoryInput || !categoryInfo || !formCard) {
@@ -999,22 +942,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
     function previewAttachment(input, previewContainer) {
-        if (!input || !previewContainer) {
-            return;
-        }
+        if (!input || !previewContainer) return;
         input.addEventListener('change', function () {
             const file = this.files[0];
             previewContainer.innerHTML = '';
-            if (!file) {
-                return;
-            }
+
+            if (!file) return;
+
             const allowedExtensions = [
-                'jpg',
-                'jpeg',
-                'png',
-                'pdf',
-                'doc',
-                'docx'
+                'jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'
             ];
             const extension = file.name.split('.').pop().toLowerCase();
             if (!allowedExtensions.includes(extension)) {
@@ -1054,7 +990,8 @@ document.addEventListener('DOMContentLoaded', function () {
             previewContainer.appendChild(previewItem);
         });
     }
-    previewAttachment(document.getElementById('attachment'),
+    previewAttachment(
+        document.getElementById('attachment'),
         document.getElementById('attachment-preview')
     );
     previewAttachment(
@@ -1065,12 +1002,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const submitButton = document.getElementById('submit-help-request');
     if (supportForm) {
         supportForm.addEventListener('submit', function (e) {
-            if (!categoryInput || !categoryInput.value || !categories[categoryInput.value]) {
+            if (
+                !categoryInput ||
+                !categoryInput.value ||
+                !categories[categoryInput.value]
+            ) {
                 e.preventDefault();
                 alert('Please select a help category before submitting.');
-                if (categorySelect) {
-                    categorySelect.focus();
-                }
+                if (categorySelect) categorySelect.focus();
                 return false;
             }
             if (submitButton) {
@@ -1087,6 +1026,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const replySubmitButton = document.getElementById('submit-reply-btn');
     document.querySelectorAll('.open-reply-modal').forEach(function (button) {
         button.addEventListener('click', function () {
+            if (!replyForm) return;
             const ticketNumber = this.dataset.ticket;
             const replyUrl = this.dataset.replyUrl;
             const currentStatus = this.dataset.status || 'open';
@@ -1107,7 +1047,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (replySubmitButton) {
                 replySubmitButton.disabled = false;
                 replySubmitButton.innerHTML =
-                   '<i class="fas fa-paper-plane mr-1"></i> Submit Reply';
+                    '<i class="fas fa-paper-plane mr-1"></i> Submit Reply';
             }
             $('#helpReplyModal').modal('show');
         });
@@ -1117,9 +1057,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!replyRemark || !replyRemark.value.trim()) {
                 e.preventDefault();
                 alert('Please enter your reply.');
-                if (replyRemark) {
-                   replyRemark.focus();
-                }
+                if (replyRemark) replyRemark.focus();
                 return false;
             }
             if (replyStatus && !replyStatus.value) {
@@ -1140,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (replySubmitButton) {
                 replySubmitButton.disabled = true;
                 replySubmitButton.innerHTML =
-                   '<i class="fas fa-spinner fa-spin mr-1"></i> Sending Reply...';
+                    '<i class="fas fa-spinner fa-spin mr-1"></i> Sending Reply...';
             }
         });
     }

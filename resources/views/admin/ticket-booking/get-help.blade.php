@@ -700,6 +700,23 @@
                                 </div>
                             @endif
                             <div class="ticket-action-buttons">
+                                @if(auth()->user()->hasRole('Support Executive'))
+                                    @php
+                                        $existingEscalation = $escalations->get($help->id);
+                                        $isAssignedExecutive =  (string) $help->assigned_to === (string) auth()->id();
+                                    @endphp
+                                    @if($isAssignedExecutive)
+                                        @if($existingEscalation)
+                                        <a href="{{ route('get-help-escalations.show', $existingEscalation->id) }}"  class="btn btn-sm btn-info">
+                                            <i class="fas fa-check-circle mr-1"></i> Already Forwarded to Admin
+                                        </a>
+                                        @else
+                                            <a href="{{ route('get-help-escalations.create', $help->id) }}"  class="btn btn-sm btn-forward-admin">
+                                                <i class="fas fa-share-square mr-1"></i> Forward to Admin
+                                            </a>
+                                        @endif
+                                    @endif
+                                @endif
                                 <button type="button" class="btn btn-sm btn-success open-reply-modal"
                                         data-ticket="{{ $help->ticket_number }}"
                                         data-status="{{ $help->status ?? 'open' }}"
