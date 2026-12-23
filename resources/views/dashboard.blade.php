@@ -96,6 +96,27 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
+                    <div class="card card-statistic-1">
+                        <div class="card-icon l-bg-purple">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="card-wrap">
+                            <div class="padding-20">
+                                <div class="text-right">
+                                    <h3 class="font-light mb-0">
+                                        {{ $getHelpCount ?? 0 }}
+                                    </h3>
+                                    <span class="text-muted">
+                                        <a href="{{ route('support-tickets.index') }}">
+                                            My Get Help Tickets
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -475,6 +496,292 @@
                                             </h6>
                                             <p class="text-muted mb-0">
                                                 You have not made any confirmed ticket bookings yet.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-headset mr-2"></i>
+                        My Recent Get Help Requests
+                    </h4>
+                    <a href="{{ route('support-tickets.index') }}" class="btn btn-primary btn-sm">
+                        View All
+                        <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Ticket Number</th>
+                                    <th>Category</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Request Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($getHelpTickets ?? [] as $ticket)
+                                    @php
+                                        $ticketStatus = strtolower($ticket->status ?? 'open');
+                                        $ticketPriority = strtolower($ticket->priority ?? 'medium');
+                                        $statusBadge = 'badge-warning';
+                                        if ($ticketStatus === 'resolved') {
+                                            $statusBadge = 'badge-success';
+                                        } elseif ($ticketStatus === 'closed') {
+                                            $statusBadge = 'badge-secondary';
+                                        } elseif ($ticketStatus === 'cancelled') {
+                                            $statusBadge = 'badge-danger';
+                                        } elseif ($ticketStatus === 'in_progress') {
+                                            $statusBadge = 'badge-primary';
+                                        }
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td>
+                                            <strong>
+                                                {{ $ticket->ticket_number ?? '-' }}
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            {{ ucfirst(str_replace('_', ' ', $ticket->help_category ?? '-')) }}
+                                        </td>
+                                        <td>
+                                            {{ \Illuminate\Support\Str::limit($ticket->subject ?? '-', 40) }}
+                                        </td>
+                                        <td>
+                                            <span class="badge {{ $statusBadge }}">
+                                                {{ ucfirst(str_replace('_', ' ', $ticketStatus)) }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ $ticket->created_at
+                                                ? \Carbon\Carbon::parse($ticket->created_at)->format('d M Y')
+                                                : '-' }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5">
+                                            <i class="fas fa-headset fa-3x text-muted mb-3"></i>
+                                            <h6 class="font-weight-bold">
+                                                No Get Help Requests Found
+                                            </h6>
+                                            <p class="text-muted mb-0">
+                                                You have not submitted any Get Help requests yet.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @elseif(auth()->user()->hasRole('Support Executive'))
+        <section class="section">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h4 class="font-weight-bold">
+                        <i class="fas fa-headset mr-2" style="color: #74304c;"></i>
+                        Support Executive Dashboard
+                    </h4>
+                    <p class="text-muted">
+                        Welcome back, {{ auth()->user()->name }}.
+                        Manage your assigned customer support requests here.
+                    </p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
+                    <a href="{{ route('support-tickets.index') }}" class="support-dashboard-card-link">
+                        <div class="card card-statistic-1 support-dashboard-card">
+                            <div class="card-icon l-bg-purple">
+                                <i class="fas fa-ticket-alt"></i>
+                            </div>
+                            <div class="card-wrap">
+                                <div class="padding-20">
+                                    <div class="text-right">
+                                        <h3 class="font-light mb-0">
+                                            {{ $supportTicketCount ?? 0 }}
+                                        </h3>
+                                        <span class="text-muted">
+                                            Total Assigned Tickets
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
+                    <a href="{{ route('support-tickets.index', ['status' => 'open']) }}" class="support-dashboard-card-link">
+                        <div class="card card-statistic-1 support-dashboard-card">
+                            <div class="card-icon l-bg-orange">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <div class="card-wrap">
+                                <div class="padding-20">
+                                    <div class="text-right">
+                                        <h3 class="font-light mb-0">
+                                            {{ $openSupportTicketCount ?? 0 }}
+                                        </h3>
+                                        <span class="text-muted">
+                                            Open Tickets
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
+                    <a href="{{ route('support-tickets.index', ['status' => 'in_progress']) }}" class="support-dashboard-card-link">
+                        <div class="card card-statistic-1 support-dashboard-card">
+                            <div class="card-icon l-bg-green">
+                                <i class="fas fa-spinner"></i>
+                            </div>
+                            <div class="card-wrap">
+                                <div class="padding-20">
+                                    <div class="text-right">
+                                        <h3 class="font-light mb-0">
+                                            {{ $inProgressSupportTicketCount ?? 0 }}
+                                        </h3>
+                                        <span class="text-muted">
+                                            In Progress Tickets
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
+                    <a href="{{ route('support-tickets.index', ['status' => 'resolved']) }}"  class="support-dashboard-card-link">
+                        <div class="card card-statistic-1 support-dashboard-card">
+                            <div class="card-icon l-bg-green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="card-wrap">
+                                <div class="padding-20">
+                                    <div class="text-right">
+                                        <h3 class="font-light mb-0">
+                                            {{ $resolvedSupportTicketCount ?? 0 }}
+                                        </h3>
+                                        <span class="text-muted">
+                                            Resolved Tickets
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12">
+                    <a href="{{ route('support-tickets.index', ['status' => 'closed']) }}"  class="support-dashboard-card-link">
+                        <div class="card card-statistic-1 support-dashboard-card">
+                            <div class="card-icon l-bg-red">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="card-wrap">
+                                <div class="padding-20">
+                                    <div class="text-right">
+                                        <h3 class="font-light mb-0">
+                                            {{ $closedSupportTicketCount ?? 0 }}
+                                        </h3>
+                                        <span class="text-muted">
+                                            Closed Tickets
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                    <h4 class="mb-0">
+                        <i class="fas fa-headset mr-2" style="color: #74304c;"></i>
+                        My Recent Assigned Get Help Requests
+                    </h4>
+                    <a href="{{ route('support-tickets.index') }}"  class="btn btn-primary btn-sm mt-2 mt-md-0">
+                        View All Tickets
+                        <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Ticket Number</th>
+                                    <th>Customer</th>
+                                    <th>Subject</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Created Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($supportTickets ?? [] as $ticket)
+                                    @php
+                                        $ticketStatus = strtolower($ticket->status ?? 'open');
+                                        $priority = strtolower($ticket->priority ?? 'medium');
+                                        $statusBadge = match($ticketStatus) {
+                                            'open' => 'badge-warning',
+                                            'in_progress' => 'badge-primary',
+                                            'resolved' => 'badge-success',
+                                            'closed' => 'badge-secondary',
+                                            'cancelled' => 'badge-danger',
+                                            default => 'badge-light',
+                                        };                                  
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td>
+                                            <strong>
+                                                {{ $ticket->ticket_number ?? '-' }}
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            {{ $ticket->customer->name ?? '-' }}
+                                        </td>
+                                        <td>
+                                            {{ \Illuminate\Support\Str::limit($ticket->subject ?? '-', 35) }}
+                                        </td>
+                                        <td>
+                                            {{ ucfirst(str_replace('_', ' ', $ticket->help_category ?? '-')) }}
+                                        </td>                               
+                                        <td>
+                                            <span class="badge {{ $statusBadge }}">
+                                                {{ ucfirst(str_replace('_', ' ', $ticketStatus)) }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ $ticket->created_at ? $ticket->created_at->format('d M Y')  : '-' }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5">
+                                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                            <h6 class="font-weight-bold">
+                                                No Assigned Tickets Found
+                                            </h6>
+                                            <p class="text-muted mb-0">
+                                                You currently have no Get Help requests assigned to you.
                                             </p>
                                         </td>
                                     </tr>
@@ -2472,883 +2779,918 @@
                 </div>
             </div>
         </section>
-@elseif(auth()->user()->hasAnyRole(['Super Admin', 'Admin']))
-<section class="section dashboard-overview">
-    <style>
-        .dashboard-overview {
-            --dash-primary: #5546a5;
-            --dash-text: #263248;
-            --dash-muted: #7b8495;
-            --dash-border: #edf0f5;
-        }
+    @elseif(auth()->user()->hasAnyRole(['Super Admin', 'Admin']))
+        <section class="section dashboard-overview">
+            <style>
+                .dashboard-overview {
+                    --dash-primary: #5546a5;
+                    --dash-text: #263248;
+                    --dash-muted: #7b8495;
+                    --dash-border: #edf0f5;
+                }
 
-        .dashboard-hero {
-            position: relative;
-            overflow: hidden;
-            border-radius: 16px;
-            padding: 28px 30px;
-            margin-bottom: 20px;
-            background: linear-gradient(120deg, #302568, #6653b5);
-            color: #fff;
-            box-shadow: 0 8px 25px rgba(65,49,135,.18);
-        }
+                .dashboard-hero {
+                    position: relative;
+                    overflow: hidden;
+                    border-radius: 16px;
+                    padding: 28px 30px;
+                    margin-bottom: 20px;
+                    background: linear-gradient(120deg, #302568, #6653b5);
+                    color: #fff;
+                    box-shadow: 0 8px 25px rgba(65,49,135,.18);
+                }
 
-        .dashboard-hero:after {
-            content: "ॐ";
-            position: absolute;
-            right: 35px;
-            top: -30px;
-            font-size: 150px;
-            opacity: .09;
-            font-weight: 700;
-        }
+                .dashboard-hero:after {
+                    content: "ॐ";
+                    position: absolute;
+                    right: 35px;
+                    top: -30px;
+                    font-size: 150px;
+                    opacity: .09;
+                    font-weight: 700;
+                }
 
-        .dashboard-hero h3 {
-            color: #fff;
-            font-size: 25px;
-            font-weight: 700;
-            margin-bottom: 7px;
-        }
+                .dashboard-hero h3 {
+                    color: #fff;
+                    font-size: 25px;
+                    font-weight: 700;
+                    margin-bottom: 7px;
+                }
 
-        .dashboard-hero p {
-            color: rgba(255,255,255,.78);
-            margin-bottom: 0;
-        }
+                .dashboard-hero p {
+                    color: rgba(255,255,255,.78);
+                    margin-bottom: 0;
+                }
 
-        .dashboard-hero-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            background: rgba(255,255,255,.15);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            margin-right: 16px;
-        }
+                .dashboard-hero-icon {
+                    width: 52px;
+                    height: 52px;
+                    border-radius: 14px;
+                    background: rgba(255,255,255,.15);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 24px;
+                    margin-right: 16px;
+                }
 
-        .dashboard-filter-card {
-            border: 1px solid var(--dash-border);
-            border-radius: 13px;
-            background: #fff;
-            padding: 18px 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(35,45,65,.035);
-        }
+                .dashboard-filter-card {
+                    border: 1px solid var(--dash-border);
+                    border-radius: 13px;
+                    background: #fff;
+                    padding: 18px 20px;
+                    margin-bottom: 25px;
+                    box-shadow: 0 3px 12px rgba(35,45,65,.035);
+                }
 
-        .dashboard-filter-card h5 {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--dash-text);
-            margin-bottom: 15px;
-        }
+                .dashboard-filter-card h5 {
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: var(--dash-text);
+                    margin-bottom: 15px;
+                }
 
-        .dashboard-filter-card label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--dash-muted);
-        }
+                .dashboard-filter-card label {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: var(--dash-muted);
+                }
 
-        .dashboard-filter-card .form-control {
-            height: 40px;
-            border-radius: 8px;
-            border-color: #e4e8ef;
-            font-size: 13px;
-        }
-        .dashboard-filter-info {
-            font-size: 12px;
-            color: var(--dash-muted);
-            margin-top: 12px;
-        }
+                .dashboard-filter-card .form-control {
+                    height: 40px;
+                    border-radius: 8px;
+                    border-color: #e4e8ef;
+                    font-size: 13px;
+                }
+                .dashboard-filter-info {
+                    font-size: 12px;
+                    color: var(--dash-muted);
+                    margin-top: 12px;
+                }
 
-        .dashboard-report-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 11px;
-            border-radius: 20px;
-            background: #eeeaff;
-            color: #6653b5;
-            font-size: 11px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
+                .dashboard-report-status {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 6px 11px;
+                    border-radius: 20px;
+                    background: #eeeaff;
+                    color: #6653b5;
+                    font-size: 11px;
+                    font-weight: 700;
+                    margin-bottom: 12px;
+                }
 
-        .dashboard-section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin: 28px 0 16px;
-        }
+                .dashboard-section-heading {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    margin: 28px 0 16px;
+                }
 
-        .dashboard-section-heading h4 {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--dash-text);
-            margin: 0;
-        }
+                .dashboard-section-heading h4 {
+                    font-size: 17px;
+                    font-weight: 700;
+                    color: var(--dash-text);
+                    margin: 0;
+                }
 
-        .dashboard-section-heading p {
-            font-size: 12px;
-            color: var(--dash-muted);
-            margin: 4px 0 0;
-        }
+                .dashboard-section-heading p {
+                    font-size: 12px;
+                    color: var(--dash-muted);
+                    margin: 4px 0 0;
+                }
 
-        .dashboard-section-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            margin-right: 12px;
-        }
+                .dashboard-section-icon {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 11px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 16px;
+                    margin-right: 12px;
+                }
 
-        .dashboard-stat-card {
-            height: 100%;
-            min-height: 112px;
-            background: #fff;
-            border: 1px solid var(--dash-border);
-            border-radius: 13px;
-            padding: 17px 18px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            transition: all .2s ease;
-            box-shadow: 0 3px 12px rgba(35,45,65,.035);
-        }
+                .dashboard-stat-card {
+                    height: 100%;
+                    min-height: 112px;
+                    background: #fff;
+                    border: 1px solid var(--dash-border);
+                    border-radius: 13px;
+                    padding: 17px 18px;
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    transition: all .2s ease;
+                    box-shadow: 0 3px 12px rgba(35,45,65,.035);
+                }
 
-        .dashboard-stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(35,45,65,.09);
-        }
+                .dashboard-stat-card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 8px 20px rgba(35,45,65,.09);
+                }
 
-        .dashboard-stat-icon {
-            width: 46px;
-            height: 46px;
-            min-width: 46px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 19px;
-        }
+                .dashboard-stat-icon {
+                    width: 46px;
+                    height: 46px;
+                    min-width: 46px;
+                    border-radius: 12px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 19px;
+                }
 
-        .dashboard-stat-info {
-            min-width: 0;
-        }
+                .dashboard-stat-info {
+                    min-width: 0;
+                }
 
-        .dashboard-stat-info h3 {
-            font-size: 23px;
-            font-weight: 700;
-            color: var(--dash-text);
-            margin: 0 0 4px;
-            line-height: 1.2;
-        }
+                .dashboard-stat-info h3 {
+                    font-size: 23px;
+                    font-weight: 700;
+                    color: var(--dash-text);
+                    margin: 0 0 4px;
+                    line-height: 1.2;
+                }
 
-        .dashboard-stat-info span {
-            font-size: 12px;
-            color: var(--dash-muted);
-            font-weight: 600;
-        }
+                .dashboard-stat-info span {
+                    font-size: 12px;
+                    color: var(--dash-muted);
+                    font-weight: 600;
+                }
 
-        .dashboard-stat-info a {
-            color: inherit;
-            text-decoration: none;
-        }
+                .dashboard-stat-info a {
+                    color: inherit;
+                    text-decoration: none;
+                }
 
-        .dashboard-stat-info a:hover {
-            color: var(--dash-primary);
-        }
+                .dashboard-stat-info a:hover {
+                    color: var(--dash-primary);
+                }
 
-        .dashboard-payment-section {
-            border: 1px solid var(--dash-border);
-            border-radius: 16px;
-            background: #fff;
-            margin-bottom: 22px;
-            overflow: hidden;
-            box-shadow: 0 4px 16px rgba(35,45,65,.045);
-        }
+                .dashboard-payment-section {
+                    border: 1px solid var(--dash-border);
+                    border-radius: 16px;
+                    background: #fff;
+                    margin-bottom: 22px;
+                    overflow: hidden;
+                    box-shadow: 0 4px 16px rgba(35,45,65,.045);
+                }
 
-        .dashboard-payment-header {
-            padding: 19px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
+                .dashboard-payment-header {
+                    padding: 19px 22px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                }
 
-        .dashboard-payment-header h4 {
-            font-size: 17px;
-            font-weight: 700;
-            margin: 0;
-            color: #fff;
-        }
+                .dashboard-payment-header h4 {
+                    font-size: 17px;
+                    font-weight: 700;
+                    margin: 0;
+                    color: #fff;
+                }
 
-        .dashboard-payment-header p {
-            font-size: 12px;
-            margin: 4px 0 0;
-            color: rgba(255,255,255,.8);
-        }
+                .dashboard-payment-header p {
+                    font-size: 12px;
+                    margin: 4px 0 0;
+                    color: rgba(255,255,255,.8);
+                }
 
-        .dashboard-payment-title {
-            display: flex;
-            align-items: center;
-        }
+                .dashboard-payment-title {
+                    display: flex;
+                    align-items: center;
+                }
 
-        .dashboard-payment-title-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: rgba(255,255,255,.17);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 19px;
-            margin-right: 13px;
-            color: #fff;
-        }
+                .dashboard-payment-title-icon {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 12px;
+                    background: rgba(255,255,255,.17);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 19px;
+                    margin-right: 13px;
+                    color: #fff;
+                }
 
-        .dashboard-payment-total {
-            font-size: 12px;
-            color: #fff;
-            background: rgba(255,255,255,.15);
-            padding: 8px 12px;
-            border-radius: 20px;
-            white-space: nowrap;
-        }
+                .dashboard-payment-total {
+                    font-size: 12px;
+                    color: #fff;
+                    background: rgba(255,255,255,.15);
+                    padding: 8px 12px;
+                    border-radius: 20px;
+                    white-space: nowrap;
+                }
 
-        .dashboard-payment-body {
-            padding: 20px;
-        }
+                .dashboard-payment-body {
+                    padding: 20px;
+                }
 
-        .dashboard-payment-card {
-            height: 100%;
-            border: 1px solid var(--dash-border);
-            border-radius: 13px;
-            padding: 17px;
-            background: #fff;
-            position: relative;
-            overflow: hidden;
-        }
+                .dashboard-payment-card {
+                    height: 100%;
+                    border: 1px solid var(--dash-border);
+                    border-radius: 13px;
+                    padding: 17px;
+                    background: #fff;
+                    position: relative;
+                    overflow: hidden;
+                }
 
-        .dashboard-payment-card:after {
-            content: "";
-            position: absolute;
-            right: -23px;
-            top: -28px;
-            width: 85px;
-            height: 85px;
-            border-radius: 50%;
-            background: var(--payment-soft);
-            opacity: .65;
-        }
+                .dashboard-payment-card:after {
+                    content: "";
+                    position: absolute;
+                    right: -23px;
+                    top: -28px;
+                    width: 85px;
+                    height: 85px;
+                    border-radius: 50%;
+                    background: var(--payment-soft);
+                    opacity: .65;
+                }
 
-        .dashboard-payment-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            position: relative;
-            z-index: 1;
-        }
+                .dashboard-payment-card-top {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 15px;
+                    position: relative;
+                    z-index: 1;
+                }
 
-        .dashboard-payment-card-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--payment-soft);
-            color: var(--payment-color);
-            font-size: 16px;
-        }
+                .dashboard-payment-card-icon {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 11px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background: var(--payment-soft);
+                    color: var(--payment-color);
+                    font-size: 16px;
+                }
 
-        .dashboard-payment-label {
-            font-size: 12px;
-            color: var(--dash-muted);
-            font-weight: 600;
-        }
+                .dashboard-payment-label {
+                    font-size: 12px;
+                    color: var(--dash-muted);
+                    font-weight: 600;
+                }
 
-        .dashboard-payment-count {
-            font-size: 25px;
-            font-weight: 700;
-            color: var(--dash-text);
-            line-height: 1.2;
-            margin-bottom: 8px;
-        }
+                .dashboard-payment-count {
+                    font-size: 25px;
+                    font-weight: 700;
+                    color: var(--dash-text);
+                    line-height: 1.2;
+                    margin-bottom: 8px;
+                }
 
-        .dashboard-payment-amount {
-            font-size: 19px;
-            font-weight: 700;
-            color: var(--payment-color);
-            margin-bottom: 3px;
-        }
+                .dashboard-payment-amount {
+                    font-size: 19px;
+                    font-weight: 700;
+                    color: var(--payment-color);
+                    margin-bottom: 3px;
+                }
 
-        .dashboard-payment-caption {
-            font-size: 11px;
-            color: var(--dash-muted);
-        }
+                .dashboard-payment-caption {
+                    font-size: 11px;
+                    color: var(--dash-muted);
+                }
 
-        .dashboard-payment-card.paid {
-            --payment-color: #15966a;
-            --payment-soft: #e6f7ef;
-        }
+                .dashboard-payment-card.paid {
+                    --payment-color: #15966a;
+                    --payment-soft: #e6f7ef;
+                }
 
-        .dashboard-payment-card.cancelled {
-            --payment-color: #dc4c55;
-            --payment-soft: #fff0f0;
-        }
+                .dashboard-payment-card.cancelled {
+                    --payment-color: #dc4c55;
+                    --payment-soft: #fff0f0;
+                }
 
-        .dashboard-payment-card.refunded {
-            --payment-color: #d58a25;
-            --payment-soft: #fff5e5;
-        }
+                .dashboard-payment-card.refunded {
+                    --payment-color: #d58a25;
+                    --payment-soft: #fff5e5;
+                }
 
-        .dashboard-payment-note {
-            font-size: 12px;
-            color: #8a6b32;
-            background: #fff8e9;
-            border: 1px solid #f5e8c9;
-            border-radius: 9px;
-            padding: 10px 13px;
-            margin-top: 15px;
-        }
+                .dashboard-payment-note {
+                    font-size: 12px;
+                    color: #8a6b32;
+                    background: #fff8e9;
+                    border: 1px solid #f5e8c9;
+                    border-radius: 9px;
+                    padding: 10px 13px;
+                    margin-top: 15px;
+                }
 
-        @media(max-width:767px) {
-            .dashboard-hero {
-                padding: 22px 18px;
-            }
+                @media(max-width:767px) {
+                    .dashboard-hero {
+                        padding: 22px 18px;
+                    }
 
-            .dashboard-hero h3 {
-                font-size: 21px;
-            }
+                    .dashboard-hero h3 {
+                        font-size: 21px;
+                    }
 
-            .dashboard-hero:after {
-                right: 5px;
-                font-size: 100px;
-            }
+                    .dashboard-hero:after {
+                        right: 5px;
+                        font-size: 100px;
+                    }
 
-            .dashboard-payment-header {
-                padding: 16px;
-            }
+                    .dashboard-payment-header {
+                        padding: 16px;
+                    }
 
-            .dashboard-payment-body {
-                padding: 14px;
-            }
+                    .dashboard-payment-body {
+                        padding: 14px;
+                    }
 
-            .dashboard-payment-total {
-                display: none;
-            }
+                    .dashboard-payment-total {
+                        display: none;
+                    }
 
-            .dashboard-stat-card {
-                min-height: 95px;
-            }
-        }
-    </style>
+                    .dashboard-stat-card {
+                        min-height: 95px;
+                    }
+                }
+            </style>
 
-    @php
-        $fromDate = $fromDate ?? request('from_date');
-        $toDate = $toDate ?? request('to_date');
-        $hasDateFilter = $hasDateFilter  ?? (!empty($fromDate) || !empty($toDate));
-        $dateWiseCounts = $dateWiseCounts ?? [];
-        $dateWisePayments = $dateWisePayments ?? [];
-        $fromDate = $fromDate ?: '';
-        $toDate = $toDate ?: '';
-        $dashboardStats = [
-            [
-                'title' => 'Home Banners',
-                'value' => $dateWiseCounts['home_banners'] ?? $homeBannerCount ?? 0,
-                'icon' => 'fa-images',
-                'color' => 'purple',
-                'url' => route('home-banners.index')
-            ],            
-            [
-                'title' => 'Total Ticket Bookings',
-                'value' => $dateWiseCounts['ticket_bookings'] ?? $ticketBookingCount ?? 0,
-                'icon' => 'fa-ticket-alt',
-                'color' => 'blue',
-                'url' => route('admin.my-tickit-booking')
-            ],
-            [
-                'title' => 'Confirmed Ticket Bookings',
-                'value' => $dateWiseCounts['ticket_confirmed'] ?? $ticketConfirmedCount ?? 0,
-                'icon' => 'fa-calendar-check',
-                'color' => 'green',
-                'url' => route('admin.my-tickit-booking')
-            ],
-            [
-                'title' => 'Completed Ticket Bookings',
-                'value' => $dateWiseCounts['ticket_completed'] ?? $ticketCompletedCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'purple',
-                'url' => route('admin.my-tickit-booking')
-            ],
-            [
-                'title' => 'Not Reached Ticket Bookings',
-                'value' => $dateWiseCounts['ticket_not_reached'] ?? $ticketNotReachedCount ?? 0,
-                'icon' => 'fa-phone-slash',
-                'color' => 'orange',
-                'url' => route('admin.my-tickit-booking')
-            ],
-            [
-                'title' => 'Cancelled Ticket Bookings',
-                'value' => $dateWiseCounts['ticket_cancelled'] ?? $ticketCancelledCount ?? 0,
-                'icon' => 'fa-times-circle',
-                'color' => 'red',
-                'url' => route('admin.my-tickit-booking')
-            ],
-            [
-                'title' => 'Temple Registrations',
-                'value' => $dateWiseCounts['temple_registrations'] ?? $templeRegistrationCount ?? 0,
-                'icon' => 'fa-place-of-worship',
-                'color' => 'orange',
-                'url' => route('all-templae-register')
-            ],
-            [
-                'title' => 'Approved Temples',
-                'value' => $dateWiseCounts['approved_temples'] ?? $approvedTempleRegistrationCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'green',
-                'url' => route('all-templae-register')
-            ],
-            [
-                'title' => 'Rejected Registrations',
-                'value' => $dateWiseCounts['rejected_temples'] ?? $rejectedTempleRegistrationCount ?? 0,
-                'icon' => 'fa-times-circle',
-                'color' => 'red',
-                'url' => route('all-templae-register')
-            ],
-            [
-                'title' => 'Total Users',
-                'value' => $dateWiseCounts['users'] ?? $totalUsersCount ?? 0,
-                'icon' => 'fa-users',
-                'color' => 'purple',
-                'url' => route('admin.users.index')
-            ],
-            [
-                'title' => 'Active Users',
-                'value' => $dateWiseCounts['active_users'] ?? $activeUsersCount ?? 0,
-                'icon' => 'fa-user-check',
-                'color' => 'green',
-                'url' => route('admin.users.index')
-            ],
-            [
-                'title' => 'Inactive Users',
-                'value' => $dateWiseCounts['inactive_users'] ?? $inactiveUsersCount ?? 0,
-                'icon' => 'fa-user-times',
-                'color' => 'red',
-                'url' => route('admin.users.index')
-            ],
-            [
-                'title' => 'Total News',
-                'value' => $dateWiseCounts['news'] ?? $newsCount ?? 0,
-                'icon' => 'fa-newspaper',
-                'color' => 'blue',
-                'url' => route('my-news.index')
-            ],
-            [
-                'title' => 'Samgri Bookings',
-                'value' => $dateWiseCounts['samgri_bookings'] ?? $samgriBookingCount ?? 0,
-                'icon' => 'fa-box-open',
-                'color' => 'orange',
-                'url' => route('samgri-booking.index')
-            ],
-            [
-                'title' => 'Completed Samgri',
-                'value' => $dateWiseCounts['completed_samgri'] ?? $completedSamgriBookingCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'green',
-                'url' => route('completed-samgri-booking.index')
-            ],
-            [
-                'title' => 'Total Deities',
-                'value' => $dateWiseCounts['deities'] ?? $deityCount ?? 0,
-                'icon' => 'fa-praying-hands',
-                'color' => 'purple',
-                'url' => route('deities.index')
-            ],
-            [
-                'title' => 'Puja Categories',
-                'value' => $dateWiseCounts['puja_categories'] ?? $pujaCategoryCount ?? 0,
-                'icon' => 'fa-list-alt',
-                'color' => 'blue',
-                'url' => route('puja-categories.index')
-            ],
-            [
-                'title' => 'Total Pujas',
-                'value' => $dateWiseCounts['pujas'] ?? $pujaCount ?? 0,
-                'icon' => 'fa-om',
-                'color' => 'orange',
-                'url' => route('pujas.index')
-            ],
-            [
-            'title' => 'Confirmed Puja Bookings',
-            'value' => $dateWiseCounts['puja_confirmed'] ?? $pujaConfirmedCount ?? 0,
-            'icon' => 'fa-calendar-check',
-            'color' => 'blue',
-            'url' => route('booking-puja-order.index')
-        ],
-        [
-            'title' => 'Completed Puja Bookings',
-            'value' => $dateWiseCounts['puja_completed'] ?? $pujaCompletedCount ?? 0,
-            'icon' => 'fa-check-circle',
-            'color' => 'green',
-            'url' => route('booking-puja-order-completed')
-        ],
-        [
-            'title' => 'Not Reached Puja Bookings',
-            'value' => $dateWiseCounts['puja_not_reached'] ?? $pujaNotReachedCount ?? 0,
-            'icon' => 'fa-phone-slash',
-            'color' => 'orange',
-            'url' => route('booking-puja-order.not-reached')
-        ],
-        [
-            'title' => 'Cancelled Puja Bookings',
-            'value' => $dateWiseCounts['puja_status_cancelled'] ?? $pujaStatusCancelledCount ?? 0,
-            'icon' => 'fa-times-circle',
-            'color' => 'red',
-            'url' => route('booking-puja-order.cancelled')
-        ],
-        [
-                'title' => 'Successful Puja Bookings',
-                'value' => $dateWiseCounts['successful_puja_bookings'] ?? $successfulPujaBookingCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'green',
-                'url' => route('booking-puja-order.successful')
-            ],
-            [
-                'title' => 'Failed Puja Payments',
-                'value' => $dateWiseCounts['failed_puja_payments'] ?? $failedPujaPaymentCount ?? 0,
-                'icon' => 'fa-times-circle',
-                'color' => 'red',
-                'url' => route('booking-puja-order.failed')
-            ],
-            [
-                'title' => 'Sanatan Events',
-                'value' => $dateWiseCounts['sanatan_events'] ?? $sanatanEventCount ?? 0,
-                'icon' => 'fa-calendar-alt',
-                'color' => 'blue',
-                'url' => route('admin.sanatan-events.index')
-            ],
-            
-            [
-                'title' => 'Sanatan Event Bookings',
-                'value' => $dateWiseCounts['sanatan_event_bookings'] ?? $sanatanEventBookingCount ?? 0,
-                'icon' => 'fa-calendar-check',
-                'color' => 'purple',
-                'url' => route('customer.sanatan-event-bookings.index')
-            ],
-            [
-                'title' => 'Confirmed Event Bookings',
-                'value' => $dateWisePayments['event']['confirmed_count'] ?? $eventConfirmedCount ?? 0,
-                'icon' => 'fa-calendar-check',
-                'color' => 'green',
-                'url' => route('customer.sanatan-event-bookings.confirmed')
-            ],
-            [
-                'title' => 'Completed Event Bookings',
-                'value' => $dateWisePayments['event']['completed_count'] ?? $eventCompletedCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'green',
-                'url' => route('customer.sanatan-event-bookings.completed')
-            ],
-            [
-                'title' => 'Cancelled Event Bookings',
-                'value' => $dateWisePayments['event']['cancelled_count'] ?? $eventCancelledCount ?? 0,
-                'icon' => 'fa-calendar-times',
-                'color' => 'red',
-                'url' => route('customer.sanatan-event-bookings.cancelled')
-            ],
-            
-            [
-                'title' => 'Total Online Puja',
-                'value' => $dateWiseCounts['online_pujas'] ?? $onlinePujaCount ?? 0,
-                'icon' => 'fa-praying-hands',
-                'color' => 'purple',
-                'url' => route('online-pujas.index')
-            ],
-            [
-                'title' => 'Completed Online Puja',
-                'value' => $dateWiseCounts['completed_online_pujas'] ?? $completedOnlinePujaCount ?? 0,
-                'icon' => 'fa-check-circle',
-                'color' => 'green',
-                'url' => route('online-pujas.index')
-            ],
-            [
-                'title' => 'In Process Online Puja',
-                'value' => $dateWiseCounts['in_process_online_pujas'] ?? $inProcessOnlinePujaCount ?? 0,
-                'icon' => 'fa-spinner',
-                'color' => 'orange',
-                'url' => route('online-pujas.index')
-            ],
-            [
-                'title' => 'Cancelled Online Puja',
-                'value' => $dateWiseCounts['cancelled_online_pujas'] ?? $cancelledOnlinePujaCount ?? 0,
-                'icon' => 'fa-times-circle',
-                'color' => 'red',
-                'url' => route('online-pujas.cancelled-bookings')
-            ],
-        ];
-        $paymentSections = [
-            [
-                'title' => 'Ticket Booking Payments',
-                'subtitle' => 'Ticket booking collection and cancellation summary',
-                'icon' => 'fa-ticket-alt',
-                'header' => 'linear-gradient(110deg,#315b9b,#4387c7)',
-                'paidCount' => $dateWisePayments['ticket']['paid_count'] ?? $ticketPaidCount ?? 0,
-                'paidAmount' => $dateWisePayments['ticket']['paid_amount'] ?? $ticketPaidAmount ?? 0,
-                'cancelledCount' => $dateWisePayments['ticket']['cancelled_count'] ?? $ticketCancelledCount ?? 0,
-                'cancelledAmount' => $dateWisePayments['ticket']['cancelled_amount'] ?? $ticketCancelledAmount ?? 0,
-                'refundCount' => null,
-                'refundAmount' => null,
-            ],
-            [
-                'title' => 'Sanatan Event Booking Payments',
-                'subtitle' => 'Event booking collection, cancellations and refunds',
-                'icon' => 'fa-calendar-alt',
-                'header' => 'linear-gradient(110deg,#6945a5,#9568c9)',
-                'paidCount' => $dateWisePayments['event']['paid_count'] ?? $eventPaidCount ?? 0,
-                'paidAmount' => $dateWisePayments['event']['paid_amount'] ?? $eventPaidAmount ?? 0,
-                'cancelledCount' => $dateWisePayments['event']['cancelled_count'] ?? $eventCancelledCount ?? 0,
-                'cancelledAmount' => $dateWisePayments['event']['cancelled_amount'] ?? $eventCancelledAmount ?? 0,
-                'refundCount' => $dateWisePayments['event']['refund_count'] ?? $eventRefundCount ?? 0,
-                'refundAmount' => $dateWisePayments['event']['refund_amount'] ?? $eventRefundAmount ?? 0,
-            ],
-            [
-                'title' => 'Puja Booking Payments',
-                'subtitle' => 'Puja booking collection, cancellations and refunds',
-                'icon' => 'fa-praying-hands',
-                'header' => 'linear-gradient(110deg,#a85b26,#d58a3b)',
-                'paidCount' => $dateWisePayments['puja']['paid_count'] ?? $pujaPaidCount ?? 0,
-                'paidAmount' => $dateWisePayments['puja']['paid_amount'] ?? $pujaPaidAmount ?? 0,
-                'cancelledCount' => $dateWisePayments['puja']['cancelled_count'] ?? $pujaCancelledCount ?? 0,
-                'cancelledAmount' => $dateWisePayments['puja']['cancelled_amount'] ?? $pujaCancelledAmount ?? 0,
-                'refundCount' => $dateWisePayments['puja']['refund_count'] ?? $pujaRefundCount ?? 0,
-                'refundAmount' => $dateWisePayments['puja']['refund_amount'] ?? $pujaRefundAmount ?? 0,
-            ],
-        ];
-    @endphp
+            @php
+                $fromDate = $fromDate ?? request('from_date');
+                $toDate = $toDate ?? request('to_date');
+                $hasDateFilter = $hasDateFilter  ?? (!empty($fromDate) || !empty($toDate));
+                $dateWiseCounts = $dateWiseCounts ?? [];
+                $dateWisePayments = $dateWisePayments ?? [];
+                $fromDate = $fromDate ?: '';
+                $toDate = $toDate ?: '';
+                $dashboardStats = [
+                    [
+                        'title' => 'Home Banners',
+                        'value' => $dateWiseCounts['home_banners'] ?? $homeBannerCount ?? 0,
+                        'icon' => 'fa-images',
+                        'color' => 'purple',
+                        'url' => route('home-banners.index')
+                    ],            
+                    [
+                        'title' => 'Total Ticket Bookings',
+                        'value' => $dateWiseCounts['ticket_bookings'] ?? $ticketBookingCount ?? 0,
+                        'icon' => 'fa-ticket-alt',
+                        'color' => 'blue',
+                        'url' => route('admin.my-tickit-booking')
+                    ],
+                    [
+                        'title' => 'Confirmed Ticket Bookings',
+                        'value' => $dateWiseCounts['ticket_confirmed'] ?? $ticketConfirmedCount ?? 0,
+                        'icon' => 'fa-calendar-check',
+                        'color' => 'green',
+                        'url' => route('admin.my-tickit-booking')
+                    ],
+                    [
+                        'title' => 'Completed Ticket Bookings',
+                        'value' => $dateWiseCounts['ticket_completed'] ?? $ticketCompletedCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'purple',
+                        'url' => route('admin.my-tickit-booking')
+                    ],
+                    [
+                        'title' => 'Not Reached Ticket Bookings',
+                        'value' => $dateWiseCounts['ticket_not_reached'] ?? $ticketNotReachedCount ?? 0,
+                        'icon' => 'fa-phone-slash',
+                        'color' => 'orange',
+                        'url' => route('admin.my-tickit-booking')
+                    ],
+                    [
+                        'title' => 'Cancelled Ticket Bookings',
+                        'value' => $dateWiseCounts['ticket_cancelled'] ?? $ticketCancelledCount ?? 0,
+                        'icon' => 'fa-times-circle',
+                        'color' => 'red',
+                        'url' => route('admin.my-tickit-booking')
+                    ],
+                    [
+                        'title' => 'Temple Registrations',
+                        'value' => $dateWiseCounts['temple_registrations'] ?? $templeRegistrationCount ?? 0,
+                        'icon' => 'fa-place-of-worship',
+                        'color' => 'orange',
+                        'url' => route('all-templae-register')
+                    ],
+                    [
+                        'title' => 'Approved Temples',
+                        'value' => $dateWiseCounts['approved_temples'] ?? $approvedTempleRegistrationCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'green',
+                        'url' => route('all-templae-register')
+                    ],
+                    [
+                        'title' => 'Rejected Registrations',
+                        'value' => $dateWiseCounts['rejected_temples'] ?? $rejectedTempleRegistrationCount ?? 0,
+                        'icon' => 'fa-times-circle',
+                        'color' => 'red',
+                        'url' => route('all-templae-register')
+                    ],
+                    [
+                        'title' => 'Total Users',
+                        'value' => $dateWiseCounts['users'] ?? $totalUsersCount ?? 0,
+                        'icon' => 'fa-users',
+                        'color' => 'purple',
+                        'url' => route('admin.users.index')
+                    ],
+                    [
+                        'title' => 'Active Users',
+                        'value' => $dateWiseCounts['active_users'] ?? $activeUsersCount ?? 0,
+                        'icon' => 'fa-user-check',
+                        'color' => 'green',
+                        'url' => route('admin.users.index')
+                    ],
+                    [
+                        'title' => 'Inactive Users',
+                        'value' => $dateWiseCounts['inactive_users'] ?? $inactiveUsersCount ?? 0,
+                        'icon' => 'fa-user-times',
+                        'color' => 'red',
+                        'url' => route('admin.users.index')
+                    ],
+                    [
+                        'title' => 'Total News',
+                        'value' => $dateWiseCounts['news'] ?? $newsCount ?? 0,
+                        'icon' => 'fa-newspaper',
+                        'color' => 'blue',
+                        'url' => route('my-news.index')
+                    ],
+                    [
+                        'title' => 'Samgri Bookings',
+                        'value' => $dateWiseCounts['samgri_bookings'] ?? $samgriBookingCount ?? 0,
+                        'icon' => 'fa-box-open',
+                        'color' => 'orange',
+                        'url' => route('samgri-booking.index')
+                    ],
+                    [
+                        'title' => 'Completed Samgri',
+                        'value' => $dateWiseCounts['completed_samgri'] ?? $completedSamgriBookingCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'green',
+                        'url' => route('completed-samgri-booking.index')
+                    ],
+                    [
+                        'title' => 'Total Deities',
+                        'value' => $dateWiseCounts['deities'] ?? $deityCount ?? 0,
+                        'icon' => 'fa-praying-hands',
+                        'color' => 'purple',
+                        'url' => route('deities.index')
+                    ],
+                    [
+                        'title' => 'Puja Categories',
+                        'value' => $dateWiseCounts['puja_categories'] ?? $pujaCategoryCount ?? 0,
+                        'icon' => 'fa-list-alt',
+                        'color' => 'blue',
+                        'url' => route('puja-categories.index')
+                    ],
+                    [
+                        'title' => 'Total Pujas',
+                        'value' => $dateWiseCounts['pujas'] ?? $pujaCount ?? 0,
+                        'icon' => 'fa-om',
+                        'color' => 'orange',
+                        'url' => route('pujas.index')
+                    ],
+                    [
+                    'title' => 'Confirmed Puja Bookings',
+                    'value' => $dateWiseCounts['puja_confirmed'] ?? $pujaConfirmedCount ?? 0,
+                    'icon' => 'fa-calendar-check',
+                    'color' => 'blue',
+                    'url' => route('booking-puja-order.index')
+                ],
+                [
+                    'title' => 'Completed Puja Bookings',
+                    'value' => $dateWiseCounts['puja_completed'] ?? $pujaCompletedCount ?? 0,
+                    'icon' => 'fa-check-circle',
+                    'color' => 'green',
+                    'url' => route('booking-puja-order-completed')
+                ],
+                [
+                    'title' => 'Not Reached Puja Bookings',
+                    'value' => $dateWiseCounts['puja_not_reached'] ?? $pujaNotReachedCount ?? 0,
+                    'icon' => 'fa-phone-slash',
+                    'color' => 'orange',
+                    'url' => route('booking-puja-order.not-reached')
+                ],
+                [
+                    'title' => 'Cancelled Puja Bookings',
+                    'value' => $dateWiseCounts['puja_status_cancelled'] ?? $pujaStatusCancelledCount ?? 0,
+                    'icon' => 'fa-times-circle',
+                    'color' => 'red',
+                    'url' => route('booking-puja-order.cancelled')
+                ],
+                [
+                        'title' => 'Successful Puja Bookings',
+                        'value' => $dateWiseCounts['successful_puja_bookings'] ?? $successfulPujaBookingCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'green',
+                        'url' => route('booking-puja-order.successful')
+                    ],
+                    [
+                        'title' => 'Failed Puja Payments',
+                        'value' => $dateWiseCounts['failed_puja_payments'] ?? $failedPujaPaymentCount ?? 0,
+                        'icon' => 'fa-times-circle',
+                        'color' => 'red',
+                        'url' => route('booking-puja-order.failed')
+                    ],
+                    [
+                        'title' => 'Sanatan Events',
+                        'value' => $dateWiseCounts['sanatan_events'] ?? $sanatanEventCount ?? 0,
+                        'icon' => 'fa-calendar-alt',
+                        'color' => 'blue',
+                        'url' => route('admin.sanatan-events.index')
+                    ],
+                    
+                    [
+                        'title' => 'Sanatan Event Bookings',
+                        'value' => $dateWiseCounts['sanatan_event_bookings'] ?? $sanatanEventBookingCount ?? 0,
+                        'icon' => 'fa-calendar-check',
+                        'color' => 'purple',
+                        'url' => route('customer.sanatan-event-bookings.index')
+                    ],
+                    [
+                        'title' => 'Confirmed Event Bookings',
+                        'value' => $dateWisePayments['event']['confirmed_count'] ?? $eventConfirmedCount ?? 0,
+                        'icon' => 'fa-calendar-check',
+                        'color' => 'green',
+                        'url' => route('customer.sanatan-event-bookings.confirmed')
+                    ],
+                    [
+                        'title' => 'Completed Event Bookings',
+                        'value' => $dateWisePayments['event']['completed_count'] ?? $eventCompletedCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'green',
+                        'url' => route('customer.sanatan-event-bookings.completed')
+                    ],
+                    [
+                        'title' => 'Cancelled Event Bookings',
+                        'value' => $dateWisePayments['event']['cancelled_count'] ?? $eventCancelledCount ?? 0,
+                        'icon' => 'fa-calendar-times',
+                        'color' => 'red',
+                        'url' => route('customer.sanatan-event-bookings.cancelled')
+                    ],
+                    
+                    [
+                        'title' => 'Total Online Puja',
+                        'value' => $dateWiseCounts['online_pujas'] ?? $onlinePujaCount ?? 0,
+                        'icon' => 'fa-praying-hands',
+                        'color' => 'purple',
+                        'url' => route('online-pujas.index')
+                    ],
+                    [
+                        'title' => 'Completed Online Puja',
+                        'value' => $dateWiseCounts['completed_online_pujas'] ?? $completedOnlinePujaCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'green',
+                        'url' => route('online-pujas.index')
+                    ],
+                    [
+                        'title' => 'In Process Online Puja',
+                        'value' => $dateWiseCounts['in_process_online_pujas'] ?? $inProcessOnlinePujaCount ?? 0,
+                        'icon' => 'fa-spinner',
+                        'color' => 'orange',
+                        'url' => route('online-pujas.index')
+                    ],
+                    [
+                        'title' => 'Cancelled Online Puja',
+                        'value' => $dateWiseCounts['cancelled_online_pujas'] ?? $cancelledOnlinePujaCount ?? 0,
+                        'icon' => 'fa-times-circle',
+                        'color' => 'red',
+                        'url' => route('online-pujas.cancelled-bookings')
+                    ],
+                    [
+                        'title' => 'Total Get Help Tickets',
+                        'value' => $dateWiseCounts['get_help_tickets'] ?? $adminSupportTicketCount ?? 0,
+                        'icon' => 'fa-headset',
+                        'color' => 'purple',
+                        'url' => route('support-tickets.index', ['status' => 'all'])
+                    ],
+                    [
+                        'title' => 'Open Support Tickets',
+                        'value' => $dateWiseCounts['get_help_open'] ?? $adminOpenSupportTicketCount ?? 0,
+                        'icon' => 'fa-folder-open',
+                        'color' => 'orange',
+                        'url' => route('support-tickets.index', ['status' => 'open'])
+                    ],
+                    [
+                        'title' => 'In Progress Support Tickets',
+                        'value' => $dateWiseCounts['get_help_in_progress'] ?? $adminInProgressSupportTicketCount ?? 0,
+                        'icon' => 'fa-spinner',
+                        'color' => 'blue',
+                        'url' => route('support-tickets.index', ['status' => 'in_progress'])
+                    ],
+                    [
+                        'title' => 'Resolved Support Tickets',
+                        'value' => $dateWiseCounts['get_help_resolved'] ?? $adminResolvedSupportTicketCount ?? 0,
+                        'icon' => 'fa-check-circle',
+                        'color' => 'green',
+                        'url' => route('support-tickets.index', ['status' => 'resolved'])
+                    ],
+                    [
+                        'title' => 'Closed Support Tickets',
+                        'value' => $dateWiseCounts['get_help_closed'] ?? $adminClosedSupportTicketCount ?? 0,
+                        'icon' => 'fa-lock',
+                        'color' => 'red',
+                        'url' => route('support-tickets.index', ['status' => 'closed'])
+                    ],
+                ];
+                $paymentSections = [
+                    [
+                        'title' => 'Ticket Booking Payments',
+                        'subtitle' => 'Ticket booking collection and cancellation summary',
+                        'icon' => 'fa-ticket-alt',
+                        'header' => 'linear-gradient(110deg,#315b9b,#4387c7)',
+                        'paidCount' => $dateWisePayments['ticket']['paid_count'] ?? $ticketPaidCount ?? 0,
+                        'paidAmount' => $dateWisePayments['ticket']['paid_amount'] ?? $ticketPaidAmount ?? 0,
+                        'cancelledCount' => $dateWisePayments['ticket']['cancelled_count'] ?? $ticketCancelledCount ?? 0,
+                        'cancelledAmount' => $dateWisePayments['ticket']['cancelled_amount'] ?? $ticketCancelledAmount ?? 0,
+                        'refundCount' => null,
+                        'refundAmount' => null,
+                    ],
+                    [
+                        'title' => 'Sanatan Event Booking Payments',
+                        'subtitle' => 'Event booking collection, cancellations and refunds',
+                        'icon' => 'fa-calendar-alt',
+                        'header' => 'linear-gradient(110deg,#6945a5,#9568c9)',
+                        'paidCount' => $dateWisePayments['event']['paid_count'] ?? $eventPaidCount ?? 0,
+                        'paidAmount' => $dateWisePayments['event']['paid_amount'] ?? $eventPaidAmount ?? 0,
+                        'cancelledCount' => $dateWisePayments['event']['cancelled_count'] ?? $eventCancelledCount ?? 0,
+                        'cancelledAmount' => $dateWisePayments['event']['cancelled_amount'] ?? $eventCancelledAmount ?? 0,
+                        'refundCount' => $dateWisePayments['event']['refund_count'] ?? $eventRefundCount ?? 0,
+                        'refundAmount' => $dateWisePayments['event']['refund_amount'] ?? $eventRefundAmount ?? 0,
+                    ],
+                    [
+                        'title' => 'Puja Booking Payments',
+                        'subtitle' => 'Puja booking collection, cancellations and refunds',
+                        'icon' => 'fa-praying-hands',
+                        'header' => 'linear-gradient(110deg,#a85b26,#d58a3b)',
+                        'paidCount' => $dateWisePayments['puja']['paid_count'] ?? $pujaPaidCount ?? 0,
+                        'paidAmount' => $dateWisePayments['puja']['paid_amount'] ?? $pujaPaidAmount ?? 0,
+                        'cancelledCount' => $dateWisePayments['puja']['cancelled_count'] ?? $pujaCancelledCount ?? 0,
+                        'cancelledAmount' => $dateWisePayments['puja']['cancelled_amount'] ?? $pujaCancelledAmount ?? 0,
+                        'refundCount' => $dateWisePayments['puja']['refund_count'] ?? $pujaRefundCount ?? 0,
+                        'refundAmount' => $dateWisePayments['puja']['refund_amount'] ?? $pujaRefundAmount ?? 0,
+                    ],
+                ];
+            @endphp
 
-    <div class="dashboard-hero">
-        <div class="d-flex align-items-center position-relative" style="z-index:1;">
-            <div class="dashboard-hero-icon"><i class="fas fa-chart-pie"></i></div>
-            <div>
-                <h3>Admin Dashboard</h3>
-                <p>Welcome back, {{ auth()->user()->name }}. Monitor bookings, payments and temple activities.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="dashboard-filter-card">
-        <h5>
-            <i class="fas fa-calendar-alt mr-1"></i>
-            Date Wise Dashboard Report
-        </h5>
-        <form method="GET" action="{{ url()->current() }}">
-            <div class="row align-items-end">
-                <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
-                    <label for="from_date">From Date</label>
-                    <input  type="date"  name="from_date"  id="from_date" class="form-control"  value="{{ $fromDate }}"  max="{{ now()->toDateString() }}" >
-                </div>
-                <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
-                    <label for="to_date">To Date</label>
-                    <input type="date"  name="to_date"  id="to_date" class="form-control"
-                        value="{{ $toDate }}"  max="{{ now()->toDateString() }}" min="{{ $fromDate ?: '' }}">
-                </div>
-                <div class="col-md-4 col-12 mt-3 mt-md-0">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-filter mr-1"></i>
-                        Apply Filter
-                    </button>
-                    <a href="{{ url()->current() }}" class="btn btn-light border">
-                        <i class="fas fa-redo mr-1"></i>
-                        Reset
-                    </a>
-                </div>
-            </div>
-        </form>
-        <div class="dashboard-filter-info">
-            @if($hasDateFilter)
-                <span class="dashboard-report-status">
-                    <i class="fas fa-filter"></i>
-                    DATE FILTER ACTIVE
-                </span>
-                <div>
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Showing records from
-                    <strong>{{ \Carbon\Carbon::parse($fromDate)->format('d M Y') }}</strong>
-                    to
-                    <strong>{{ \Carbon\Carbon::parse($toDate)->format('d M Y') }}</strong>.
-                </div>
-            @else
-                <span class="dashboard-report-status">
-                    <i class="fas fa-infinity"></i>
-                    ALL-TIME REPORT
-                </span>
-                <div>
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Showing all-time application counts and payment totals.
-                    Select dates above to view a specific period.
-                </div>
-            @endif
-        </div>
-    </div>
-
-    <div class="dashboard-section-heading">
-        <div class="d-flex align-items-center">
-            <div class="dashboard-section-icon" style="background:#eeeaff;color:#6653b5;">
-                <i class="fas fa-th-large"></i>
-            </div>
-            <div>
-                <h4>Application Overview</h4>
-                <p>
-                    {{ $hasDateFilter ? 'Date-wise summary of application activities' : 'All-time summary of application activities' }}
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        @foreach($dashboardStats as $stat)
-            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-3">
-                <div class="dashboard-stat-card">
-                    <div class="dashboard-stat-icon" style="background:{{ ['purple' => '#eeeaff', 'blue' => '#eaf2ff', 'green' => '#e6f7ef', 'red' => '#fff0f0', 'orange' => '#fff4e5'][$stat['color']] }};
-                            color:{{ ['purple' => '#6653b5',
-                                'blue' => '#3975c6',
-                                'green' => '#15966a',
-                                'red' => '#dc4c55',
-                                'orange' => '#d58a25'
-                            ][$stat['color']] }};
-                         ">
-                        <i class="fas {{ $stat['icon'] }}"></i>
-                    </div>
-                    <div class="dashboard-stat-info">
-                        <h3><a href="{{ $stat['url'] }}">{{ number_format((int) $stat['value']) }}</a></h3>
-                        <span><a href="{{ $stat['url'] }}">{{ $stat['title'] }}</a></span>
-                    </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
-
-    <div class="dashboard-section-heading">
-        <div class="d-flex align-items-center">
-            <div class="dashboard-section-icon" style="background:#e7f5ee;color:#15966a;">
-                <i class="fas fa-wallet"></i>
-            </div>
-            <div>
-                <h4>Booking & Payment Overview</h4>
-                <p>
-                    {{ $hasDateFilter ? 'Date-wise paid collections, cancelled booking values and processed refunds' : 'All-time paid collections, cancelled booking values and processed refunds' }}
-                </p>
-            </div>
-        </div>
-    </div>
-
-    @foreach($paymentSections as $payment)
-        <div class="dashboard-payment-section">
-            <div class="dashboard-payment-header" style="background:{{ $payment['header'] }};">
-                <div class="dashboard-payment-title">
-                    <div class="dashboard-payment-title-icon"><i class="fas {{ $payment['icon'] }}"></i></div>
+            <div class="dashboard-hero">
+                <div class="d-flex align-items-center position-relative" style="z-index:1;">
+                    <div class="dashboard-hero-icon"><i class="fas fa-chart-pie"></i></div>
                     <div>
-                        <h4>{{ $payment['title'] }}</h4>
-                        <p>{{ $payment['subtitle'] }}</p>
+                        <h3>Admin Dashboard</h3>
+                        <p>Welcome back, {{ auth()->user()->name }}. Monitor bookings, payments and temple activities.</p>
                     </div>
                 </div>
-                <div class="dashboard-payment-total"><i class="fas fa-chart-line mr-1"></i> {{ $hasDateFilter ? 'Filtered Summary' : 'All-Time Summary' }}</div>
             </div>
-            <div class="dashboard-payment-body">
-                <div class="row">
-                    <div class="col-lg-4 col-md-6 col-12 mb-3 mb-lg-0">
-                        <div class="dashboard-payment-card paid">
-                            <div class="dashboard-payment-card-top">
-                                <span class="dashboard-payment-label">
-                                    SUCCESSFUL PAYMENTS
-                                </span>
-                                <div class="dashboard-payment-card-icon">
-                                    <i class="fas fa-check-circle"></i>
-                                </div>
-                            </div>
-                            <div class="dashboard-payment-count">
-                                {{ number_format((int) $payment['paidCount']) }}
-                            </div>
-                            <div class="dashboard-payment-amount">
-                                ₹{{ number_format((float) $payment['paidAmount'], 2) }}
-                            </div>
-                            <div class="dashboard-payment-caption">
-                                Total Paid Amount
-                            </div>
+
+            <div class="dashboard-filter-card">
+                <h5>
+                    <i class="fas fa-calendar-alt mr-1"></i>
+                    Date Wise Dashboard Report
+                </h5>
+                <form method="GET" action="{{ url()->current() }}">
+                    <div class="row align-items-end">
+                        <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
+                            <label for="from_date">From Date</label>
+                            <input  type="date"  name="from_date"  id="from_date" class="form-control"  value="{{ $fromDate }}"  max="{{ now()->toDateString() }}" >
+                        </div>
+                        <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
+                            <label for="to_date">To Date</label>
+                            <input type="date"  name="to_date"  id="to_date" class="form-control"
+                                value="{{ $toDate }}"  max="{{ now()->toDateString() }}" min="{{ $fromDate ?: '' }}">
+                        </div>
+                        <div class="col-md-4 col-12 mt-3 mt-md-0">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter mr-1"></i>
+                                Apply Filter
+                            </button>
+                            <a href="{{ url()->current() }}" class="btn btn-light border">
+                                <i class="fas fa-redo mr-1"></i>
+                                Reset
+                            </a>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 col-12 mb-3 mb-lg-0">
-                        <div class="dashboard-payment-card cancelled">
-                            <div class="dashboard-payment-card-top">
-                                <span class="dashboard-payment-label">
-                                    CANCELLED BOOKINGS
-                                </span>
-                                <div class="dashboard-payment-card-icon">
-                                    <i class="fas fa-times-circle"></i>
-                                </div>
-                            </div>
-                            <div class="dashboard-payment-count">
-                                {{ number_format((int) $payment['cancelledCount']) }}
-                            </div>
-                            <div class="dashboard-payment-amount">
-                                ₹{{ number_format((float) $payment['cancelledAmount'], 2) }}
-                            </div>
-                            <div class="dashboard-payment-caption">
-                                Total Cancelled Booking Amount
-                            </div>
+                </form>
+                <div class="dashboard-filter-info">
+                    @if($hasDateFilter)
+                        <span class="dashboard-report-status">
+                            <i class="fas fa-filter"></i>
+                            DATE FILTER ACTIVE
+                        </span>
+                        <div>
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Showing records from
+                            <strong>{{ \Carbon\Carbon::parse($fromDate)->format('d M Y') }}</strong>
+                            to
+                            <strong>{{ \Carbon\Carbon::parse($toDate)->format('d M Y') }}</strong>.
                         </div>
+                    @else
+                        <span class="dashboard-report-status">
+                            <i class="fas fa-infinity"></i>
+                            ALL-TIME REPORT
+                        </span>
+                        <div>
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Showing all-time application counts and payment totals.
+                            Select dates above to view a specific period.
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="dashboard-section-heading">
+                <div class="d-flex align-items-center">
+                    <div class="dashboard-section-icon" style="background:#eeeaff;color:#6653b5;">
+                        <i class="fas fa-th-large"></i>
                     </div>
-                    <div class="col-lg-4 col-md-6 col-12">
-                        <div class="dashboard-payment-card refunded">
-                            <div class="dashboard-payment-card-top">
-                                <span class="dashboard-payment-label">
-                                    PROCESSED REFUNDS
-                                </span>
-                                <div class="dashboard-payment-card-icon">
-                                    <i class="fas fa-undo-alt"></i>
-                                </div>
-                            </div>
-                            @if($payment['refundCount'] !== null)
-                                <div class="dashboard-payment-count">
-                                    {{ number_format((int) $payment['refundCount']) }}
-                                </div>
-                                <div class="dashboard-payment-amount">
-                                    ₹{{ number_format((float) $payment['refundAmount'], 2) }}
-                                </div>
-                                <div class="dashboard-payment-caption">
-                                    Total Refunded Amount
-                                </div>
-                            @else
-                                <div class="dashboard-payment-count">
-                                    Not Available
-                                </div>
-                                <div class="dashboard-payment-amount">—</div>
-                                <div class="dashboard-payment-caption">
-                                    Ticket refund tracking is not configured
-                                </div>
-                            @endif
-                        </div>
+                    <div>
+                        <h4>Application Overview</h4>
+                        <p>
+                            {{ $hasDateFilter ? 'Date-wise summary of application activities' : 'All-time summary of application activities' }}
+                        </p>
                     </div>
                 </div>
-                @if($payment['refundCount'] === null)
-                    <div class="dashboard-payment-note">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        Ticket refund totals will appear here after refund amount
-                        and refund status are stored in the ticket booking records.
-                    </div>
-                @endif
             </div>
-        </div>
-    @endforeach
-</section>
-@else
+
+            <div class="row">
+                @foreach($dashboardStats as $stat)
+                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-3">
+                        <div class="dashboard-stat-card">
+                            <div class="dashboard-stat-icon" style="background:{{ ['purple' => '#eeeaff', 'blue' => '#eaf2ff', 'green' => '#e6f7ef', 'red' => '#fff0f0', 'orange' => '#fff4e5'][$stat['color']] }};
+                                    color:{{ ['purple' => '#6653b5',
+                                        'blue' => '#3975c6',
+                                        'green' => '#15966a',
+                                        'red' => '#dc4c55',
+                                        'orange' => '#d58a25'
+                                    ][$stat['color']] }};
+                                ">
+                                <i class="fas {{ $stat['icon'] }}"></i>
+                            </div>
+                            <div class="dashboard-stat-info">
+                                <h3><a href="{{ $stat['url'] }}">{{ number_format((int) $stat['value']) }}</a></h3>
+                                <span><a href="{{ $stat['url'] }}">{{ $stat['title'] }}</a></span>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="dashboard-section-heading">
+                <div class="d-flex align-items-center">
+                    <div class="dashboard-section-icon" style="background:#e7f5ee;color:#15966a;">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div>
+                        <h4>Booking & Payment Overview</h4>
+                        <p>
+                            {{ $hasDateFilter ? 'Date-wise paid collections, cancelled booking values and processed refunds' : 'All-time paid collections, cancelled booking values and processed refunds' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            @foreach($paymentSections as $payment)
+                <div class="dashboard-payment-section">
+                    <div class="dashboard-payment-header" style="background:{{ $payment['header'] }};">
+                        <div class="dashboard-payment-title">
+                            <div class="dashboard-payment-title-icon"><i class="fas {{ $payment['icon'] }}"></i></div>
+                            <div>
+                                <h4>{{ $payment['title'] }}</h4>
+                                <p>{{ $payment['subtitle'] }}</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-payment-total"><i class="fas fa-chart-line mr-1"></i> {{ $hasDateFilter ? 'Filtered Summary' : 'All-Time Summary' }}</div>
+                    </div>
+                    <div class="dashboard-payment-body">
+                        <div class="row">
+                            <div class="col-lg-4 col-md-6 col-12 mb-3 mb-lg-0">
+                                <div class="dashboard-payment-card paid">
+                                    <div class="dashboard-payment-card-top">
+                                        <span class="dashboard-payment-label">
+                                            SUCCESSFUL PAYMENTS
+                                        </span>
+                                        <div class="dashboard-payment-card-icon">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="dashboard-payment-count">
+                                        {{ number_format((int) $payment['paidCount']) }}
+                                    </div>
+                                    <div class="dashboard-payment-amount">
+                                        ₹{{ number_format((float) $payment['paidAmount'], 2) }}
+                                    </div>
+                                    <div class="dashboard-payment-caption">
+                                        Total Paid Amount
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-12 mb-3 mb-lg-0">
+                                <div class="dashboard-payment-card cancelled">
+                                    <div class="dashboard-payment-card-top">
+                                        <span class="dashboard-payment-label">
+                                            CANCELLED BOOKINGS
+                                        </span>
+                                        <div class="dashboard-payment-card-icon">
+                                            <i class="fas fa-times-circle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="dashboard-payment-count">
+                                        {{ number_format((int) $payment['cancelledCount']) }}
+                                    </div>
+                                    <div class="dashboard-payment-amount">
+                                        ₹{{ number_format((float) $payment['cancelledAmount'], 2) }}
+                                    </div>
+                                    <div class="dashboard-payment-caption">
+                                        Total Cancelled Booking Amount
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-12">
+                                <div class="dashboard-payment-card refunded">
+                                    <div class="dashboard-payment-card-top">
+                                        <span class="dashboard-payment-label">
+                                            PROCESSED REFUNDS
+                                        </span>
+                                        <div class="dashboard-payment-card-icon">
+                                            <i class="fas fa-undo-alt"></i>
+                                        </div>
+                                    </div>
+                                    @if($payment['refundCount'] !== null)
+                                        <div class="dashboard-payment-count">
+                                            {{ number_format((int) $payment['refundCount']) }}
+                                        </div>
+                                        <div class="dashboard-payment-amount">
+                                            ₹{{ number_format((float) $payment['refundAmount'], 2) }}
+                                        </div>
+                                        <div class="dashboard-payment-caption">
+                                            Total Refunded Amount
+                                        </div>
+                                    @else
+                                        <div class="dashboard-payment-count">
+                                            Not Available
+                                        </div>
+                                        <div class="dashboard-payment-amount">—</div>
+                                        <div class="dashboard-payment-caption">
+                                            Ticket refund tracking is not configured
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        @if($payment['refundCount'] === null)
+                            <div class="dashboard-payment-note">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Ticket refund totals will appear here after refund amount
+                                and refund status are stored in the ticket booking records.
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </section>
+    @else
         <section class="section">
             <div class="row mb-4">
                 <div class="col-12">
