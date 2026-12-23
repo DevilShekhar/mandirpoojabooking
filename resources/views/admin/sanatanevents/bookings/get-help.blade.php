@@ -6,6 +6,13 @@
 
 @php
     use Carbon\Carbon;
+    $user = auth()->user();
+    $isCustomer = $user && $user->hasRole('Customer');
+    $isExecutive = $user && $user->hasRole('Support Executive');
+    $isAdmin = $user && (
+        $user->hasRole('Admin') ||
+        $user->hasRole('Super Admin')
+    );
 
     $event = $booking->event ?? $booking->sanatanEvent ?? null;
 
@@ -67,14 +74,10 @@
 
     $hasExistingHelp = isset($existingHelp) && $existingHelp;
 
-    $user = auth()->user();
-    $isCustomer = $user && $user->hasRole('Customer');
-
     /*
     |--------------------------------------------------------------------------
     | Help Categories
     |--------------------------------------------------------------------------
-    | Keep these keys consistent with your GetHelpController validation.
     */
 
     $helpCategories = [
@@ -139,13 +142,6 @@
             return 'N/A';
         }
     };
-
-    /*
-    |--------------------------------------------------------------------------
-    | Event Time Formatting
-    |--------------------------------------------------------------------------
-    | Handles time-only values such as 14:30:00 separately from dates.
-    */
 
     $formattedEventTime = 'N/A';
 
@@ -427,8 +423,74 @@
 }
 
 .ticket-action-buttons {
-    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
     margin-top: 15px;
+}
+
+.ticket-action-buttons .btn {
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-weight: 600;
+}
+
+.btn-forward-admin {
+    color: #fff;
+    background: #74304c;
+    border-color: #74304c;
+}
+
+.btn-forward-admin:hover {
+    color: #fff;
+    background: #572238;
+    border-color: #572238;
+}
+
+.btn-view-escalation {
+    color: #fff;
+    background: #b88635;
+    border-color: #b88635;
+}
+
+.btn-view-escalation:hover {
+    color: #fff;
+    background: #956b28;
+    border-color: #956b28;
+}
+
+.internal-remark {
+    margin-top: 15px;
+    background: #fffaf0;
+    border: 1px solid #f0dfb8;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.internal-remark-title {
+    color: #805b1d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.internal-remark-content {
+    font-size: 13px;
+    color: #555;
+    margin-top: 7px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.escalation-status {
+    display: inline-block;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #fff0d5;
+    color: #875c16;
+    font-weight: 600;
+    margin-top: 8px;
 }
 
 .help-modal .modal-content {
@@ -548,7 +610,7 @@
     }
 
     .ticket-action-buttons {
-        text-align: left;
+        justify-content: flex-start;
     }
 }
 </style>
@@ -580,6 +642,7 @@
         @endif
         @if(session('error'))
             <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle mr-2"></i>
                 {{ session('error') }}
                 <button type="button" class="close" data-dismiss="alert">
                     <span>&times;</span>
@@ -801,6 +864,9 @@
                             $statusColor = $helpStatuses[$currentStatus] ?? 'secondary';
                             $statusText = $statusLabels[$currentStatus]
                                 ?? ucfirst(str_replace('_', ' ', $currentStatus));
+                            $ticketEscalation = isset($escalations) ? $escalations->get($help->id): null;
+                            $hasEscalation = $ticketEscalation !== null;
+                            $isAssignedExecutive = $isExecutive && (string) ($help->assigned_to ?? '')=== (string) ($user->id ?? '');
                         @endphp
                         <div class="request-item">
                             <div class="row align-items-center">
@@ -827,7 +893,7 @@
                                 {{ $helpCategories[$help->help_category]['title'] ?? $help->help_category }}
                                 &nbsp; | &nbsp;
                                 Submitted:
-                                {{ $help->created_at ? $help->created_at->format('d M Y, h:i A') : 'N/A' }}
+                                {{ $help->created_at ? $formatDate($help->created_at) : 'N/A' }}
                             </div>
                             @if($help->description)
                                 <div class="mt-3">
@@ -836,15 +902,27 @@
                                        style="white-space:pre-wrap;overflow-wrap:anywhere;">{{ $help->description }}</p>
                                 </div>
                             @endif
-                            @if($help->admin_remark)
-                                <div class="alert alert-light border mt-3 mb-0">
-                                    <strong>
-                                        <i class="fas fa-headset mr-1 text-primary"></i>
-                                        Support Remark:
-                                    </strong>
-                                    <div class="mt-1">
+                            @if(!$isCustomer && $help->admin_remark)
+                                <div class="internal-remark">
+                                    <div class="internal-remark-title">
+                                        <i class="fas fa-user-shield mr-1"></i>
+                                        Internal Admin Remark
+                                    </div>
+                                    <div class="internal-remark-content">
                                         {{ $help->admin_remark }}
                                     </div>
+                                    <small class="text-muted d-block mt-2">
+                                        This remark is visible only to authorized
+                                        internal staff.
+                                    </small>
+                                </div>
+                            @endif
+                            @if(!$isCustomer && $hasEscalation)
+                                <div>
+                                    <span class="escalation-status">
+                                        <i class="fas fa-share-square mr-1"></i>
+                                        Forwarded to Admin
+                                    </span>
                                 </div>
                             @endif
                             <div class="conversation-box">
@@ -864,10 +942,10 @@
                                             <div class="d-flex justify-content-between flex-wrap">
                                                 <strong>
                                                     <i class="fas {{ $isCustomerReply ? 'fa-user' : 'fa-headset' }} mr-1"></i>
-                                                    {{ $reply->user->name ?? ($isCustomerReply ? 'Customer' : 'Support Team') }}
+                                                    {{ $reply->user->name?? ($isCustomerReply ? 'Customer' : 'Support Team') }}
                                                 </strong>
                                                 <span class="conversation-meta">
-                                                    {{ $reply->created_at ? $reply->created_at->format('d M Y, h:i A') : 'N/A' }}
+                                                    {{ $reply->created_at? $formatDate($reply->created_at) : 'N/A' }}
                                                 </span>
                                             </div>
                                             <div class="conversation-message">{{ $reply->remark }}</div>
@@ -898,21 +976,53 @@
                                         No replies yet. Your support conversation will appear here.
                                     </div>
                                 @endif
-                            </div>
+                            </div>                     
                             <div class="ticket-action-buttons">
-                                <button type="button"
-                                        class="btn btn-sm btn-success open-reply-modal"
-                                        data-ticket="{{ $help->ticket_number }}"
-                                        data-status="{{ $currentStatus }}"
-                                        data-reply-url="{{ route('support-tickets.track.reply', ['ticketnumber' => $help->ticket_number]) }}">
-                                    @if($isCustomer)
+                                @if($isCustomer)
+                                    <button type="button"
+                                            class="btn btn-sm btn-success open-reply-modal"
+                                            data-ticket="{{ $help->ticket_number }}"
+                                            data-status="{{ $currentStatus }}"
+                                            data-reply-url="{{ route('support-tickets.track.reply', [
+                                                'ticketnumber' => $help->ticket_number
+                                            ]) }}">
+
                                         <i class="fas fa-headset mr-1"></i>
                                         Contact Support Team
+                                    </button>
+                                @endif
+                                @if($isAssignedExecutive)
+                                    @if(!$hasEscalation)
+                                        <a href="{{ route('get-help-escalations.create', $help->id) }}"
+                                           class="btn btn-sm btn-forward-admin">
+                                            <i class="fas fa-share-square mr-1"></i>
+                                            Forward to Admin
+                                        </a>
                                     @else
+                                       <a href="{{ route('get-help-escalations.show', $existingEscalation->id) }}"
+                                    class="btn btn-sm btn-info">
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        Already Forwarded to Admin
+                                    </a>
+                                    @endif
+                                    <button type="button"
+                                            class="btn btn-sm btn-success open-reply-modal"
+                                            data-ticket="{{ $help->ticket_number }}"
+                                            data-status="{{ $currentStatus }}"
+                                            data-reply-url="{{ route('support-tickets.track.reply', [
+                                                'ticketnumber' => $help->ticket_number
+                                            ]) }}">
                                         <i class="fas fa-reply mr-1"></i>
                                         Reply to Customer
-                                    @endif
-                                </button>
+                                    </button>
+                                @endif
+                                @if($isAdmin && $hasEscalation)
+                                    <a href="{{ route('get-help-escalations.show', $ticketEscalation->id) }}"
+                                       class="btn btn-sm btn-view-escalation">
+                                        <i class="fas fa-eye mr-1"></i>
+                                        View Escalation
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -934,10 +1044,11 @@
      role="dialog"
      aria-labelledby="helpReplyModalLabel"
      aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-lg modal-dialog-centered"
+         role="document">
         <div class="modal-content">
-           <form id="helpReplyForm"
-                 method="POST"
+            <form id="helpReplyForm"
+                  method="POST"
                   enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header">
@@ -961,7 +1072,8 @@
                 <div class="modal-body">
                     <div class="alert alert-info">
                         <i class="fas fa-info-circle mr-1"></i>
-                        Send a message or additional information regarding your support request.
+                        Send a message or additional information regarding
+                        your support request.
                     </div>
                     <div class="form-group">
                         <label for="reply_remark">
@@ -976,7 +1088,7 @@
                                   placeholder="Write your message here..."
                                   required></textarea>
                     </div>
-                    @if(!$isCustomer)
+                    @if($isExecutive)
                         <div class="form-group">
                             <label for="reply_status">
                                 Ticket Status
@@ -1058,9 +1170,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const changeCategoryBtn = document.getElementById('change-category');
     function selectCategory(value, shouldScroll = true) {
         if (!categories[value]) {
-            if (categoryInput) categoryInput.value = '';
-            if (categoryInfo) categoryInfo.classList.remove('show');
-            if (formCard) formCard.classList.remove('show');
+            if (categoryInput) {
+                categoryInput.value = '';
+            }
+            if (categoryInfo) {
+                categoryInfo.classList.remove('show');
+            }
+            if (formCard) {
+                formCard.classList.remove('show');
+            }
             return;
         }
         if (!categoryInput || !categoryInfo || !formCard) {
@@ -1115,10 +1233,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 currentObjectUrl = null;
             }
             if (!file) {
-               return;
+                return;
             }
             const allowedExtensions = [
-                'jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'
+                'jpg',
+                'jpeg',
+                'png',
+                'pdf',
+                'doc',
+                'docx'
             ];
             const extension = file.name.split('.').pop().toLowerCase();
             if (!allowedExtensions.includes(extension)) {
@@ -1172,7 +1295,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const submitButton = document.getElementById('submit-help-request');
     if (supportForm) {
         supportForm.addEventListener('submit', function (e) {
-            if (!categoryInput || !categoryInput.value || !categories[categoryInput.value]) {
+            if (
+                !categoryInput ||
+                !categoryInput.value ||
+                !categories[categoryInput.value]
+            ) {
                 e.preventDefault();
                 alert('Please select a help category before submitting.');
                 if (categorySelect) {
@@ -1239,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (replySubmitButton) {
                 replySubmitButton.disabled = true;
                 replySubmitButton.innerHTML =
-                   '<i class="fas fa-spinner fa-spin mr-1"></i> Sending Reply...';
+                    '<i class="fas fa-spinner fa-spin mr-1"></i> Sending Reply...';
             }
         });
     }

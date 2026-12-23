@@ -92,6 +92,7 @@ use App\Http\Controllers\Frontend\HelpSupportFrontendController;
 use App\Http\Controllers\Admin\ContactEnquiryController;
 use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\GetHelpController;
+use App\Http\Controllers\Admin\GetHelpEscalationController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -403,7 +404,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-tickit-booking/{orderId}/get-help',[GetHelpController::class, 'ticketBookingIndex'])->name('admin.my-tickit-booking.get-help');
     Route::post('/my-tickit-booking/{orderId}/get-help', [GetHelpController::class, 'ticketBookingStore'])->name('admin.my-tickit-booking.get-help.store');
     Route::get('/booking-puja-order/{id}/get-help',[GetHelpController::class, 'pujaBookingIndex'])->whereNumber('id')->name('booking-puja-order.get-help');
-    Route::post('/booking-puja-order/{id}/get-help',[GetHelpController::class, 'pujaBookingStore'])->whereNumber('id')->name('booking-puja-order.get-help.store');
+    Route::post('/booking-puja-order/{id}/get-help',[GetHelpController::class, 'pujaBookingStore'])->whereNumber('id')->name('booking-puja-order.get-help.store'); 
+
+    Route::get('/get-help-escalations',[GetHelpEscalationController::class, 'index'])->name('get-help-escalations.index');
+    Route::get('/get-help/{id}/forward-to-admin',[GetHelpEscalationController::class, 'create'])->name('get-help-escalations.create');
+    Route::post('/get-help/{id}/forward-to-admin',[GetHelpEscalationController::class, 'forward'])->name('get-help-escalations.forward');
+    Route::get('/get-help-escalations/{id}',[GetHelpEscalationController::class, 'show'])->name('get-help-escalations.show');
+    Route::post('/get-help-escalations/{id}/reply', [GetHelpEscalationController::class, 'reply'])->name('get-help-escalations.reply');
+    Route::post('/get-help-escalations/{id}/return',[GetHelpEscalationController::class, 'returnToExecutive'])->name('get-help-escalations.return');
+    Route::post('/get-help-escalations/{id}/status',[GetHelpEscalationController::class, 'updateStatus'])->name('get-help-escalations.status');
+
 });
 Route::middleware('auth')->prefix('payment/razorpay')->name('razorpay.')->group(function () {
     Route::post('/create-order', [RazorpayPaymentController::class, 'createOrder'])->name('create-order');

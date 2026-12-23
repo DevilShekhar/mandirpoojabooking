@@ -474,6 +474,38 @@
         text-align: left;
     }
 }
+.forward-admin-btn {
+    background: #74304c;
+    border: 1px solid #74304c;
+    color: #fff;
+    border-radius: 7px;
+    font-weight: 600;
+    padding: 7px 13px;
+    transition: all .2s ease;
+}
+
+.forward-admin-btn:hover,
+.forward-admin-btn:focus {
+    background: #fff !important;
+    border-color: #5d243b;
+    color: #000 !important;
+    text-decoration: none;
+}
+
+.view-escalation-btn {
+    background: #f5f0f2;
+    border: 1px solid #74304c;
+    color: #74304c !important;
+    border-radius: 7px;
+    font-weight: 600;
+    padding: 7px 13px;
+}
+
+.view-escalation-btn:hover {
+    background: #74304c;
+    color: #fff !important;
+    text-decoration: none;
+}
 </style>
 <section class="section help-page">
     <div class="section-header">
@@ -746,6 +778,39 @@
                                 </div>
                             @endif
                             <div class="ticket-action-buttons">
+                                 {{-- Forward to Admin: assigned Support Executive only --}}
+                                @if(auth()->user()->hasRole('Support Executive'))
+
+                                    @php
+                                        $existingEscalation = $escalations->get($help->id);
+
+                                        $isAssignedExecutive =
+                                            (string) $help->assigned_to === (string) auth()->id();
+                                    @endphp
+
+                                    @if($isAssignedExecutive)
+
+                                        @if($existingEscalation)
+                                            <a href="{{ route('get-help-escalations.show', $existingEscalation->id) }}"
+                                            class="btn btn-sm view-escalation-btn mb-2">
+                                                <i class="fas fa-eye mr-1"></i>
+                                                View Admin Escalation
+                                            </a>
+
+                                            <span class="badge badge-success ml-1">
+                                                <i class="fas fa-check-circle mr-1"></i>
+                                                Already Forwarded
+                                            </span>
+                                        @else
+                                            <a href="{{ route('get-help-escalations.create', $help->id) }}"
+                                            class="btn btn-sm forward-admin-btn mb-2">
+                                                <i class="fas fa-share-square mr-1"></i>
+                                                Forward to Admin
+                                            </a>
+                                        @endif
+
+                                    @endif
+                                @endif
                                 <button type="button"
                                         class="btn btn-sm btn-success open-reply-modal"
                                         data-ticket="{{ $help->ticket_number }}"

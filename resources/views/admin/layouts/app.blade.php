@@ -1001,6 +1001,14 @@
                                 </a>
                             </li>
                         @endcan
+                        @can('Escalations-tickets.view')    
+                                <li class="{{ request()->routeIs('get-help-escalations.*') ? 'active' : '' }}">
+                                    <a href="{{ route('get-help-escalations.index') }}">
+                                        <i class="fas fa-level-up-alt"></i>
+                                        <span>Get Help Escalations</span>
+                                    </a>
+                                </li>
+                        @endcan
                 </aside>
             </div>
             <!-- Main Content -->

@@ -290,7 +290,9 @@ class PermissionSeeder extends Seeder
             'support-tickets.index',
             'support-tickets.view',
             'support-tickets.track',
-            'get-help'
+            'get-help',
+            'Escalations-tickets.view',
+            'Escalations-tickets.create'
         ];
         foreach ($permissions as $permission) {
             Permission::firstOrCreate([
