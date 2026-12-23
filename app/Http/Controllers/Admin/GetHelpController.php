@@ -15,26 +15,25 @@ use Illuminate\Validation\Rule;
 
 class GetHelpController extends Controller
 {
-    private function generateTicketNumber()
+    private function generateTicketNumber(): string
     {
         $year = now()->format('Y');
         $prefix = 'AS-TKT-' . $year . '-';
         $lastTicket = GetHelp::where('ticket_number','LIKE',$prefix . '%')
             ->orderByDesc('id')
-            ->lockForUpdate()
             ->value('ticket_number');
-        $nextNumber = $lastTicket ? ((int) substr($lastTicket, -5)) + 1 : 1;
-        return $prefix . str_pad($nextNumber,5,'0',STR_PAD_LEFT);
+        $nextNumber = $lastTicket? ((int) substr($lastTicket, -5)) + 1: 1;
+        return $prefix . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
     }
 
-    private function getNextSupportExecutive()
+    private function getNextSupportExecutive(): ?int
     {
         $executives = User::whereHas('roles', function ($query) {
             $query->where('name', 'Support Executive')
-            ->where('guard_name', 'web');
+                ->where('guard_name', 'web');
         })
-        ->orderBy('id')
-        ->pluck('id');
+            ->orderBy('id')
+            ->pluck('id');
         if ($executives->isEmpty()) {
             return null;
         }
@@ -42,7 +41,7 @@ class GetHelpController extends Controller
         return $executives->first(fn ($id) => $id > ($lastAssignedId ?? 0)) ?? $executives->first();
     }
 
-    private function storeAttachment(Request $request)
+    private function storeAttachment(Request $request): ?string
     {
         if (!$request->hasFile('attachment')) {
             return null;
@@ -50,70 +49,93 @@ class GetHelpController extends Controller
         return $request->file('attachment')->store('get-help-attachments','public');
     }
 
-    private function deleteAttachment($attachment)
+    private function deleteAttachment(?string $attachment): void
     {
         if ($attachment) {
             Storage::disk('public')->delete($attachment);
         }
     }
 
-    private function validationRules(array $categories)
+    private function validationRules(array $categories): array
     {
         return [
-            'help_category' => ['required', Rule::in($categories),],
-            'subject' => ['required','string','max:255',],
-            'description' => ['required','string','max:5000',],
-            'attachment' => ['nullable', 'file','mimes:jpg,jpeg,png,pdf,doc,docx','max:5120',],
+            'help_category' => [
+                'required',
+                Rule::in($categories),
+            ],
+            'subject' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'description' => [
+                'required',
+                'string',
+                'max:5000',
+            ],
+            'attachment' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,pdf,doc,docx',
+                'max:5120',
+            ],
         ];
     }
 
-    private function validationMessages()
+    private function validationMessages(): array
     {
         return [
             'help_category.required' => 'Please select a help category.',
             'help_category.in' => 'Please select a valid help category.',
             'subject.required' => 'Please enter the subject.',
             'description.required' => 'Please describe your issue.',
-            'attachment.file' => 'Please upload a valid file.',
+            'attachment.file' =>'Please upload a valid file.',
             'attachment.mimes' => 'Only JPG, JPEG, PNG, PDF, DOC and DOCX files are allowed.',
-            'attachment.max' => 'Attachment size cannot exceed 5 MB.',
+            'attachment.max' =>'Attachment size cannot exceed 5 MB.',
         ];
     }
 
-    private function isAdmin($user)
+    private function isAdmin($user): bool
     {
-        return $user->hasRole('Admin')  || $user->hasRole('Super Admin');
+        return $user->hasAnyRole(['Admin', 'Super Admin']);
     }
-    private function isSupportExecutive($user)
+    private function isSupportExecutive($user): bool
     {
         return $user->hasRole('Support Executive');
     }
-    private function isCustomer($user)
+    private function isCustomer($user): bool
     {
         return $user->hasRole('Customer');
     }
 
     private function authorizeGetHelpBooking(
         $booking, string $bookingColumn,
-        $user, array $customerIds = [],
-        $bookingReference = null) {
+        $user,array $customerIds = [],
+        $bookingReference = null): void {
         if ($this->isAdmin($user)) {
             return;
         }
         if ($this->isSupportExecutive($user)) {
             $reference = $bookingReference ?? $booking->id;
-            $assigned = GetHelp::where($bookingColumn, $reference)->where('assigned_to', $user->id)->exists();
-            abort_if(!$assigned, 403,'This Get Help request is not assigned to you.');
+            $assigned = GetHelp::where($bookingColumn, $reference)
+                ->where('assigned_to', $user->id)->exists();
+            abort_if(!$assigned, 403,'This Get Help request is not assigned to you.'
+            );
             return;
         }
         if ($this->isCustomer($user)) {
-            $customerIds = array_filter($customerIds,fn ($id) => $id !== null);
-            abort_if(!in_array($user->id, $customerIds),403,
+            $customerIds = array_filter(
+                $customerIds,fn ($id) => $id !== null
+            );
+            $customerIds = array_map('strval', $customerIds);
+
+            abort_if(!in_array((string) $user->id, $customerIds, true),
+                403,
                 'You cannot access this booking.'
             );
             return;
         }
-        abort(403,'You do not have permission to access this booking.');
+        abort(403, 'You do not have permission to access this booking.');
     }
 
     private function visibleHelpRequests($query, $user)
@@ -129,7 +151,11 @@ class GetHelpController extends Controller
     }
 
     private function createHelpRequest(
-        array $data, string $bookingColumn, $bookingId, $user, $attachment = null) {
+        array $data, string $bookingColumn,
+        $bookingId,
+        $user,
+        ?string $attachment = null
+    ): GetHelp {
         return GetHelp::create([
             'ticket_number' => $this->generateTicketNumber(),
             'online_order_id' => $bookingColumn === 'online_order_id' ? $bookingId : null,
@@ -150,16 +176,36 @@ class GetHelpController extends Controller
             'updated_by' => $user->id,
         ]);
     }
-    private function existingTicketResponse($help, $route, $bookingId) {
+    private function existingTicketResponse($help, string $route, $bookingId)
+    {
         return redirect()
             ->route($route, $bookingId)
             ->with('error','A Get Help request already exists for this booking. Ticket Number: '. $help->ticket_number);
     }
 
-    private function successMessage($help, $prefix = 'Your Get Help request') {
-        $message = $prefix. ' has been submitted successfully. Ticket Number: '. $help->ticket_number;
-        $message .= $help->assigned_to ? ' Your request has been assigned to our Support Executive.' : ' Our support team will be assigned shortly.';
+    private function successMessage(
+        GetHelp $help,
+        string $prefix = 'Your Get Help request'
+    ): string {
+        $message = $prefix
+            . ' has been submitted successfully. Ticket Number: '
+            . $help->ticket_number;
+
+        $message .= $help->assigned_to
+            ? ' Your request has been assigned to our Support Executive.'
+            : ' Our support team will be assigned shortly.';
         return $message;
+    }
+    private function helpRequests(string $column, $bookingId, $user)
+    {
+        $query = GetHelp::with([
+            'supportExecutive',
+            'customer',
+            'replies.user',
+        ])->where($column, $bookingId);
+        return $this->visibleHelpRequests($query, $user)
+            ->latest('id')
+            ->get();
     }
 
     public function index($id)
@@ -171,22 +217,22 @@ class GetHelpController extends Controller
     {
         $user = Auth::user();
         abort_if(!$user, 403);
-        $booking = OnlinePujaOrder::with(['puja','package',])->where('id', $id)->firstOrFail();
-        $this->authorizeGetHelpBooking($booking,'online_order_id',$user,
+        $booking = OnlinePujaOrder::with([
+            'puja',
+            'package',
+        ])->where('id', $id)->firstOrFail();
+        $this->authorizeGetHelpBooking(
+            $booking,'online_order_id',$user,
             [
                 $booking->customer_id,
                 $booking->created_by,
             ]
         );
-        $helpRequests = $this->visibleHelpRequests(
-            GetHelp::with([
-                'supportExecutive',
-                'customer',
-            ])->where('online_order_id', $booking->id),
+        $helpRequests = $this->helpRequests(
+            'online_order_id',
+            $booking->id,
             $user
-        )
-            ->latest('id')
-            ->get();
+        );
         $existingHelp = $helpRequests->first();
         $hasExistingHelp = $existingHelp !== null;
         return view('admin.my-online-pujabooking.get-help',
@@ -222,11 +268,19 @@ class GetHelpController extends Controller
         );
         $attachment = $this->storeAttachment($request);
         try {
-            $result = DB::transaction(function () use ($booking, $user, $validated, $attachment) {
-                OnlinePujaOrder::where('id', $booking->id)->lockForUpdate()->firstOrFail();
-                $existing = GetHelp::where('online_order_id', $booking->id)
+            $result = DB::transaction(function () use (
+                $booking,
+                $user,
+                $validated,
+                $attachment
+            ) {
+                OnlinePujaOrder::where('id', $booking->id)
                     ->lockForUpdate()
-                    ->first();
+                    ->firstOrFail();
+                $existing = GetHelp::where(
+                    'online_order_id',
+                    $booking->id
+                )->lockForUpdate()->first();
                 if ($existing) {
                     return ['existing' => $existing];
                 }
@@ -253,14 +307,8 @@ class GetHelpController extends Controller
             );
         }
         return redirect()
-            ->route(
-                'my-online-pujabooking.get-help',
-                $booking->id
-            )
-            ->with(
-                'success',
-                $this->successMessage($result['help'])
-            );
+            ->route('my-online-pujabooking.get-help', $booking->id)
+            ->with('success', $this->successMessage($result['help']));
     }
 
     public function sanatanEventIndex($id)
@@ -268,17 +316,40 @@ class GetHelpController extends Controller
         $user = Auth::user();
         abort_if(!$user, 403);
         $booking = DB::table('sanatan_event_orders as bookings')
-            ->join('sanatans as events','events.id','=','bookings.sanatan_id')
-            ->leftJoin('users as customers','customers.id','=','bookings.user_id')
+            ->join(
+                'sanatans as events',
+                'events.id',
+                '=',
+                'bookings.sanatan_id'
+            )
+            ->leftJoin(
+                'users as customers',
+                'customers.id',
+                '=',
+                'bookings.user_id'
+            )
             ->where('bookings.id', $id)
-            ->select('bookings.*','events.name as event_name','events.description as event_description','customers.name as customer_name',
-                'customers.email as customer_email','customers.phone as customer_phone')
+            ->select(
+                'bookings.*',
+                'events.name as event_name',
+                'events.description as event_description',
+                'customers.name as customer_name',
+                'customers.email as customer_email',
+                'customers.phone as customer_phone'
+            )
             ->first();
         abort_if(!$booking, 404, 'Booking not found.');
-        $this->authorizeGetHelpBooking($booking,'sanatan_event_order_id',$user,[$booking->user_id]);
-        $helpRequests = $this->visibleHelpRequests(GetHelp::with(['supportExecutive','customer',])->where('sanatan_event_order_id',$booking->id),$user)
-            ->latest('id')
-            ->get();
+        $this->authorizeGetHelpBooking(
+            $booking,
+            'sanatan_event_order_id',
+            $user,
+            [$booking->user_id]
+        );
+        $helpRequests = $this->helpRequests(
+            'sanatan_event_order_id',
+            $booking->id,
+            $user
+        );
         $existingHelp = $helpRequests->first();
         $hasExistingHelp = $existingHelp !== null;
         return view('admin.sanatanevents.bookings.get-help',
@@ -313,18 +384,22 @@ class GetHelpController extends Controller
         );
         $attachment = $this->storeAttachment($request);
         try {
-            $result = DB::transaction(function () use ($booking,$user,$validated,$attachment) {
+            $result = DB::transaction(function () use (
+                $booking,
+                $user,
+                $validated,
+                $attachment
+            ) {
                 DB::table('sanatan_event_orders')
                     ->where('id', $booking->id)
                     ->lockForUpdate()
                     ->first();
-                $existing = GetHelp::where('sanatan_event_order_id',$booking->id)
-                    ->lockForUpdate()
-                    ->first();
+                $existing = GetHelp::where(
+                    'sanatan_event_order_id',
+                    $booking->id
+                )->lockForUpdate()->first();
                 if ($existing) {
-                    return [
-                        'existing' => $existing,
-                    ];
+                    return ['existing' => $existing];
                 }
                 return [
                     'help' => $this->createHelpRequest(
@@ -337,11 +412,9 @@ class GetHelpController extends Controller
                 ];
             }, 3);
         } catch (\Throwable $e) {
-            // Delete attachment if transaction fails
             $this->deleteAttachment($attachment);
             throw $e;
         }
-        // Existing ticket response
         if (isset($result['existing'])) {
             $this->deleteAttachment($attachment);
             return $this->existingTicketResponse(
@@ -350,7 +423,6 @@ class GetHelpController extends Controller
                 $booking->id
             );
         }
-        // Successful submission
         return redirect()
             ->route('customer.sanatan-event-bookings.get-help',$booking->id)
             ->with('success',
@@ -365,7 +437,10 @@ class GetHelpController extends Controller
     {
         $user = Auth::user();
         abort_if(!$user, 403);
-        $booking = TicketBooking::where('razorpay_order_id', $orderId )->firstOrFail();
+        $booking = TicketBooking::where(
+            'razorpay_order_id',
+            $orderId
+        )->firstOrFail();
         $this->authorizeGetHelpBooking(
             $booking,
             'ticket_booking_order_id',
@@ -373,10 +448,11 @@ class GetHelpController extends Controller
             [$booking->user_id],
             $orderId
         );
-        $helpRequests = $this->visibleHelpRequests(
-            GetHelp::with(['supportExecutive','customer',])->where('ticket_booking_order_id', $orderId),$user)
-            ->latest('id')
-            ->get();
+        $helpRequests = $this->helpRequests(
+            'ticket_booking_order_id',
+            $orderId,
+            $user
+        );
         $existingHelp = $helpRequests->first();
         $hasExistingHelp = $existingHelp !== null;
         return view('admin.ticket-booking.get-help',
@@ -393,7 +469,10 @@ class GetHelpController extends Controller
     {
         $user = Auth::user();
         abort_if(!$user || !$this->isCustomer($user), 403);
-        $booking = TicketBooking::where('razorpay_order_id',$orderId)
+        $booking = TicketBooking::where(
+            'razorpay_order_id',
+            $orderId
+        )
             ->where('user_id', $user->id)
             ->firstOrFail();
         $validated = $request->validate(
@@ -426,9 +505,7 @@ class GetHelpController extends Controller
                 $existing = GetHelp::where(
                     'ticket_booking_order_id',
                     $orderId
-                )
-                    ->lockForUpdate()
-                    ->first();
+                )->lockForUpdate()->first();
                 if ($existing) {
                     return ['existing' => $existing];
                 }
@@ -455,7 +532,7 @@ class GetHelpController extends Controller
             );
         }
         return redirect()
-            ->route('admin.my-tickit-booking.get-help',$orderId)
+            ->route('admin.my-tickit-booking.get-help', $orderId)
             ->with(
                 'success',
                 $this->successMessage(
@@ -464,11 +541,10 @@ class GetHelpController extends Controller
                 )
             );
     }
-    
+
     public function pujaBookingIndex($id)
     {
         $user = Auth::user();
-
         abort_if(!$user, 403);
 
         $booking = PujaBooking::with([
@@ -489,22 +565,13 @@ class GetHelpController extends Controller
             [$booking->user_id]
         );
 
-        $helpRequests = $this->visibleHelpRequests(
-            GetHelp::with([
-                'supportExecutive',
-                'customer',
-                'replies.user',
-            ])->where(
-                'puja_booking_order_id',
-                (string) $booking->id
-            ),
+        $helpRequests = $this->helpRequests(
+            'puja_booking_order_id',
+            (string) $booking->id,
             $user
-        )
-            ->latest('id')
-            ->get();
+        );
 
         $existingHelp = $helpRequests->first();
-
         $hasExistingHelp = $existingHelp !== null;
 
         return view(
@@ -523,7 +590,9 @@ class GetHelpController extends Controller
     {
         $user = Auth::user();
         abort_if(!$user || !$this->isCustomer($user), 403);
-        $booking = PujaBooking::where('id', $id)->where('user_id', $user->id)->firstOrFail();
+        $booking = PujaBooking::where('id', $id)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
         $validated = $request->validate(
             $this->validationRules([
                 'booking_related',
@@ -551,9 +620,7 @@ class GetHelpController extends Controller
                 $existing = GetHelp::where(
                     'puja_booking_order_id',
                     (string) $booking->id
-                )
-                    ->lockForUpdate()
-                    ->first();
+                )->lockForUpdate()->first();
                 if ($existing) {
                     return ['existing' => $existing];
                 }
@@ -580,10 +647,7 @@ class GetHelpController extends Controller
             );
         }
         return redirect()
-            ->route(
-                'booking-puja-order.get-help',
-                $booking->id
-            )
+            ->route('booking-puja-order.get-help', $booking->id)
             ->with(
                 'success',
                 $this->successMessage(

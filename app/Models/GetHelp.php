@@ -101,7 +101,7 @@ class GetHelp extends Model
     {
         return $this->hasMany(
             SupportTicketReply::class,
-            'support_ticket_id',
+            'get_help_id',
             'id'
         )
         ->with('user')

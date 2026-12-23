@@ -11,6 +11,7 @@ class SupportTicketReply extends Model
 
     protected $fillable = [
         'support_ticket_id',
+        'get_help_id',
         'user_id',
         'remark',
         'status',
@@ -20,14 +21,19 @@ class SupportTicketReply extends Model
         'updated_by',
     ];
 
-    // Reply belongs to GetHelp ticket
+    // Existing Support Ticket relationship
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(
-            GetHelp::class,
+            SupportTicket::class,
             'support_ticket_id',
             'id'
         );
+    }
+    // Get Help relationship
+    public function getHelp(): BelongsTo
+    {
+        return $this->belongsTo(GetHelp::class,'get_help_id','id');
     }
 
     public function user(): BelongsTo
