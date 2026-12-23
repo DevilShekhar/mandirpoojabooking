@@ -17,6 +17,7 @@ use App\Models\PujaCategory;
 use App\Models\PujaBookingPayment;
 use App\Models\OnlinePuja;
 use App\Models\OnlinePujaOrder;
+use App\Models\GetHelp;
 
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -140,6 +141,22 @@ class DashboardController extends Controller
         $cancelledOnlinePujaCount = 0;
         $activeUsersCount = 0;
         $inactiveUsersCount = 0;
+        // Support Executive Dashboard
+        $supportTicketCount = 0;
+        $openSupportTicketCount = 0;
+        $inProgressSupportTicketCount = 0;
+        $resolvedSupportTicketCount = 0;
+        $closedSupportTicketCount = 0;
+        $supportTickets = collect();
+
+        $adminSupportTicketCount = 0;
+        $adminOpenSupportTicketCount = 0;
+        $adminInProgressSupportTicketCount = 0;
+        $adminResolvedSupportTicketCount = 0;
+        $adminClosedSupportTicketCount = 0;
+
+        $getHelpCount = 0;
+        $getHelpTickets = collect();
 
         $completedSanatanEventBookings = collect();
         if ($isAdminDashboard) {
@@ -199,6 +216,15 @@ class DashboardController extends Controller
                 );
             $ticketBookingCount = DB::query()->fromSub(clone $ticketBookingQuery, 'ticket_orders')->count();
             $ticketBookings = (clone $ticketBookingQuery)->orderByDesc('latest_id')->take(5)->get();
+            // Get Help Tickets
+$getHelpQuery = GetHelp::where('customer_id', $user->id);
+
+$getHelpCount = (clone $getHelpQuery)->count();
+
+$getHelpTickets = (clone $getHelpQuery)
+    ->latest('id')
+    ->take(5)
+    ->get();
         }
         // Darshan Verification Officer Dashboard
         // Darshan Verification Officer Dashboard
@@ -295,6 +321,24 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             $completedPujaQuery = PujaBooking::where('pandit_id', $user->id)->where('booking_status', 'completed');
             $completedPujaBookingCount = (clone $completedPujaQuery)->count();
             $completedPujaBookingAmount = (clone $completedPujaQuery)->sum('total_amount');
+        }
+        // Support Executive Dashboard
+        if ($user->hasRole('Support Executive')) {
+            $supportTicketQuery = GetHelp::with([
+                'customer',
+                'supportExecutive',
+                'booking',
+                'sanatanEventBooking',
+                'ticketBooking',
+                'pujaBooking',
+                'replies.user',
+            ])->where('assigned_to', $user->id);
+            $supportTicketCount = (clone $supportTicketQuery)->count();
+            $openSupportTicketCount = (clone $supportTicketQuery)->where('status', 'open')->count();
+            $inProgressSupportTicketCount = (clone $supportTicketQuery)->where('status', 'in_progress')->count();
+            $resolvedSupportTicketCount = (clone $supportTicketQuery)->where('status', 'resolved')->count();
+            $closedSupportTicketCount = (clone $supportTicketQuery)->where('status', 'closed')->count();
+            $supportTickets = (clone $supportTicketQuery)->latest()->take(5)->get();
         }
         if ($user->hasRole('Temple Manager')) {
             $templeIds = $user->temples()
@@ -430,6 +474,12 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             }
         }
         if ($isAdminDashboard) {
+            $getHelpQuery = GetHelp::query();
+            $adminSupportTicketCount = (clone $getHelpQuery)->count();
+            $adminOpenSupportTicketCount = (clone $getHelpQuery)->where('status', 'open')->count();
+            $adminInProgressSupportTicketCount = (clone $getHelpQuery)->where('status', 'in_progress')->count();
+            $adminResolvedSupportTicketCount = (clone $getHelpQuery)->where('status', 'resolved')->count();
+            $adminClosedSupportTicketCount = (clone $getHelpQuery)->where('status', 'closed')->count();
             $homeBannerCount = HomeBanner::count();
             $sanatanEventQuery = Sanatan::query();
             $sanatanEventCount = (clone $sanatanEventQuery)->count();
@@ -538,32 +588,25 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             $pujaRefundCount = (clone $pujaRefundQuery)->count();
             $pujaRefundAmount = (clone $pujaRefundQuery)->sum('refund_amount');
             if ($hasDateFilter) {
-                $applyDateFilter = function ($query, $column = 'created_at') use ($fromDateTime,$toDateTime) {
+                 // Define date filter FIRST before using it
+                $applyDateFilter = function ($query, $column = 'created_at') use ($fromDateTime, $toDateTime) {
                     return $query->whereBetween($column, [
                         $fromDateTime,
                         $toDateTime,
                     ]);
                 };
-                $dateWiseCounts['home_banners'] = $applyDateFilter(
-                    HomeBanner::query()
-                )->count();
-                $dateWiseCounts['sanatan_events'] = $applyDateFilter(
-                    Sanatan::query()
-                )->count();
-                $dateWiseCounts['temple_registrations'] = $applyDateFilter(
-                    DB::table('temple_user')
-                )->count();
-                $dateWiseCounts['approved_temples'] = $applyDateFilter(
-                    DB::table('temple_user')->where('approval_status', 'approved')
-                )->count();
-                $dateWiseCounts['rejected_temples'] = $applyDateFilter(
-                    DB::table('temple_user')->where('approval_status', 'rejected')
-                )->count();
-                $dateWiseCounts['pending_temples'] = $applyDateFilter(
-                    DB::table('temple_user')->where('approval_status', 'pending')
-                )->count();
-                $dateWiseCounts['users'] = $applyDateFilter(
-                    User::query())->count();
+                $dateWiseCounts['get_help_tickets'] = $applyDateFilter(GetHelp::query())->count();
+                $dateWiseCounts['get_help_open'] = $applyDateFilter(GetHelp::where('status', 'open'))->count();
+                $dateWiseCounts['get_help_in_progress'] = $applyDateFilter(GetHelp::where('status', 'in_progress'))->count();
+                $dateWiseCounts['get_help_resolved'] = $applyDateFilter(GetHelp::where('status', 'resolved'))->count();
+                $dateWiseCounts['get_help_closed'] = $applyDateFilter(GetHelp::where('status', 'closed'))->count();
+                $dateWiseCounts['home_banners'] = $applyDateFilter(HomeBanner::query())->count();
+                $dateWiseCounts['sanatan_events'] = $applyDateFilter(Sanatan::query())->count();
+                $dateWiseCounts['temple_registrations'] = $applyDateFilter(DB::table('temple_user'))->count();
+                $dateWiseCounts['approved_temples'] = $applyDateFilter(DB::table('temple_user')->where('approval_status', 'approved'))->count();
+                $dateWiseCounts['rejected_temples'] = $applyDateFilter(DB::table('temple_user')->where('approval_status', 'rejected'))->count();
+                $dateWiseCounts['pending_temples'] = $applyDateFilter( DB::table('temple_user')->where('approval_status', 'pending'))->count();
+                $dateWiseCounts['users'] = $applyDateFilter(User::query())->count();
                 $dateWiseCounts['active_users'] = $applyDateFilter(
                     User::whereDoesntHave('roles', function ($query) {
                         $query->whereIn('name', ['Admin', 'Super Admin']);
@@ -574,9 +617,7 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
                         $query->whereIn('name', ['Admin', 'Super Admin']);
                     })->where('status', 0)
                 )->count();
-                $dateWiseCounts['news'] = $applyDateFilter(
-                    News::query()
-                )->count();
+                $dateWiseCounts['news'] = $applyDateFilter(News::query())->count();
                 // Include historical bookings for selected historical dates.
                 $dateWiseCounts['samgri_bookings'] = $applyDateFilter(
                     PujaBooking::whereNotNull('selected_products')
@@ -588,57 +629,23 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
                         ->whereJsonLength('selected_products', '>', 0)
                         ->where('samgri_otp_verified', 1)
                 )->count();
-                $dateWiseCounts['deities'] = $applyDateFilter(
-                    Deity::query()
-                )->count();
-                $dateWiseCounts['puja_categories'] = $applyDateFilter(
-                    PujaCategory::query()
-                )->count();
-                $dateWiseCounts['pujas'] = $applyDateFilter(
-                    Puja::query()
-                )->count();
-                $dateWiseCounts['sanatan_event_bookings'] = $applyDateFilter(
-                    DB::table('sanatan_event_orders')
-                )->count();
-                $dateWiseCounts['successful_puja_bookings'] = $applyDateFilter(
-                    PujaBooking::where('payment_status', 'paid')
-                )->count();
-                $dateWiseCounts['failed_puja_payments'] = $applyDateFilter(
-                    PujaBookingPayment::where('status', 'failed')
-                )->count();
-                $dateWiseCounts['cancelled_puja_bookings'] = $applyDateFilter(
-                    PujaBooking::where('booking_status', 'cancelled')
-                )->count();
+                $dateWiseCounts['deities'] = $applyDateFilter(Deity::query())->count();
+                $dateWiseCounts['puja_categories'] = $applyDateFilter(PujaCategory::query())->count();
+                $dateWiseCounts['pujas'] = $applyDateFilter(Puja::query())->count();
+                $dateWiseCounts['sanatan_event_bookings'] = $applyDateFilter(DB::table('sanatan_event_orders'))->count();
+                $dateWiseCounts['successful_puja_bookings'] = $applyDateFilter(PujaBooking::where('payment_status', 'paid'))->count();
+                $dateWiseCounts['failed_puja_payments'] = $applyDateFilter(PujaBookingPayment::where('status', 'failed'))->count();
+                $dateWiseCounts['cancelled_puja_bookings'] = $applyDateFilter(PujaBooking::where('booking_status', 'cancelled'))->count();
                 // Date-wise Puja Booking Status Counts
-                $dateWiseCounts['puja_confirmed'] = $applyDateFilter(
-                    PujaBooking::where('booking_status', 'confirmed')
-                )->count();
-                $dateWiseCounts['puja_completed'] = $applyDateFilter(
-                    PujaBooking::where('booking_status', 'completed')
-                )->count();
-                $dateWiseCounts['puja_not_reached'] = $applyDateFilter(
-                    PujaBooking::where('booking_status', 'not_reached')
-                )->count();
-                $dateWiseCounts['puja_status_cancelled'] = $applyDateFilter(
-                    PujaBooking::where('booking_status', 'cancelled')
-                )->count();
-                $dateWiseCounts['online_pujas'] = $applyDateFilter(
-                    OnlinePuja::query()
-                )->count();
-                $dateWiseCounts['completed_online_pujas'] = $applyDateFilter(
-                    OnlinePuja::where('status', 2)
-                )->count();
-                $dateWiseCounts['in_process_online_pujas'] = $applyDateFilter(
-                    OnlinePuja::where('status', 1)
-                )->count();
-                $dateWiseCounts['cancelled_online_pujas'] = $applyDateFilter(
-                    OnlinePuja::where('status', 0)
-                )->count();
-                $ticketPaidDateQuery = $applyDateFilter(
-                    DB::table('ticket_bookings')
-                        ->where('payment_status', 'paid')
-                        ->where('booking_status', 'confirmed')
-                );
+                $dateWiseCounts['puja_confirmed'] = $applyDateFilter(PujaBooking::where('booking_status', 'confirmed'))->count();
+                $dateWiseCounts['puja_completed'] = $applyDateFilter(PujaBooking::where('booking_status', 'completed'))->count();
+                $dateWiseCounts['puja_not_reached'] = $applyDateFilter(PujaBooking::where('booking_status', 'not_reached'))->count();
+                $dateWiseCounts['puja_status_cancelled'] = $applyDateFilter(PujaBooking::where('booking_status', 'cancelled'))->count();
+                $dateWiseCounts['online_pujas'] = $applyDateFilter(OnlinePuja::query())->count();
+                $dateWiseCounts['completed_online_pujas'] = $applyDateFilter(OnlinePuja::where('status', 2))->count();
+                $dateWiseCounts['in_process_online_pujas'] = $applyDateFilter(OnlinePuja::where('status', 1))->count();
+                $dateWiseCounts['cancelled_online_pujas'] = $applyDateFilter(OnlinePuja::where('status', 0))->count();
+                $ticketPaidDateQuery = $applyDateFilter(DB::table('ticket_bookings')->where('payment_status', 'paid')->where('booking_status', 'confirmed'));
                 // Date-wise ticket booking status counts
                 $dateWiseCounts['ticket_bookings'] = $applyDateFilter(
                     DB::table('ticket_bookings')
@@ -770,6 +777,11 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
                 $pujaCancelledAmount = $dateWisePayments['puja']['cancelled_amount'];
                 $pujaRefundCount = $dateWisePayments['puja']['refund_count'];
                 $pujaRefundAmount = $dateWisePayments['puja']['refund_amount'];
+                $adminSupportTicketCount = $dateWiseCounts['get_help_tickets'];
+                $adminOpenSupportTicketCount = $dateWiseCounts['get_help_open'];
+                $adminInProgressSupportTicketCount = $dateWiseCounts['get_help_in_progress'];
+                $adminResolvedSupportTicketCount = $dateWiseCounts['get_help_resolved'];
+                $adminClosedSupportTicketCount = $dateWiseCounts['get_help_closed'];
             }
         }
         return view('dashboard', compact(
@@ -856,6 +868,19 @@ $completedSanatanEventBookingCount = (clone $completedSanatanEventBookingQuery)
             'hasDateFilter',
             'activeUsersCount',
             'inactiveUsersCount',
+            'supportTicketCount',
+            'openSupportTicketCount',
+            'inProgressSupportTicketCount',
+            'resolvedSupportTicketCount',
+            'closedSupportTicketCount',
+            'supportTickets',
+            'adminSupportTicketCount',
+            'adminOpenSupportTicketCount',
+            'adminInProgressSupportTicketCount',
+            'adminResolvedSupportTicketCount',
+            'adminClosedSupportTicketCount',
+            'getHelpCount',
+'getHelpTickets',
         ));
     }
 }
