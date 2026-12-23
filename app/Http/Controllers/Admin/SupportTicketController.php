@@ -42,19 +42,15 @@ class SupportTicketController extends Controller
             $user->hasRole('Super Admin') ||
             $user->hasRole('Admin')
         ) {
-            // Access all tickets.
-        }
+            // Admin and Super Admin can view all tickets.
+        } elseif ($user->hasRole('Support Executive')) {
 
-        // Support Executive: Assigned tickets only
-        elseif ($user->hasRole('Support Executive')) {
-
+            // Support Executive can view assigned tickets only.
             $query->where('assigned_to', $user->id);
 
-        }
+        } elseif ($user->hasRole('Customer')) {
 
-        // Customer: Own tickets only
-        elseif ($user->hasRole('Customer')) {
-
+            // Customer can view their own tickets only.
             $query->where('created_by', $user->id);
 
         } else {
@@ -103,6 +99,7 @@ class SupportTicketController extends Controller
                 'supportExecutive',
                 'creator',
                 'updater',
+                'replies.user',
                 'booking.puja',
                 'booking.package',
                 'sanatanEventBooking',
@@ -211,7 +208,7 @@ class SupportTicketController extends Controller
 
         if ($canUpdateStatus) {
 
-            // Admin / Super Admin / Assigned Executive
+            // Admin / Super Admin / Assigned Support Executive.
             $rules['status'] = [
                 'required',
                 'string',
@@ -220,7 +217,7 @@ class SupportTicketController extends Controller
 
         } else {
 
-            // Customer cannot submit a status value.
+            // Customer cannot change ticket status.
             $rules['status'] = [
                 'prohibited',
             ];
@@ -299,8 +296,7 @@ class SupportTicketController extends Controller
                 $user,
                 $validated,
                 $attachmentPath,
-                $attachmentName,
-                $canUpdateStatus
+                $attachmentName
             ) {
 
                 /*
@@ -322,25 +318,27 @@ class SupportTicketController extends Controller
                 |--------------------------------------------------------------------------
                 */
 
-                $isStillAuthorized =
+                $isAdmin =
                     $user->hasRole('Super Admin') ||
-                    $user->hasRole('Admin') ||
-                    (
-                        $user->hasRole('Support Executive') &&
-                        (string) $lockedTicket->assigned_to ===
-                        (string) $user->id
-                    ) ||
-                    (
-                        $user->hasRole('Customer') &&
-                        (string) $lockedTicket->created_by ===
-                        (string) $user->id
-                    );
+                    $user->hasRole('Admin');
+
+                $isAssignedExecutive =
+                    $user->hasRole('Support Executive') &&
+                    (string) $lockedTicket->assigned_to ===
+                    (string) $user->id;
+                $isCustomer =
+                    !$isAdmin &&
+                    !$isAssignedExecutive &&
+                    $user->hasRole('Customer') &&
+                    (string) $lockedTicket->created_by ===
+                    (string) $user->id;
 
                 abort_unless(
-                    $isStillAuthorized,
+                    $isAdmin || $isAssignedExecutive || $isCustomer,
                     403,
                     'You are no longer authorized to reply to this ticket.'
                 );
+                $canUpdateStatus = $isAdmin || $isAssignedExecutive;
 
                 /*
                 |--------------------------------------------------------------------------
@@ -358,7 +356,10 @@ class SupportTicketController extends Controller
 
                 SupportTicketReply::create([
 
-                    'support_ticket_id' => $lockedTicket->id,
+                    // Existing support_tickets relationship.
+                    'support_ticket_id' => null,
+                    // Correct Get Help relationship.
+                    'get_help_id' => $lockedTicket->id,
 
                     'user_id' => $user->id,
 
