@@ -298,6 +298,7 @@ class PermissionSeeder extends Seeder
             'legal-documents.edit',
             'legal-documents.delete',
             'legal-documents.download',
+            'complete-tickit-booking'
         ];
         foreach ($permissions as $permission) {
             Permission::firstOrCreate([
