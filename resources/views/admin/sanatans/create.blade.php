@@ -32,10 +32,13 @@
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label>Program Type <span class="text-danger">*</span></label>
-                                    <select name="program_type" class="form-control @error('program_type') is-invalid @enderror" required>
+                                    <select name="program_type"  class="form-control @error('program_type') is-invalid @enderror" required>
                                         <option value="">Select Program Type</option>
-                                        @foreach(['Kirtan', 'Satsang', 'Parayan', 'Saptah', 'Bhagwat Katha', 'Ram Katha', 'Bhajan Sandhya', 'Other'] as $type)
-                                            <option value="{{ $type }}" {{ old('program_type') == $type ? 'selected' : '' }}>{{ $type }}</option>
+                                        @foreach($eventTypes as $eventType)
+                                            <option value="{{ $eventType->name }}"
+                                                {{ old('program_type') == $eventType->name ? 'selected' : '' }}>
+                                                {{ $eventType->name }}
+                                            </option>
                                         @endforeach
                                     </select>
                                     @error('program_type')

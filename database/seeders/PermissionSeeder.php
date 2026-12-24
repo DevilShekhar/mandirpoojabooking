@@ -171,6 +171,13 @@ class PermissionSeeder extends Seeder
             'view-event-calendar',
             'puja-review-rating',
             'santan-event-view',
+            'sanatan-event-types.index',
+            'sanatan-event-types.create',
+            'sanatan-event-types.store',
+            'sanatan-event-types.show',
+            'sanatan-event-types.edit',
+            'sanatan-event-types.update',
+            'sanatan-event-types.delete',
 
             // Ticket Prices
             'ticket-prices.view',

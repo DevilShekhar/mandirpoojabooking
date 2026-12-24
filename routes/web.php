@@ -94,6 +94,7 @@ use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\GetHelpController;
 use App\Http\Controllers\Admin\GetHelpEscalationController;
 use App\Http\Controllers\Admin\LegalDocumentController;
+use App\Http\Controllers\Admin\SanatanEventTypeController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -261,6 +262,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking-puja-order-not-reached', [PujaBookingController::class, 'notReached'])->name('booking-puja-order.not-reached');
     Route::post('/puja-reviews/{id}/reject',[PujaReviewController::class, 'reject'])->name('admin.puja-reviews.reject');
     Route::resource('sanatan-events', SanatanController::class)->names('admin.sanatan-events')->parameters(['sanatan-events' => 'sanatan']);
+    Route::resource('sanatan-event-types',SanatanEventTypeController::class);
     Route::get('/all-templae-register', [TempleRegistrationListController::class,'index'])->name('all-templae-register');
     Route::post('/all-templae-register/{registrationId}/approve',[TempleRegistrationListController::class, 'approve'])->name('all-templae-register.approve');
     Route::post('/all-templae-register/{registrationId}/reject',[TempleRegistrationListController::class, 'reject'])->name('all-templae-register.reject');
