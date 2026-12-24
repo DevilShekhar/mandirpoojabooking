@@ -991,6 +991,14 @@
                             </a>
                         </li>
                        @endcan
+                       @can('legal-documents.view')
+                            <li class="{{ request()->routeIs('legal-documents.*') ? 'active' : '' }}">
+                                <a href="{{ route('legal-documents.index') }}">
+                                    <i class="fas fa-file-contract"></i>
+                                    <span>Legal Documents</span>
+                                </a>
+                            </li>
+                        @endcan
                        @can('support-tickets.view')
                             <li class="{{ request()->routeIs('support-tickets.*') ? 'active' : '' }}">
                                 <a href="{{ route('support-tickets.index') }}">

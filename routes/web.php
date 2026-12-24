@@ -93,6 +93,7 @@ use App\Http\Controllers\Admin\ContactEnquiryController;
 use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\GetHelpController;
 use App\Http\Controllers\Admin\GetHelpEscalationController;
+use App\Http\Controllers\Admin\LegalDocumentController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -413,6 +414,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/get-help-escalations/{id}/reply', [GetHelpEscalationController::class, 'reply'])->name('get-help-escalations.reply');
     Route::post('/get-help-escalations/{id}/return',[GetHelpEscalationController::class, 'returnToExecutive'])->name('get-help-escalations.return');
     Route::post('/get-help-escalations/{id}/status',[GetHelpEscalationController::class, 'updateStatus'])->name('get-help-escalations.status');
+    Route::resource('legal-documents', LegalDocumentController::class)->names('legal-documents');
+    Route::get('legal-documents/{legal_document}/download',[LegalDocumentController::class, 'download'])->name('legal-documents.download');
+    Route::get('/legal-documents/{id}/view', [LegalDocumentController::class, 'view'])->name('legal-documents.view');
 
 });
 Route::middleware('auth')->prefix('payment/razorpay')->name('razorpay.')->group(function () {
