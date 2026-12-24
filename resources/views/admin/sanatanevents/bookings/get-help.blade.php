@@ -613,6 +613,18 @@
         justify-content: flex-start;
     }
 }
+
+.conversation-link {
+    color: #74304c;
+    font-weight: 600;
+    text-decoration: underline;
+    word-break: break-word;
+}
+
+.conversation-link:hover {
+    color: #a34c6b;
+    text-decoration: underline;
+}
 </style>
 
 <section class="section help-page">
@@ -948,7 +960,15 @@
                                                     {{ $reply->created_at? $formatDate($reply->created_at) : 'N/A' }}
                                                 </span>
                                             </div>
-                                            <div class="conversation-message">{{ $reply->remark }}</div>
+                                            <div class="conversation-message">
+                                                {!! nl2br(
+                                                    preg_replace(
+                                                        '/(https?:\/\/[^\s<]+)/i',
+                                                        '<a href="$1" target="_blank" rel="noopener noreferrer" class="conversation-link">$1 <i class="fas fa-external-link-alt ml-1"></i></a>',
+                                                        e($reply->remark)
+                                                    )
+                                                ) !!}
+                                            </div>
                                             @if($replyStatus)
                                                 @php
                                                     $replyStatus = strtolower($replyStatus);
