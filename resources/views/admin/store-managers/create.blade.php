@@ -223,7 +223,7 @@
                                             <div class="input-group">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text">
-                                                        <i class="fas fa-phone-alt"></i>
+                                                        <i class="fa fa-phone" aria-hidden="true"></i>
                                                     </span>
                                                 </div>
 
@@ -243,7 +243,7 @@
                                         </div>
 
                                         <div class="form-group col-md-6">
-                                            <label for="birth_date">Birth Date</label>
+                                            <label for="birth_date">Birth Of Date</label>
 
                                             <div class="input-group">
                                                 <div class="input-group-prepend">
