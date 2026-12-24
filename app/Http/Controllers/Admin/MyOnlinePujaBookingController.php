@@ -39,7 +39,8 @@ class MyOnlinePujaBookingController extends Controller
         if ($user->hasRole('Customer')) {
             $query->where('created_by', $user->id);
         }
-        elseif ($user->hasRole('Support Executive') || $user->hasRole('Pandit') || $user->hasRole('Admin') || $user->hasRole('Super Admin')) {
+        // Access is controlled by their assigned permissions.
+        elseif ($user->hasRole('Support Executive') ||  $user->hasRole('Admin') || $user->hasRole('Super Admin')) {
             // No customer ownership restriction here.
         } else {
             abort(403, 'You are not authorized to view this booking.');
