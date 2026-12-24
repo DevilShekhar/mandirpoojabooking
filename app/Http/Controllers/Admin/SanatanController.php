@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sanatan;
+use App\Models\SanatanEventType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +27,8 @@ class SanatanController extends Controller
 
     public function create()
     {
-        return view('admin.sanatans.create');
+        $eventTypes = SanatanEventType::where('status', 1)->orderBy('name', 'asc')->get();
+        return view('admin.sanatans.create', compact('eventTypes'));
     }
 
     public function store(Request $request)
@@ -79,7 +81,8 @@ class SanatanController extends Controller
 
     public function edit(Sanatan $sanatan)
     {
-        return view('admin.sanatans.edit', compact('sanatan'));
+        $eventTypes = SanatanEventType::where('status', 1)->orderBy('name', 'asc')->get();
+        return view('admin.sanatans.edit', compact('sanatan','eventTypes'));
     }
 
     public function update(Request $request, Sanatan $sanatan)

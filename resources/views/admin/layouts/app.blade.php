@@ -435,15 +435,14 @@
                                 </a>
                             </li>
                         @endcan
-                        @canany(['santan-event-view', 'view-event-bookings'])
-                            <li class="{{ request()->routeIs('admin.sanatan-events.*', 'customer.sanatan-event-bookings.*') ? 'active' : '' }}">
+                        
+                        @canany(['santan-event-view','view-event-bookings','sanatan-event-types.index'])
+                            <li class="{{ request()->routeIs('admin.sanatan-events.*', 'customer.sanatan-event-bookings.*', 'sanatan-event-types.*') ? 'active' : '' }}">
                                 <a href="javascript:void(0);" class="nav-link has-dropdown">
                                     <i data-feather="calendar"></i>
                                     <span>Sanatan Events</span>
                                 </a>
-
                                 <ul class="dropdown-menu">
-
                                     @can('santan-event-view')
                                         <li class="{{ request()->routeIs('admin.sanatan-events.*') ? 'active' : '' }}">
                                             <a href="{{ route('admin.sanatan-events.index') }}">
@@ -452,7 +451,14 @@
                                             </a>
                                         </li>
                                     @endcan
-
+                                    @can('sanatan-event-types.index')
+                                        <li class="{{ request()->routeIs('sanatan-event-types.*') ? 'active' : '' }}">
+                                            <a href="{{ route('sanatan-event-types.index') }}">
+                                                <i data-feather="layers"></i>
+                                                Sanatan Event Types
+                                            </a>
+                                        </li>
+                                    @endcan
                                     @can('view-event-bookings')
                                         <li class="{{ request()->routeIs('customer.sanatan-event-bookings.index') ? 'active' : '' }}">
                                             <a href="{{ route('customer.sanatan-event-bookings.index') }}">
@@ -460,21 +466,18 @@
                                                 All Bookings
                                             </a>
                                         </li>
-
                                         <li class="{{ request()->routeIs('customer.sanatan-event-bookings.confirmed') ? 'active' : '' }}">
                                             <a href="{{ route('customer.sanatan-event-bookings.confirmed') }}">
                                                 <i data-feather="check-square"></i>
                                                 Confirmed Bookings
                                             </a>
                                         </li>
-
                                         <li class="{{ request()->routeIs('customer.sanatan-event-bookings.completed') ? 'active' : '' }}">
                                             <a href="{{ route('customer.sanatan-event-bookings.completed') }}">
                                                 <i data-feather="check-circle"></i>
                                                 Completed Bookings
                                             </a>
                                         </li>
-
                                         <li class="{{ request()->routeIs('customer.sanatan-event-bookings.cancelled') ? 'active' : '' }}">
                                             <a href="{{ route('customer.sanatan-event-bookings.cancelled') }}">
                                                 <i data-feather="x-circle"></i>
@@ -482,7 +485,6 @@
                                             </a>
                                         </li>
                                     @endcan
-
                                 </ul>
                             </li>
                         @endcanany
