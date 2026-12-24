@@ -689,6 +689,9 @@
                                          <li>
                                             <a href="{{ route('frontend.contact-us') }}">Contact Us</a>
                                         </li>
+                                        <li>
+                                            <a href="{{ route('event-creator.register') }}">Event Creator Registration</a>
+                                        </li>
                                          <li>
                                             <a href="{{ route('temple.register') }}">Temple Registration</a>
                                         </li>
