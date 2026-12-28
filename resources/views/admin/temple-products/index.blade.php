@@ -10,26 +10,68 @@
                     <div class="card-header">
                         <h4>Temple Product Listing</h4>
                         <div class="card-header-action">
-                            @can('product-temple.create')
-                                <a href="{{ route('admin.temple-products.create') }}"
-                                   class="btn btn-primary">
-                                    <i class="fas fa-plus"></i> Add Product
-                                </a>
-                            @endcan
+                            <div class="card-header-action">
+                                @can('product-temple.create')
+                                    <a href="{{ route('admin.temple-products.sample') }}" class="btn btn-success mr-2">
+                                        <i class="fas fa-download"></i> Download Sample
+                                    </a>
+                                    <button type="button" class="btn btn-info mr-2" data-toggle="modal"  data-target="#importTempleProductsModal">
+                                        <i class="fas fa-file-import"></i> Import Products
+                                    </button>
+                                    <a href="{{ route('admin.temple-products.create') }}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Add Product
+                                    </a>
+                                @endcan
+                            </div>
                         </div>
                     </div>
                     <div class="card-body">
+                        {{-- SUCCESS --}}
                         @if(session('success'))
                             <div class="alert alert-success alert-dismissible fade show">
+                                <i class="fas fa-check-circle"></i>
                                 {{ session('success') }}
                                 <button type="button" class="close" data-dismiss="alert">
                                     <span>&times;</span>
                                 </button>
                             </div>
                         @endif
+
+                        {{-- GENERAL ERROR --}}
                         @if(session('error'))
                             <div class="alert alert-danger alert-dismissible fade show">
+                                <i class="fas fa-exclamation-circle"></i>
                                 {{ session('error') }}
+                                <button type="button" class="close" data-dismiss="alert">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                        @endif
+
+                        {{-- EXCEL IMPORT ERRORS --}}
+                        @if(session('import_errors'))
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                <h6><i class="fas fa-exclamation-triangle"></i> Excel Import Errors</h6>
+                                <ul class="mb-0">
+                                    @foreach(session('import_errors') as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                                <button type="button" class="close" data-dismiss="alert">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                        @endif
+
+                        {{-- LARAVEL VALIDATION ERRORS --}}
+                        @if($errors->any())
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                <h6><i class="fas fa-exclamation-triangle"></i> File Validation Failed</h6>
+                                <ul class="mb-0">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
                                 <button type="button" class="close" data-dismiss="alert">
                                     <span>&times;</span>
                                 </button>
@@ -129,6 +171,83 @@
         </div>
     </div>
 </section>
+<!-- Import Temple Products Modal -->
+<div class="modal fade" id="importTempleProductsModal" tabindex="-1"
+     role="dialog" aria-labelledby="importTempleProductsModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="importTempleProductsModalLabel">
+                    <i class="fas fa-file-import text-info mr-2"></i>
+                    Import Temple Products
+                </h5>
+
+                <button type="button" class="close" data-dismiss="modal"
+                        aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form action="{{ route('admin.temple-products.import') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                @csrf
+
+                <div class="modal-body">
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Please download the sample file, fill in the product
+                        details, and upload it here.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temple_product_file">
+                            Select Excel / CSV File <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="file"
+                               name="file"
+                               id="temple_product_file"
+                               class="form-control"
+                               accept=".xlsx,.xls,.csv"
+                               required>
+
+                        <small class="form-text text-muted">
+                            Supported formats: XLSX, XLS, CSV. Maximum size: 5 MB.
+                        </small>
+                    </div>
+
+                    <div class="text-center">
+                        <a href="{{ route('admin.temple-products.sample') }}"
+                           class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-download"></i> Download Sample File
+                        </a>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-info">
+                        <i class="fas fa-upload"></i> Import Products
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
 @else
     @php abort(403); @endphp
 @endcan

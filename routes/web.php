@@ -292,6 +292,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('store-managers', StoreManagerController::class)->names('admin.store-managers');
     Route::resource('darshan-verification-officers',DarshanVerificationOfficerController::class)->names('admin.darshan-verification-officers');
     Route::resource('temple-products', TempleProductController::class)->names('admin.temple-products')->parameters(['temple-products' => 'id']);
+    Route::get('temple-products-sample', [TempleProductController::class, 'sample'])->name('admin.temple-products.sample');
+    Route::post('temple-products-import', [TempleProductController::class, 'import'])->name('admin.temple-products.import');
     Route::get('/samgri-booking', [SamgriBookingController::class, 'index'])->name('samgri-booking.index');
     Route::get('/samgri-booking/{booking}/view', [SamgriBookingController::class, 'show'])->name('samgri-booking.show');
     Route::get('/completed-samgri-booking', [SamgriBookingController::class, 'completed'])->name('completed-samgri-booking.index');
