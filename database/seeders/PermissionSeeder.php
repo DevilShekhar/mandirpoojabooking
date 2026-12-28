@@ -306,7 +306,13 @@ class PermissionSeeder extends Seeder
             'legal-documents.edit',
             'legal-documents.delete',
             'legal-documents.download',
-            'complete-tickit-booking'
+            'complete-tickit-booking',
+            'samgri-product.view',
+            'samgri-product.index',
+            'samgri-product.create',
+            'samgri-product.show',
+            'samgri-product.edit',
+            'samgri-product.destroy',
             
         ];
         foreach ($permissions as $permission) {
