@@ -238,6 +238,117 @@
             padding: 15px;
         }
     }
+    .cancel-popup {
+        text-align: left;
+        padding: 5px 2px;
+    }
+    .cancel-popup-icon {
+        width: 62px;
+        height: 62px;
+        background: #fbeaf0;
+        color: #700039;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin: 0 auto 12px;
+    }
+    .cancel-popup-heading {
+        text-align: center;
+        color: #65002f;
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    .cancel-popup-subtitle {
+        text-align: center;
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+    .cancel-popup-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #343a40;
+        margin-bottom: 9px;
+        text-align: left;
+    }
+    .cancel-reasons {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .cancel-reason-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        border: 1px solid #e5e5e5;
+        border-radius: 9px;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        color: #303030;
+        margin: 0;
+        text-align: left;
+    }
+    .cancel-reason-option input {
+        width: 17px;
+        height: 17px;
+        accent-color: #700039;
+        flex-shrink: 0;
+    }
+    .cancel-reason-option .reason-icon {
+        width: 29px;
+        height: 29px;
+        border-radius: 7px;
+        background: #fbe5ec;
+        color: #700039;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .cancel-reason-option:has(input:checked) {
+        border-color: #800044;
+        background: #fff0f5;
+    }
+    .cancel-description {
+        width: 100%;
+        min-height: 85px;
+        padding: 11px;
+        border: 1px solid #dfe3e8;
+        border-radius: 8px;
+        resize: vertical;
+        font-size: 13px;
+        outline: none;
+        box-sizing: border-box;
+    }
+    .cancel-description:focus {
+        border-color: #800044;
+        box-shadow: 0 0 0 2px rgba(128,0,68,.10);
+    }
+    .cancel-char-counter {
+        text-align: right;
+        color: #777;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+    .cancel-popup-swal {
+        width: 580px !important;
+        max-width: 95% !important;
+        border-radius: 14px !important;
+    }
+    @media(max-width: 576px) {
+        .cancel-popup-heading {
+            font-size: 20px;
+        }
+        .cancel-reason-option {
+            font-size: 11px;
+        }
+    }
 </style>
 
 <div class="container-fluid py-4 booking-details-page">
@@ -633,17 +744,25 @@
 
                         @endif
 
+                        @if($existingCancellation->cancellation_category || $existingCancellation->cancellation_reason)
+
+                        <hr>
+                        @if($existingCancellation->cancellation_category)
+                            <span class="detail-label">Cancellation Category</span>
+
+                            <div class="detail-value">
+                                {{ $existingCancellation->cancellation_category }}
+                            </div>
+                        @endif
                         @if($existingCancellation->cancellation_reason)
-
-                            <hr>
-
-                            <span class="detail-label">Cancellation Reason</span>
+                            <span class="detail-label mt-2">Cancellation Reason</span>
 
                             <div class="detail-value">
                                 {{ $existingCancellation->cancellation_reason }}
                             </div>
-
                         @endif
+
+                    @endif
 
                     </div>
 
@@ -820,60 +939,31 @@
 
                     </div>
 
-                    {{-- Cancellation Button --}}
                     @if($canCancel)
-
-                        <form
-                            id="ticketCancellationForm"
-                            action="{{ route(
-                                'admin.my-tickit-booking.cancel-request',
-                                $firstBooking->razorpay_order_id
-                            ) }}"
-                            method="POST"
-                        >
-
+                        <form id="ticketCancellationForm" action="{{ route('admin.my-tickit-booking.cancel-request', $firstBooking->razorpay_order_id) }}"  method="POST">
                             @csrf
-
-                            <input
-                                type="hidden"
-                                name="cancellation_reason"
-                                id="cancellation_reason"
-                                value="{{ old('cancellation_reason') }}"
-                            >
-
+                            <input  type="hidden" name="cancellation_category" id="cancellation_category" value="{{ old('cancellation_category') }}">
+                            <input type="hidden" name="cancellation_reason" id="cancellation_reason" value="{{ old('cancellation_reason') }}">
                             <button type="submit" class="btn btn-danger">
-
                                 @if($isCustomer)
-
+                                    <i class="fas fa-times-circle mr-1"></i>
                                     Request Cancellation
                                     ({{ $cancellationPolicy['refund_percentage'] }}% Refund)
-
                                 @else
-
+                                    <i class="fas fa-times-circle mr-1"></i>
                                     Cancel Booking (100% Refund)
-
                                 @endif
-
                             </button>
-
                         </form>
-
                     @else
-
                         <div class="booking-alert booking-alert-danger">
-
                             <strong>Cancellation Not Available</strong>
-
                             <p class="mb-0 mt-2">
                                 {{ $cancellationPolicy['message'] }}
                             </p>
-
                         </div>
-
                     @endif
-
                 @endif
-
             </div>
         </div>
     @endif
@@ -1120,123 +1210,179 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-
-    // Cancellation Confirmation
-    document.getElementById('ticketCancellationForm')
-        ?.addEventListener('submit', function(event) {
-
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('ticketCancellationForm');
+        if (!form) return;
+        form.addEventListener('submit', async function (event) {
             event.preventDefault();
-
-            const form = this;
-
-            Swal.fire({
-
-                title: 'Request Ticket Cancellation',
-
-                text: 'Please enter your cancellation reason.',
-
-                input: 'textarea',
-
-                inputPlaceholder: 'Enter cancellation reason...',
-
-                inputAttributes: {
-                    'aria-label': 'Cancellation reason',
-                    'maxlength': 1000
+            const hiddenCategory = document.getElementById('cancellation_category');
+            const hiddenReason = document.getElementById('cancellation_reason');
+            const result = await Swal.fire({
+                html: `
+                    <div class="cancel-popup">
+                        <div class="cancel-popup-icon">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                        <h3 class="cancel-popup-heading">
+                            Request Ticket Cancellation
+                        </h3>
+                        <p class="cancel-popup-subtitle">
+                            Please let us know the reason for cancelling your booking.
+                        </p>
+                        <label class="cancel-popup-label">
+                            Cancellation Category <span style="color:red">*</span>
+                        </label>
+                        <div class="cancel-reasons">
+                            <label class="cancel-reason-option">
+                                <input type="radio" name="cancel_popup_type"   value="Change in my plan / schedule">
+                                <span class="reason-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                <span>Change in my plan / schedule</span>
+                            </label>
+                            <label class="cancel-reason-option">
+                                <input type="radio" name="cancel_popup_type"  value="Health issue / emergency">
+                                <span class="reason-icon">
+                                    <i class="fas fa-briefcase-medical"></i>
+                                </span>
+                                <span>Health issue / emergency</span>
+                            </label>
+                            <label class="cancel-reason-option">
+                                <input type="radio" name="cancel_popup_type" value="Booked by mistake / wrong details">
+                                <span class="reason-icon">
+                                    <i class="fas fa-rupee-sign"></i>
+                                </span>
+                                <span>Booked by mistake / wrong details</span>
+                            </label>
+                            <label class="cancel-reason-option">
+                                <input type="radio" name="cancel_popup_type" value="Not able to attend">
+                                <span class="reason-icon">
+                                    <i class="fas fa-users"></i>
+                                </span>
+                                <span>Not able to attend</span>
+                            </label>
+                            <label class="cancel-reason-option">
+                                <input type="radio" name="cancel_popup_type" value="Change in location / travel issue">
+                                <span class="reason-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </span>
+                                <span>Change in location / travel issue</span>
+                            </label>
+                            <label class="cancel-reason-option">
+                                <input type="radio" name="cancel_popup_type" value="Other">
+                                <span class="reason-icon">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </span>
+                                <span>Other (please specify)</span>
+                            </label>
+                        </div>
+                        <div style="margin-top:20px;">
+                            <label class="cancel-popup-label">
+                                Please specify the reason
+                                <span style="color:red">*</span>
+                            </label>
+                            <textarea id="cancel_popup_description" class="cancel-description"  maxlength="500" placeholder="Enter your cancellation reason here..."></textarea>
+                            <div class="cancel-char-counter">
+                                <span id="cancelPopupCharCount">0</span> / 500
+                            </div>
+                        </div>
+                    </div>
+                `,
+                customClass: {
+                    popup: 'cancel-popup-swal'
                 },
-
                 showCancelButton: true,
-
-                confirmButtonText: 'Submit Request',
-
+                confirmButtonText:
+                    '<i class="far fa-times-circle"></i> Submit Cancellation Request',
                 cancelButtonText: 'Cancel',
-
-                confirmButtonColor: '#dc3545',
-
-                inputValidator: (value) => {
-
-                    if (!value || !value.trim()) {
-                        return 'Please enter your cancellation reason.';
+                confirmButtonColor: '#700039',
+                cancelButtonColor: '#777',
+                buttonsStyling: true,
+                didOpen: function () {
+                    const textarea = document.getElementById(
+                        'cancel_popup_description'
+                    );
+                    const counter = document.getElementById(
+                        'cancelPopupCharCount'
+                    );
+                    textarea.addEventListener('input', function () {
+                        counter.textContent = this.value.length;
+                    });
+                },
+                preConfirm: function () {
+                    const selectedCategory = document.querySelector(
+                        'input[name="cancel_popup_type"]:checked'
+                    );
+                    const description = document.getElementById(
+                        'cancel_popup_description'
+                    );
+                    if (!selectedCategory) {
+                        Swal.showValidationMessage(
+                            'Please select a cancellation category.'
+                        );
+                        return false;
                     }
-
-                    if (value.trim().length < 3) {
-                        return 'Please enter at least 3 characters.';
+                    const reasonText = description.value.trim();
+                    if (!reasonText) {
+                        Swal.showValidationMessage(
+                            'Please enter your cancellation reason.'
+                        );
+                        description.focus();
+                        return false;
                     }
+                    if (reasonText.length < 3) {
+                        Swal.showValidationMessage(
+                            'Please enter at least 3 characters.'
+                        );
+                        description.focus();
+                        return false;
+                    }
+                    if (reasonText.length > 500) {
+                        Swal.showValidationMessage(
+                            'Cancellation reason cannot exceed 500 characters.'
+                        );
+                        return false;
+                    }
+                    return {
+                        category: selectedCategory.value,
+                        description: reasonText
+                    };
                 }
-
-            }).then((result) => {
-
-                if (result.isConfirmed) {
-
-                    document.getElementById('cancellation_reason').value =
-                        result.value.trim();
-
-                    form.submit();
-                }
-
             });
-
+            if (result.isConfirmed) {
+                hiddenCategory.value = result.value.category;
+                hiddenReason.value = result.value.description;
+                HTMLFormElement.prototype.submit.call(form);
+            }
         });
-
-
-    // Open Aadhaar Image
+    });
     function openAadhaarModal(imageUrl, memberName) {
-
         const modal = document.getElementById('aadhaarImageModal');
-
         const image = document.getElementById('aadhaarFullImage');
-
         const title = document.getElementById('aadhaarModalTitle');
-
         image.src = imageUrl;
-
-        title.textContent = memberName
-            ? 'Aadhaar Photo - ' + memberName
-            : 'Aadhaar Photo';
-
+        title.textContent = memberName  ? 'Aadhaar Photo - ' + memberName : 'Aadhaar Photo';
         modal.classList.add('show');
-
         document.body.style.overflow = 'hidden';
     }
-
-
-    // Close Aadhaar Image
     function closeAadhaarModal() {
-
         const modal = document.getElementById('aadhaarImageModal');
-
         const image = document.getElementById('aadhaarFullImage');
-
         modal.classList.remove('show');
-
         image.src = '';
-
         document.body.style.overflow = '';
     }
-
-
-    // Close Modal On Backdrop
     function closeAadhaarModalOnBackdrop(event) {
-
         if (event.target.id === 'aadhaarImageModal') {
-
             closeAadhaarModal();
         }
     }
-
-
-    // Escape Key
     document.addEventListener('keydown', function(event) {
-
         if (event.key === 'Escape') {
-
             closeAadhaarModal();
         }
-
     });
-
 </script>
-
-
 @push('scripts')
 <script>
     $(document).ready(function () {
