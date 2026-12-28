@@ -343,7 +343,7 @@
                             <div class="summary-divider"></div>
 
                             <div class="summary-detail">
-                                <span>Puja Package</span>
+                                <span>Pnadit/Puja Fees</span>
                                 <strong>₹{{ number_format($finalPackagePrice, 2) }}</strong>
                             </div>
 
