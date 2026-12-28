@@ -681,6 +681,14 @@
                                 </ul>
                             </li>
                         @endcan
+                        @can('samgri-product.view')
+                            <li class="{{ request()->routeIs('admin.product-samgri.*') ? 'active' : '' }}">
+                                <a href="{{ route('admin.product-samgri.index') }}" class="nav-link">
+                                    <i data-feather="clipboard"></i>
+                                    <span>Product Samagri</span>
+                                </a>
+                            </li>
+                        @endcan
                         @canany(['store-managers.view', 'store-managers.index', 'store-managers.create'])
                             <li class="dropdown {{ request()->routeIs('admin.store-managers.*') ? 'active' : '' }}">
                                 <a href="#" class="menu-toggle nav-link has-dropdown">

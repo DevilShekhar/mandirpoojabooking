@@ -95,6 +95,7 @@ use App\Http\Controllers\Admin\GetHelpController;
 use App\Http\Controllers\Admin\GetHelpEscalationController;
 use App\Http\Controllers\Admin\LegalDocumentController;
 use App\Http\Controllers\Admin\SanatanEventTypeController;
+use App\Http\Controllers\Admin\ProductSamgriController;
 
 Route::get('/', [HomeController::class, 'index'])->name('frontend.home');
 Route::get('our-temples', [OurTemplesContoller::class, 'index'])->name('frontend.our-temples');
@@ -420,6 +421,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('legal-documents', LegalDocumentController::class)->names('legal-documents');
     Route::get('legal-documents/{legal_document}/download',[LegalDocumentController::class, 'download'])->name('legal-documents.download');
     Route::get('/legal-documents/{id}/view', [LegalDocumentController::class, 'view'])->name('legal-documents.view');
+    Route::resource('product-samgri', ProductSamgriController::class)->names('admin.product-samgri');
+    Route::post('product-samgri-import', [ProductSamgriController::class, 'import'])->name('admin.product-samgri.import');
 
 });
 Route::middleware('auth')->prefix('payment/razorpay')->name('razorpay.')->group(function () {
