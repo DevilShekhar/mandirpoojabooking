@@ -8,6 +8,7 @@ use App\Models\TempleProduct;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\ProductSamgri;
 use Illuminate\Validation\Rule;
 
 class TempleProductController extends Controller
@@ -97,24 +98,26 @@ class TempleProductController extends Controller
     }
 
     public function index()
-{
-    $templeId = $this->templeId();
+    {
+        $templeId = $this->templeId();
 
-    $products = TempleProduct::where('temple_id', $templeId)
-        ->where('created_by', auth()->id())
-        ->latest()
-        ->get();
+        $products = TempleProduct::where('temple_id', $templeId)
+            ->where('created_by', auth()->id())
+            ->latest()
+            ->get();
 
-    return view('admin.temple-products.index', compact('products'));
-}
+        return view('admin.temple-products.index', compact('products'));
+    }
 
     public function create()
     {
         $this->templeId();
 
-        return view('admin.temple-products.create');
+        $samgriProducts = ProductSamgri::where('status', 'active')
+            ->orderBy('name', 'asc')
+            ->get(['id', 'name']);
+        return view('admin.temple-products.create', compact('samgriProducts'));
     }
-
     public function store(Request $request)
     {
         $templeId = $this->templeId();
@@ -124,14 +127,19 @@ class TempleProductController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('temple_products', 'name')->where('temple_id', $templeId),
+                Rule::exists('product_samgri', 'name')
+                    ->where('status', 'active'),
+                Rule::unique('temple_products', 'name')
+                    ->where('temple_id', $templeId),
             ],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'qty' => ['required', 'integer', 'min:0'],
-            'unit' => ['required', 'string', Rule::in($this->allowedUnits())],
+            'unit' => ['required', 'string', Rule::in($this->allowedUnits()),],
             'status' => ['required', 'boolean'],
         ], [
+            'name.required' => 'Please select a product name.',
+            'name.exists' => 'Please select a valid active product from Product Samgri.',
             'name.unique' => 'This product name already exists for your temple.',
             'qty.required' => 'Please enter the product quantity.',
             'qty.integer' => 'Quantity must be a whole number.',
@@ -166,8 +174,14 @@ class TempleProductController extends Controller
     public function edit(int $id)
     {
         $product = $this->findProduct($id);
-
-        return view('admin.temple-products.edit', compact('product'));
+        $samgriProducts = ProductSamgri::where('status', 'active')->orderBy('name', 'asc')->get(['id', 'name']);
+        if (!$samgriProducts->contains('name', $product->name)) {
+            $samgriProducts->push((object) [
+                'id' => null,
+                'name' => $product->name,
+            ]);
+        }
+        return view('admin.temple-products.edit', compact('product','samgriProducts'));
     }
 
     public function update(Request $request, int $id)
@@ -179,16 +193,19 @@ class TempleProductController extends Controller
                 'required',
                 'string',
                 'max:255',
+                Rule::exists('product_samgri', 'name')->where('status', 'active'),
                 Rule::unique('temple_products', 'name')
                     ->where('temple_id', $product->temple_id)
                     ->ignore($product->id),
             ],
             'description' => ['nullable', 'string'],
-            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
-            'qty' => ['required', 'integer', 'min:0'],
-            'unit' => ['required', 'string', Rule::in($this->allowedUnits())],
+            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99',],
+            'qty' => ['required', 'integer', 'min:0',],
+            'unit' => ['required', 'string', Rule::in($this->allowedUnits()),],
             'status' => ['required', 'boolean'],
         ], [
+            'name.required' => 'Please select a product name.',
+            'name.exists' => 'Please select a valid active product from Product Samgri.',
             'name.unique' => 'This product name already exists for your temple.',
             'qty.required' => 'Please enter the product quantity.',
             'qty.integer' => 'Quantity must be a whole number.',
