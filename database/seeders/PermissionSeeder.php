@@ -198,6 +198,7 @@ class PermissionSeeder extends Seeder
             'all-tickit-booking.index',
             'my-tickit-booking.details',
             'all-tickit-booking.details',
+            'my-download-tickit-booking',
             
             'store-managers.view',
             'store-managers.index',
@@ -306,6 +307,7 @@ class PermissionSeeder extends Seeder
             'legal-documents.delete',
             'legal-documents.download',
             'complete-tickit-booking'
+            
         ];
         foreach ($permissions as $permission) {
             Permission::firstOrCreate([

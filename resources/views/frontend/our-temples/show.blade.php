@@ -1896,6 +1896,12 @@ body.ticket-modal-open {
                             <p class="ticket-price-note">
                                 Select the time you plan to visit the temple.
                             </p>
+                            <p class="ticket-price-note text-danger font-weight-bold"
+                               id="ticketDateTimeWarning"
+                               role="alert"
+                               aria-live="assertive"
+                               style="display:none;">
+                            </p>
                         </div>
                         <input type="hidden" id="memberCount" name="member_count" value="1">
                     </div>
@@ -2732,22 +2738,51 @@ document.addEventListener('DOMContentLoaded', function () {
     bookingDate.min = localDate;
     submitButton.disabled = true;
 
-    function updateMinimumVisitTime() {
-        if (!bookingDate.value || !bookingTime) return;
+    const dateTimeWarning = document.getElementById('ticketDateTimeWarning');
 
-        if (bookingDate.value === localDate) {
-            const now = new Date();
-            const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-                .toISOString()
-                .slice(11, 16);
-            bookingTime.min = localTime;
-
-            if (bookingTime.value && bookingTime.value <= localTime) {
-                bookingTime.value = '';
+    function getCurrentLocalDateAndTime() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        return {
+            date: `${year}-${month}-${day}`,
+            time: `${hours}:${minutes}`
+        };
+    }
+    function showVisitTimeWarning(show, text) {
+        if (!dateTimeWarning) return;
+        dateTimeWarning.textContent = show ? text : '';
+        dateTimeWarning.style.display = show ? 'block' : 'none';
+        if (bookingTime) {
+            bookingTime.setAttribute('aria-invalid', show ? 'true' : 'false');
+        }
+    }
+    function validateVisitTime(showWarning = true) {
+        if (!bookingDate || !bookingTime || !bookingDate.value || !bookingTime.value) {
+            showVisitTimeWarning(false, '');
+            return true;
+        }
+        const current = getCurrentLocalDateAndTime();
+        if (bookingDate.value === current.date && bookingTime.value <= current.time) {
+            if (showWarning) {
+                showVisitTimeWarning(
+                    true,
+                    'Warning: The selected visit time has already passed or is the current time. Please select a future time.'
+                );
             }
-        } else {
+            return false;
+        }
+        showVisitTimeWarning(false, '');
+        return true;
+    }
+    function updateMinimumVisitTime() {
+        if (bookingTime) {
             bookingTime.removeAttribute('min');
         }
+        return validateVisitTime(true);
     }
 
     bookingDate.addEventListener('change', function () {
@@ -2755,11 +2790,25 @@ document.addEventListener('DOMContentLoaded', function () {
         checkTicketAvailability();
     });
 
-    bookingTime.addEventListener('change', updateMinimumVisitTime);
+    bookingTime.addEventListener('input', function () {
+        updateMinimumVisitTime();
+    });
+    bookingTime.addEventListener('change', function () {
+        updateMinimumVisitTime();
+    });
 
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
         message.classList.remove('is-visible');
+        if (!validateVisitTime(true)) {
+            message.textContent = dateTimeWarning?.textContent ||
+                'The selected visit time has already passed. Please select a future time.';
+            message.classList.add('is-visible');
+            if (dateTimeWarning) {
+                dateTimeWarning.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+        }
 
         if (!form.reportValidity()) {
             return;

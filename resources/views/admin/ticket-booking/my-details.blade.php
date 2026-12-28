@@ -244,22 +244,25 @@
 
     {{-- Page Header --}}
     <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
-
         <div>
             <h2 class="mb-1">Booking Details</h2>
-
             <p class="text-muted mb-0">
                 View ticket booking and member information.
             </p>
         </div>
-
-        <a href="{{ route('admin.my-tickit-booking') }}"
-           class="btn btn-secondary">
-            Back to My Bookings
-        </a>
-
+        <div class="d-flex flex-wrap" style="gap:10px;">
+            @can('my-download-tickit-booking')
+            <a href="{{ route('admin.my-tickit-booking.download',['orderId' => $firstBooking->razorpay_order_id]) }}"  class="btn btn-success">
+                <i class="fas fa-file-pdf mr-1"></i>
+                Download Ticket
+            </a>
+            @endcan
+            <a href="{{ route('admin.my-tickit-booking') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left mr-1"></i>
+                Back to My Bookings
+            </a>
+        </div>
     </div>
-
     {{-- Success Message --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">

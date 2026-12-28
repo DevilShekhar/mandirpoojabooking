@@ -15,6 +15,7 @@ use Razorpay\Api\Api;
 use Throwable;
 use App\Mail\TicketBookingCompletedMail;
 use Illuminate\Support\Facades\Mail;
+use Barryvdh\DomPDF\Facade\Pdf;
 class TicketBookingHistoryController extends Controller
 {
     public function myBookings(Request $request)
@@ -1173,5 +1174,32 @@ class TicketBookingHistoryController extends Controller
             ->get();
 
         return view('admin.ticket-booking.not-reached', compact('bookings'));
+    }  
+    public function downloadTicket(string $orderId)
+    {
+        $bookingQuery = TicketBooking::with(['temple', 'user'])->where('razorpay_order_id', $orderId);
+        $bookingQuery->whereIn('payment_status', ['paid','refunded','partially_refunded',]);
+        $bookingQuery->whereIn('booking_status', [
+            'confirmed',
+            'cancel_requested',
+            'cancelled',
+            'completed',
+            'not_reached',
+        ]);
+        $bookings = $bookingQuery->orderBy('id')->get();
+        abort_if($bookings->isEmpty(), 404, 'Ticket booking not found.');
+        $firstBooking = $bookings->first();
+        $otpBooking = $bookings->first(function ($booking) {
+            return !empty($booking->ticket_otp);
+        }) ?? $firstBooking;
+        $totalAmount = (float) $bookings->sum('price');
+        $ticketOtp = $otpBooking->ticket_otp ?? null;
+        $isOtpVerified = !empty($otpBooking->ticket_otp_verified_at);
+        $verificationStatus = $isOtpVerified ? 'Verified' : 'Pending Verification';
+        $pdf = Pdf::loadView('admin.ticket-booking.download-ticket',
+        compact('bookings','firstBooking','totalAmount','ticketOtp','isOtpVerified','verificationStatus'));
+        $pdf->setPaper('A4', 'portrait');
+        $fileName = 'Ticket-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $orderId) .'.pdf';
+        return $pdf->download($fileName);
     }
 }

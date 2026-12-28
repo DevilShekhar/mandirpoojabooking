@@ -283,6 +283,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-tickit-booking/not-reached', [TicketBookingHistoryController::class, 'notReachedBookings'])->name('admin.my-tickit-booking.not-reached');
     Route::get('/my-tickit-booking/{orderId}',[TicketBookingHistoryController::class, 'myBookingDetails'])->name('admin.my-tickit-booking.show');
     Route::post('/my-tickit-booking/{orderId}/complete',[TicketBookingHistoryController::class, 'complete'])->name('admin.my-tickit-booking.complete');
+    Route::get('/my-tickit-booking/{orderId}/download-ticket', [TicketBookingHistoryController::class,'downloadTicket'])->name('admin.my-tickit-booking.download');
     // Temple Manager: Ticket Booking History
     Route::post('/my-tickit-booking/{orderId}/cancel-request',[TicketBookingHistoryController::class, 'storeCancellationRequest'])->name('admin.my-tickit-booking.cancel-request');
     Route::get('/tickit-booking-history',[TicketBookingHistoryController::class, 'managerHistory'])->name('admin.tickit-booking-history');
