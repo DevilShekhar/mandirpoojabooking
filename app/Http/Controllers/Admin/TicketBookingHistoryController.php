@@ -16,6 +16,7 @@ use Throwable;
 use App\Mail\TicketBookingCompletedMail;
 use Illuminate\Support\Facades\Mail;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Validation\Rule;
 class TicketBookingHistoryController extends Controller
 {
     public function myBookings(Request $request)
@@ -484,7 +485,25 @@ class TicketBookingHistoryController extends Controller
             abort(403, 'You are not authorized to cancel bookings.');
         }
         $validated = $request->validate([
-            'cancellation_reason' => 'required|string|min:3|max:1000',
+            'cancellation_category' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::in([
+                    'Change in my plan / schedule',
+                    'Health issue / emergency',
+                    'Booked by mistake / wrong details',
+                    'Not able to attend',
+                    'Change in location / travel issue',
+                    'Other',
+                ]),
+            ],
+            'cancellation_reason' => [
+                'required',
+                'string',
+                'min:3',
+                'max:500',
+            ],
         ]);
 
         $cancellationId = null;
@@ -607,6 +626,9 @@ class TicketBookingHistoryController extends Controller
                         $policy['refund_amount'] > 0
                             ? 'processing'
                             : 'not_required',
+                    'cancellation_category' =>
+                        $validated['cancellation_category'],
+
                     'cancellation_reason' =>
                         $validated['cancellation_reason'],
                     'requested_at' => now(),
@@ -702,6 +724,9 @@ class TicketBookingHistoryController extends Controller
                             'cancellation_id' => (string) $cancellationId,
                             'customer_id' => (string) $user->id,
                             'cancelled_by' => $actorType,
+                            'cancellation_category' =>
+                                $validated['cancellation_category'],
+
                             'cancellation_reason' =>
                                 $validated['cancellation_reason'],
                         ],
