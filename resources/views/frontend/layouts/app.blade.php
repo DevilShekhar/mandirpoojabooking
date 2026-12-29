@@ -129,7 +129,7 @@
         }
 
         .header-middle.pl-sm-0.pr-sm-0.pl-xs-0.pr-xs-0 {
-            background: #5C0A36;
+            background: #610233;
         }
 
         /* =========================================
