@@ -79,4 +79,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Puja::class, 'created_by');
     }
+    public function otpVerifications(): HasMany
+    {
+        return $this->hasMany(OtpVerification::class);
+    }
 }
