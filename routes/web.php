@@ -123,6 +123,9 @@ Route::get('sanatan-events-calendar', [SanatanEventCalendarController::class, 'i
 Route::get('/sanatanevents/{slug}', [SanatanEventsController::class,'show'])->name('frontend.sanatanevents.show');
 Route::get('/customer-registration', [CustomerRegistrationController::class, 'create'])->name('customer.register');
 Route::post('/customer-registration', [CustomerRegistrationController::class, 'store'])->name('customer.register.store');
+Route::get('/customer-register/verify-otp', [CustomerRegistrationController::class,'verifyOtpForm'])->name('customer.register.verify');
+Route::post('/customer-register/verify-otp', [CustomerRegistrationController::class,'verifyOtp'])->name('customer.register.verify-otp');
+Route::post('/customer-register/resend-otp', [CustomerRegistrationController::class,'resendOtp'])->name('customer.register.resend-otp');
 Route::get('/auth/google/redirect', [ CustomerRegistrationController::class,'redirectToGoogle',])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [CustomerRegistrationController::class,'handleGoogleCallback',])->name('auth.google.callback');
 Route::get('/temple-register', [TempleRegistrationController::class, 'create'])->name('temple.register');
