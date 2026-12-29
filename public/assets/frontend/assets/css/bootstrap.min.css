@@ -9,7 +9,7 @@
     --indigo: #6610f2;
     --purple: #6f42c1;
     --pink: #e83e8c;
-    --red: #dc3545;
+    --red: #5C0A36;
     --orange: #fd7e14;
     --yellow: #ffc107;
     --green: #28a745;
@@ -23,7 +23,7 @@
     --success: #28a745;
     --info: #17a2b8;
     --warning: #ffc107;
-    --danger: #dc3545;
+    --danger: #5C0A36;
     --light: #f8f9fa;
     --dark: #343a40;
     --breakpoint-xs: 0;
@@ -1883,9 +1883,9 @@ pre code {
 .form-control:focus {
     color: #495057;
     background-color: #fff;
-    border-color: #ea0505;
+    border-color: #5C0A36;
     outline: 0;
-    box-shadow: 0 0 0 0.2rem rgb(234 5 5);
+    box-shadow: 0 0 0 0.2rem #5C0A36;
 }
 .form-control::-webkit-input-placeholder {
     color: #6c757d;
@@ -2181,7 +2181,7 @@ select.form-control-lg:not([size]):not([multiple]) {
     width: 100%;
     margin-top: 0.25rem;
     font-size: 80%;
-    color: #dc3545;
+    color: #5C0A36;
 }
 .invalid-tooltip {
     position: absolute;
@@ -2201,13 +2201,13 @@ select.form-control-lg:not([size]):not([multiple]) {
 .form-control.is-invalid,
 .was-validated .custom-select:invalid,
 .was-validated .form-control:invalid {
-    border-color: #dc3545;
+    border-color: #5C0A36;
 }
 .custom-select.is-invalid:focus,
 .form-control.is-invalid:focus,
 .was-validated .custom-select:invalid:focus,
 .was-validated .form-control:invalid:focus {
-    border-color: #dc3545;
+    border-color: #5C0A36;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
 .custom-select.is-invalid ~ .invalid-feedback,
@@ -2222,7 +2222,7 @@ select.form-control-lg:not([size]):not([multiple]) {
 }
 .form-check-input.is-invalid ~ .form-check-label,
 .was-validated .form-check-input:invalid ~ .form-check-label {
-    color: #dc3545;
+    color: #5C0A36;
 }
 .form-check-input.is-invalid ~ .invalid-feedback,
 .form-check-input.is-invalid ~ .invalid-tooltip,
@@ -2232,7 +2232,7 @@ select.form-control-lg:not([size]):not([multiple]) {
 }
 .custom-control-input.is-invalid ~ .custom-control-label,
 .was-validated .custom-control-input:invalid ~ .custom-control-label {
-    color: #dc3545;
+    color: #5C0A36;
 }
 .custom-control-input.is-invalid ~ .custom-control-label::before,
 .was-validated .custom-control-input:invalid ~ .custom-control-label::before {
@@ -2260,7 +2260,7 @@ select.form-control-lg:not([size]):not([multiple]) {
 }
 .custom-file-input.is-invalid ~ .custom-file-label,
 .was-validated .custom-file-input:invalid ~ .custom-file-label {
-    border-color: #dc3545;
+    border-color: #5C0A36;
 }
 .custom-file-input.is-invalid ~ .custom-file-label::before,
 .was-validated .custom-file-input:invalid ~ .custom-file-label::before {
@@ -2390,7 +2390,7 @@ select.form-control-lg:not([size]):not([multiple]) {
 .btn.focus,
 .btn:focus {
     outline: 0;
-    box-shadow: 0 0 0 0.2rem rgb(234 5 5);
+    box-shadow: 0 0 0 0.2rem #5C0A36;
 }
 .btn.disabled,
 .btn:disabled {
@@ -2569,13 +2569,13 @@ fieldset:disabled a.btn {
 }
 .btn-danger {
     color: #fff;
-    background-color: #dc3545;
-    border-color: #dc3545;
+    background-color: #5C0A36;
+    border-color: #5C0A36;
 }
 .btn-danger:hover {
     color: #fff;
     background-color: #c82333;
-    border-color: #bd2130;
+    border-color: #5C0A36;
 }
 .btn-danger.focus,
 .btn-danger:focus {
@@ -2584,14 +2584,14 @@ fieldset:disabled a.btn {
 .btn-danger.disabled,
 .btn-danger:disabled {
     color: #fff;
-    background-color: #dc3545;
-    border-color: #dc3545;
+    background-color: #5C0A36;
+    border-color: #5C0A36;
 }
 .btn-danger:not(:disabled):not(.disabled).active,
 .btn-danger:not(:disabled):not(.disabled):active,
 .show > .btn-danger.dropdown-toggle {
     color: #fff;
-    background-color: #bd2130;
+    background-color: #5C0A36;
     border-color: #b21f2d;
 }
 .btn-danger:not(:disabled):not(.disabled).active:focus,
@@ -2824,15 +2824,15 @@ fieldset:disabled a.btn {
     box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.5);
 }
 .btn-outline-danger {
-    color: #dc3545;
+    color: #5C0A36;
     background-color: transparent;
     background-image: none;
-    border-color: #dc3545;
+    border-color: #5C0A36;
 }
 .btn-outline-danger:hover {
     color: #fff;
-    background-color: #dc3545;
-    border-color: #dc3545;
+    background-color: #5C0A36;
+    border-color: #5C0A36;
 }
 .btn-outline-danger.focus,
 .btn-outline-danger:focus {
@@ -2840,15 +2840,15 @@ fieldset:disabled a.btn {
 }
 .btn-outline-danger.disabled,
 .btn-outline-danger:disabled {
-    color: #dc3545;
+    color: #5C0A36;
     background-color: transparent;
 }
 .btn-outline-danger:not(:disabled):not(.disabled).active,
 .btn-outline-danger:not(:disabled):not(.disabled):active,
 .show > .btn-outline-danger.dropdown-toggle {
     color: #fff;
-    background-color: #dc3545;
-    border-color: #dc3545;
+    background-color: #5C0A36;
+    border-color: #5C0A36;
 }
 .btn-outline-danger:not(:disabled):not(.disabled).active:focus,
 .btn-outline-danger:not(:disabled):not(.disabled):active:focus,
@@ -3436,7 +3436,7 @@ tbody.collapse.show {
 .custom-control-input:focus ~ .custom-control-label::before {
     box-shadow:
         0 0 0 1px #fff,
-        0 0 0 0.2rem rgb(234 5 5);
+        0 0 0 0.2rem #5C0A36;
 }
 .custom-control-input:active ~ .custom-control-label::before {
     color: #fff;
@@ -3540,7 +3540,7 @@ tbody.collapse.show {
     appearance: none;
 }
 .custom-select:focus {
-    border-color: #ea0505;
+    border-color: #5C0A36;
     outline: 0;
     box-shadow:
         inset 0 1px 2px rgba(0, 0, 0, 0.075),
@@ -3591,11 +3591,11 @@ tbody.collapse.show {
     opacity: 0;
 }
 .custom-file-input:focus ~ .custom-file-control {
-    border-color: #ea0505;
-    box-shadow: 0 0 0 0.2rem rgb(234 5 5);
+    border-color: #5C0A36;
+    box-shadow: 0 0 0 0.2rem #5C0A36;
 }
 .custom-file-input:focus ~ .custom-file-control::before {
-    border-color: #ea0505;
+    border-color: #5C0A36;
 }
 .custom-file-input:lang(en) ~ .custom-file-label::after {
     content: "Browse";
@@ -4452,7 +4452,7 @@ tbody.collapse.show {
 .page-link:focus {
     z-index: 2;
     outline: 0;
-    box-shadow: 0 0 0 0.2rem rgb(234 5 5);
+    box-shadow: 0 0 0 0.2rem #5C0A36;
 }
 .page-link:not(:disabled):not(.disabled) {
     cursor: pointer;
@@ -4580,13 +4580,13 @@ tbody.collapse.show {
 }
 .badge-danger {
     color: #fff;
-    background-color: #dc3545;
+    background-color: #5C0A36;
 }
 .badge-danger[href]:focus,
 .badge-danger[href]:hover {
     color: #fff;
     text-decoration: none;
-    background-color: #bd2130;
+    background-color: #5C0A36;
 }
 .badge-light {
     color: #212529;
@@ -5699,13 +5699,13 @@ button.bg-warning:hover {
     background-color: #d39e00 !important;
 }
 .bg-danger {
-    background-color: #dc3545 !important;
+    background-color: #5C0A36!important;
 }
 a.bg-danger:focus,
 a.bg-danger:hover,
 button.bg-danger:focus,
 button.bg-danger:hover {
-    background-color: #bd2130 !important;
+    background-color: #5C0A36 !important;
 }
 .bg-light {
     background-color: #f8f9fa !important;
@@ -5777,7 +5777,7 @@ button.bg-dark:hover {
     border-color: #ffc107 !important;
 }
 .border-danger {
-    border-color: #dc3545 !important;
+    border-color: #5C0A36!important;
 }
 .border-light {
     border-color: #f8f9fa !important;
@@ -8234,11 +8234,11 @@ a.text-warning:hover {
     color: #d39e00 !important;
 }
 .text-danger {
-    color: #dc3545 !important;
+    color: #5C0A36!important;
 }
 a.text-danger:focus,
 a.text-danger:hover {
-    color: #bd2130 !important;
+    color: #5C0A36 !important;
 }
 .text-light {
     color: #f8f9fa !important;
