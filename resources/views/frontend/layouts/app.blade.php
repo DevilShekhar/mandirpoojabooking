@@ -129,7 +129,7 @@
         }
 
         .header-middle.pl-sm-0.pr-sm-0.pl-xs-0.pr-xs-0 {
-            background: #4d0348;
+            background: #5C0A36;
         }
 
         /* =========================================
@@ -259,7 +259,7 @@
 
         .hb-menu nav > ul > li.active > a,
         .hb-menu nav > ul > li.active > a i {
-            color: #e4a12c  !important;
+            color: #D3AE41  !important;
         }
 
         /* Active Menu Hover */
@@ -359,7 +359,7 @@
                         <div class="col-lg-3">
                             <div class="header-top-left logo pb-sm-30 pb-xs-30">
                                 <a href="{{ url('/') }}">
-                                    <img src="{{ asset('assets/frontend/assets/images/menu/logo/allsanatan.png') }}"
+                                    <img src="{{ asset('assets/frontend/assets/images/menu/logo/All-Sanatan-Golden-Temple-Emblem.png') }}"
                                          alt="All Sanatan Logo">
                                 </a>
                             </div>
@@ -638,7 +638,7 @@
                             <!-- FOOTER ABOUT -->
                             <div class="col-lg-2 col-md-2">
                                 <div class="footer-logo">
-                                    <img src="{{ asset('assets/frontend/assets/images/menu/logo/allsanatan.png') }}" alt="Footer Logo">                                    
+                                    <img src="{{ asset('assets/frontend/assets/images/menu/logo/All-Sanatan-Golden-Temple-Emblem.png') }}" alt="Footer Logo">                                    
                                 </div>                              
                             </div>
                             <div class="col-lg-3">
