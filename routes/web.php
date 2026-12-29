@@ -135,6 +135,9 @@ Route::get('/temple-register/get-districts/{state}', [TempleRegistrationControll
 Route::get('/temple-register/get-cities/{district}', [TempleRegistrationController::class,'getCities',])->name('temple.register.cities');
 Route::get('/event-creator/register', [EventCreatorRegistrationController::class, 'create'])->name('event-creator.register');
 Route::post('/event-creator/register', [EventCreatorRegistrationController::class, 'store'])->name('event-creator.register.store');
+Route::get('/event-creator/verify-otp', [EventCreatorRegistrationController::class,'verifyOtpForm'])->name('event-creator.register.verify');
+Route::post('/event-creator/verify-otp', [EventCreatorRegistrationController::class,'verifyOtp'])->name('event-creator.register.verify.submit');
+Route::post('/event-creator/resend-otp', [EventCreatorRegistrationController::class,'resendOtp'])->name('event-creator.register.resend');
 Route::post('/temples/{temple}/ticket-cart',[TicketCartController::class, 'store'])->name('frontend.ticket-cart.store');
 Route::get('/tickit-booking', [TickitBookingfillterController::class,'tickitbooking'])->name('tickit-booking.tickitfillter');
 Route::get('/tickit-booking/search', [TickitBookingfillterController::class,'search'])->name('tickit-booking.search');
