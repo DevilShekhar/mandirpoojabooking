@@ -39,10 +39,7 @@ class EventCreatorRegistrationController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $role = Role::where('name', 'Event Creator')
-            ->where('guard_name', 'web')
-            ->first();
-
+        $role = Role::where('name', 'Event Creator')->where('guard_name', 'web')->first();
         if (!$role) {
             return back()
                 ->withInput($request->except('password', 'password_confirmation'))
@@ -50,7 +47,6 @@ class EventCreatorRegistrationController extends Controller
                     'role' => 'Event Creator role was not found. Please contact administrator.',
                 ]);
         }
-
         $otp = (string) random_int(100000, 999999);
         $registrationData = [
             'name' => $validated['name'],
@@ -72,24 +68,14 @@ class EventCreatorRegistrationController extends Controller
                     'last_sent_at' => now(),
                 ]);
             });
-            $this->sendRegistrationOtpEmail(
-                $validated['name'],
-                $validated['email'],
-                $otp,
-                false
-            );
+            $this->sendRegistrationOtpEmail($validated['name'],$validated['email'], $otp,false);
             return redirect()
-                ->route('event-creator.register.verify', [
-                    'email' => $validated['email'],
-                ])
+                ->route('event-creator.register.verify', ['email' => $validated['email'],])
                 ->with('success', 'OTP has been sent to your email address.');
         } catch (Throwable $e) {
             report($e);
-            return back()
-                ->withInput($request->except('password', 'password_confirmation'))
-                ->withErrors([
-                    'email' => 'Unable to send OTP. Please try again.',
-                ]);
+            return back()->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['email' => 'Unable to send OTP. Please try again.',]);
         }
     }
     public function verifyOtpForm(Request $request)
@@ -98,13 +84,9 @@ class EventCreatorRegistrationController extends Controller
         if (!$email) {
             return redirect()
                 ->route('event-creator.register')
-                ->withErrors([
-                    'email' => 'Please register first.',
-                ]);
+                ->withErrors(['email' => 'Please register first.',]);
         }
-        $otp = Otp::where('email', $email)
-            ->latest('id')
-            ->first();
+        $otp = Otp::where('email', $email)->latest('id')->first();
         if (!$otp) {
             return redirect()
                 ->route('event-creator.register')
