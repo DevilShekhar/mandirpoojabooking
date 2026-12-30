@@ -10,7 +10,7 @@
 
         <div>
 
-            <h2>My Ticket Cart</h2>
+            <h2 class="my-ticket-cart">My Ticket Cart</h2>
 
             <p class="text-muted mb-0">Review your temple ticket members before payment.</p>
 
@@ -152,13 +152,9 @@
                             <td>{{ $item->member_name }}</td>
 
                             <td>
-
-                                <span class="badge {{ strtolower($item->ticket_type) === 'vip' ? 'bg-warning text-dark' : 'bg-secondary' }}">
-
+                                <span class="ticket-type-badge {{ strtolower($item->ticket_type) === 'vip' ? 'ticket-badge-vip' : 'ticket-badge-normal' }}">
                                     {{ strtoupper($item->ticket_type) }}
-
                                 </span>
-
                             </td>
 
                             <td>{{ $item->type }}</td>

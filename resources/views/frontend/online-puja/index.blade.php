@@ -16,11 +16,11 @@
                         <i class="fa fa-om me-2"></i>
                         DIVINE EXPERIENCES
                     </span>
-                    <h1 class="fw-bold text-dark mb-3">
+                    <h1 class="fw-bold text-white mb-3">
                         Discover Online 
                         <span class="text-danger">Pujas</span>
                     </h1>
-                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                    <p class="text-white mx-auto mb-0" style="max-width:720px;">
                         Discover India's sacred temples, explore their spiritual
                         significance and connect with divine traditions.
                         Find your temple and experience the blessings of devotion.
@@ -378,7 +378,7 @@
 .puja-section-label h5 {
     font-size: 15px;
     font-weight: 700;
-    color: #292929;
+    color: #610233;
     margin-bottom: 4px;
 }
 
@@ -411,14 +411,14 @@
 }
 
 .category-filter:hover {
-    color: #ed741f;
-    border-color: #ed741f;
+    color: #610233;
+    border-color: #610233;
     background: #fff8f2;
 }
 
 .category-filter.active {
-    background: #ed741f;
-    border-color: #ed741f;
+    background: #610233;
+    border-color: #610233;
     color: #fff;
     box-shadow: 0 4px 12px rgba(237,116,31,.2);
 }
@@ -435,14 +435,14 @@
 .puja-results-label {
     font-size: 10px;
     font-weight: 700;
-    color: #ed741f;
+    color: #610233;
     letter-spacing: 1.6px;
 }
 
 .puja-results-header h3 {
     font-size: 24px;
     font-weight: 750;
-    color: #262626;
+    color: #610233;
     margin: 5px 0;
 }
 
@@ -453,15 +453,15 @@
 }
 
 .puja-results-header p strong {
-    color: #ed741f;
+    color: #610233;
 }
 
 .puja-results-icon {
     width: 55px;
     height: 55px;
     border-radius: 12px;
-    background: #fff0e5;
-    color: #ed741f;
+    background: #FFF6E6;
+    color: #610233;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -527,7 +527,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ed741f;
+    color: #610233;
     font-size: 65px;
 }
 
@@ -538,7 +538,7 @@
     padding: 7px 13px;
     border-radius: 30px;
     background: rgba(255,255,255,.95);
-    color: #df691b;
+    color: ##610233;
     font-size: 11px;
     font-weight: 700;
     box-shadow: 0 2px 10px rgba(0,0,0,.08);
@@ -568,7 +568,7 @@
 }
 
 .puja-card-body h4 a:hover {
-    color: #ed741f;
+    color: #610233;
 }
 
 .puja-description {
@@ -605,7 +605,7 @@
     height: 36px;
     border-radius: 9px;
     background: #fff2e8;
-    color: #ed741f;
+    color: #610233;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -662,7 +662,7 @@
     gap: 10px;
     width: 100%;
     padding: 12px 15px;
-    background: #ed741f;
+    background: #610233;
     color: #fff !important;
     border-radius: 7px;
     text-decoration: none !important;
@@ -672,7 +672,7 @@
 }
 
 .puja-details-btn:hover {
-    background: #d45d12;
+    background: #610233;
 }
 
 .puja-details-btn i {
@@ -694,7 +694,7 @@
     width: 42px;
     height: 42px;
     border: 4px solid #ffe6d4;
-    border-top-color: #ed741f;
+    border-top-color: #610233;
     border-radius: 50%;
     animation: pujaSpin .8s linear infinite;
     margin: 0 auto;
@@ -729,7 +729,7 @@
     align-items: center;
     justify-content: center;
     background: #fff1e6;
-    color: #ed741f;
+    color: #610233;
     border-radius: 50%;
     font-size: 38px;
     margin: 0 auto 20px;
@@ -774,8 +774,8 @@
 
 .pagination-link:hover:not(:disabled),
 .pagination-link.active {
-    background: #ed741f;
-    border-color: #ed741f;
+    background: #610233;
+    border-color: #610233;
     color: #fff;
 }
 

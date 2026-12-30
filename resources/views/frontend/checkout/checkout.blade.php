@@ -320,13 +320,20 @@
                                         <i class="fa fa-calendar"></i> Select Puja Date
                                     </label>
                                     <input type="date" id="booking_date" name="booking_date" class="form-control" min="{{ now()->toDateString() }}" required>
+                                    <small class="schedule-error" id="bookingDateError"></small>
                                 </div>
                                 <div class="form-group">
                                     <label for="booking_time">
-                                        <i class="fa fa-clock-o"></i> Select Puja Time
-                                    </label>
+                                        <i class="fa fa-clock-o"></i> Select Puja Time</label>
                                     <input type="time" id="booking_time" name="booking_time" class="form-control" required>
+                                    <small class="schedule-error" id="bookingTimeError"></small>
                                 </div>
+                            </div>
+                            <div class="schedule-warning" id="scheduleWarning" style="display:none;">
+                                <i class="fa fa-exclamation-triangle"></i>
+                                <span id="scheduleWarningText">
+                                    Please select a valid future date and time.
+                                </span>
                             </div>
                             <div class="summary-detail">
                                 <span>
@@ -343,7 +350,7 @@
                             <div class="summary-divider"></div>
 
                             <div class="summary-detail">
-                                <span>Pnadit/Puja Fees</span>
+                                <span>Pandit/Puja Fees</span>
                                 <strong>₹{{ number_format($finalPackagePrice, 2) }}</strong>
                             </div>
 
@@ -399,7 +406,7 @@
     }
 
     .checkout-subtitle {
-        color: #d71968;
+        color: #610233;
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 1.5px;
@@ -430,8 +437,8 @@
     }
 
     .back-button:hover {
-        color: #d71968;
-        border-color: #d71968;
+        color: #610233;
+        border-color: #610233;
         text-decoration: none;
     }
 
@@ -472,8 +479,8 @@
         width: 48px;
         height: 48px;
         border-radius: 50%;
-        color: #d71968;
-        background: #fff0f5;
+        color: #610233;
+        background: #FFF6E6;
         font-size: 20px;
     }
 
@@ -481,6 +488,7 @@
         margin: 0 0 5px;
         font-size: 21px;
         font-weight: 700;
+        color: #610233;
     }
 
     .checkout-card-heading p {
@@ -517,6 +525,7 @@
         font-size: 25px;
         font-weight: 700;
         overflow-wrap: anywhere;
+        color: #610233;
     }
 
     .puja-information-content p {
@@ -529,15 +538,15 @@
 
     .puja-information-content p i {
         width: 20px;
-        color: #d71968;
+        color: #610233;
     }
 
     .category-badge {
         display: inline-block;
         padding: 6px 12px;
         border-radius: 20px;
-        color: #d71968;
-        background: #fff0f5;
+        color: #610233;
+        background: #FFF6E6;
         font-size: 12px;
         font-weight: 700;
     }
@@ -563,6 +572,7 @@
         margin-bottom: 12px;
         font-size: 17px;
         font-weight: 700;
+        color: #610233;
     }
 
     .description-content {
@@ -590,7 +600,7 @@
         padding: 15px;
         border: 1px solid #f0e6dd;
         border-radius: 9px;
-        background: #fffaf5;
+        background: #FFF6E6;
     }
 
     .temple-information-item span,
@@ -621,7 +631,7 @@
         gap: 12px;
         padding: 22px;
         color: #fff;
-        background: #d71968;
+        background: #610233;
     }
 
     .package-summary-header i {
@@ -665,7 +675,7 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
-        margin-bottom: 20px;
+        margin-bottom: 12px;
     }
 
     .booking-schedule-fields .form-group {
@@ -683,7 +693,7 @@
 
     .booking-schedule-fields label i {
         margin-right: 5px;
-        color: #d71968;
+        color: #610233;
     }
 
     .booking-schedule-fields .form-control {
@@ -698,9 +708,36 @@
     }
 
     .booking-schedule-fields .form-control:focus {
-        border-color: #d71968;
-        box-shadow: 0 0 0 2px rgba(215, 25, 104, .08);
+        border-color: #610233;
+        box-shadow: 0 0 0 2px rgba(97, 2, 51, .08);
         outline: none;
+    }
+    .booking-schedule-fields .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+    .schedule-error {
+        display: block;
+        margin-top: 5px;
+        color: #dc3545;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+    .schedule-warning {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin: 12px 0 18px;
+        padding: 12px;
+        border: 1px solid #f1c6c6;
+        border-radius: 8px;
+        background: #fff1f1;
+        color: #b02a37;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+    .schedule-warning i {
+        margin-top: 2px;
+        font-size: 15px;
     }
 
     .summary-divider {
@@ -728,7 +765,7 @@
 
     .summary-detail i {
         margin-right: 5px;
-        color: #d71968;
+        color: #610233;
     }
 
     .original-price {
@@ -755,7 +792,7 @@
     }
 
     .summary-total strong {
-        color: #d71968;
+        color: #610233;
         font-size: 25px;
         font-weight: 700;
         white-space: nowrap;
@@ -783,6 +820,7 @@
         background: #198754;
         font-size: 15px;
         font-weight: 700;
+        cursor: pointer;
     }
 
     .checkout-payment-button:disabled {
@@ -805,8 +843,8 @@
     }
 
     .checkout-products-table thead th {
-        background: #fff6eb;
-        color: #59412d;
+        background: #FFF6E6;
+        color: #610233;
         border-top: 0;
         white-space: nowrap;
     }
@@ -929,157 +967,239 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const paymentButton = document.getElementById('checkoutPaymentButton');
-        const paymentNote = document.getElementById('paymentNote');
+document.addEventListener('DOMContentLoaded', function () {
+    const paymentButton = document.getElementById('checkoutPaymentButton');
+    const paymentNote = document.getElementById('paymentNote');
+    const bookingDateInput = document.getElementById('booking_date');
+    const bookingTimeInput = document.getElementById('booking_time');
+    const bookingDateError = document.getElementById('bookingDateError');
+    const bookingTimeError = document.getElementById('bookingTimeError');
+    const scheduleWarning = document.getElementById('scheduleWarning');
+    const scheduleWarningText = document.getElementById('scheduleWarningText');
 
-        if (!paymentButton) {
+    if (!paymentButton) {
+        return;
+    }
+
+    const originalButtonHtml = paymentButton.innerHTML;
+    const csrfToken = @json(csrf_token());
+
+    const createOrderUrl = @json(route('razorpay.create-order'));
+    const verifyPaymentUrl = @json(route('razorpay.verify'));
+    const failedUrl = @json(route('razorpay.failed'));
+    const packageId = @json($package->id);
+    const selectedProductIds = @json($selectedIds->values()->all());
+
+    let paymentInProgress = false;
+
+    function setLoading(isLoading, message = '') {
+        paymentButton.disabled = isLoading;
+
+        paymentButton.innerHTML = isLoading
+            ? 'Please wait... <i class="fa fa-spinner fa-spin"></i>'
+            : originalButtonHtml;
+
+        if (message && paymentNote) {
+            paymentNote.textContent = message;
+        }
+    }
+    function clearScheduleErrors() {
+        bookingDateError.textContent = '';
+        bookingTimeError.textContent = '';
+        bookingDateInput.classList.remove('is-invalid');
+        bookingTimeInput.classList.remove('is-invalid');
+        scheduleWarning.style.display = 'none';
+    }
+    function showScheduleError(message, field = null) {
+        scheduleWarningText.textContent = message;
+        scheduleWarning.style.display = 'flex';
+        if (field === 'date') {
+            bookingDateError.textContent = message;
+            bookingDateInput.classList.add('is-invalid');
+            bookingDateInput.focus();
+        }
+        if (field === 'time') {
+            bookingTimeError.textContent = message;
+            bookingTimeInput.classList.add('is-invalid');
+            bookingTimeInput.focus();
+        }
+        if (paymentNote) {
+            paymentNote.textContent = message;
+        }
+    }
+    function validateBookingSchedule() {
+        clearScheduleErrors();
+        const bookingDate = bookingDateInput.value;
+        const bookingTime = bookingTimeInput.value;
+        if (!bookingDate) {
+            showScheduleError(
+                'Please select the puja date.',
+                'date'
+            );
+            return false;
+        }
+        if (!bookingTime) {
+            showScheduleError(
+                'Please select the puja time.',
+                'time'
+            );
+            return false;
+        }
+        const selectedDateTime = new Date(
+            bookingDate + 'T' + bookingTime + ':00'
+        );
+        const currentDateTime = new Date();
+        if (isNaN(selectedDateTime.getTime())) {
+            showScheduleError(
+                'Please select a valid puja date and time.',
+                'date'
+            );
+            return false;
+        }
+        if (selectedDateTime.getTime() <= currentDateTime.getTime()) {
+            const today = new Date();
+            const selectedDate = bookingDate;
+            const currentDate = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, '0'),
+                String(today.getDate()).padStart(2, '0')
+            ].join('-');
+            if (selectedDate === currentDate) {
+                showScheduleError(
+                    'Selected time has already passed. Please select a time later than the current time.',
+                    'time'
+                );
+            } else {
+                showScheduleError(
+                    'You cannot select a past date. Please select today or a future date.',
+                    'date'
+                );
+            }
+            return false;
+        }
+        return true;
+    }
+    bookingDateInput.addEventListener('change', function () {
+        validateBookingSchedule();
+    });
+    bookingTimeInput.addEventListener('change', function () {
+        validateBookingSchedule();
+    });
+
+    async function postJson(url, payload) {
+        const response = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (e) {
+            throw new Error('Invalid server response. Please try again.');
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || 'Unable to process your payment. Please try again.'
+            );
+        }
+
+        return data;
+    }
+
+    async function handlePaymentFailure(response, order) {
+        const error = response.error || {};
+        const metadata = error.metadata || {};
+
+        const description = error.description ||
+            'Payment failed. Please try again.';
+
+        setLoading(true, 'Processing payment failure...');
+
+        try {
+            const result = await postJson(failedUrl, {
+                razorpay_order_id: metadata.order_id || order.order_id,
+                error_code: error.code || null,
+                error_description: description,
+                error_source: error.source || null,
+                error_step: error.step || null,
+                error_reason: error.reason || null
+            });
+
+            if (result.redirect_url) {
+                window.location.href = result.redirect_url;
+                return;
+            }
+
+            paymentInProgress = false;
+            setLoading(false, 'Payment failed. Please try again.');
+
+        } catch (error) {
+            console.error('Payment failure handling error:', error);
+            paymentInProgress = false;
+
+            setLoading(
+                false,
+                'Payment failed, but we could not open the failure page. Please check your payment status.'
+            );
+        }
+    }
+
+    paymentButton.addEventListener('click', async function () {
+        if (paymentInProgress) {
             return;
         }
 
-        const originalButtonHtml = paymentButton.innerHTML;
-        const csrfToken = '{{ csrf_token() }}';
-
-        const createOrderUrl = @json(route('razorpay.create-order'));
-        const verifyPaymentUrl = @json(route('razorpay.verify'));
-        const failedUrl = @json(route('razorpay.failed'));
-        const packageId = @json($package->id);
-        const selectedProductIds = @json($selectedIds->values()->all());
-        const bookingDateInput = document.getElementById('booking_date');
-        const bookingTimeInput = document.getElementById('booking_time');
-
-        let paymentInProgress = false;
-
-        function setLoading(isLoading, message = '') {
-            paymentButton.disabled = isLoading;
-
-            paymentButton.innerHTML = isLoading
-                ? 'Please wait... <i class="fa fa-spinner fa-spin"></i>'
-                : originalButtonHtml;
-
-            if (message && paymentNote) {
-                paymentNote.textContent = message;
-            }
+        if (!validateBookingSchedule()) {
+            return;
         }
 
-        async function postJson(url, payload) {
-            const response = await fetch(url, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(payload)
+        const bookingDate = bookingDateInput.value;
+        const bookingTime = bookingTimeInput.value;
+        const selectedSchedule =
+            bookingDate + ' ' + bookingTime;
+
+        paymentInProgress = true;
+        setLoading(true, 'Creating payment order...');
+
+        try {
+            const order = await postJson(createOrderUrl, {
+                package_id: packageId,
+                product_ids: selectedProductIds,
+                booking_date: bookingDate,
+                booking_time: bookingTime,
+                schedule: selectedSchedule
             });
 
-            let data;
-
-            try {
-                data = await response.json();
-            } catch (e) {
-                throw new Error('Invalid server response. Please try again.');
+            if (!order.order_id || !order.key) {
+                throw new Error('Unable to create payment order.');
             }
+            const options = {
+                key: order.key,
+                amount: order.amount,
+                currency: order.currency || 'INR',
+                name: order.name || 'Puja Booking',
+                description: order.description || 'Puja Booking Payment',
+                order_id: order.order_id,
+                prefill: order.prefill || {},
 
-            if (!response.ok) {
-                throw new Error(
-                    data.message || 'Unable to process your payment. Please try again.'
-                );
-            }
-
-            return data;
-        }
-
-        async function handlePaymentFailure(response, order) {
-            const error = response.error || {};
-            const metadata = error.metadata || {};
-
-            const description = error.description ||
-                'Payment failed. Please try again.';
-
-            setLoading(true, 'Processing payment failure...');
-
-            try {
-                const result = await postJson(failedUrl, {
-                    razorpay_order_id: metadata.order_id || order.order_id,
-                    error_code: error.code || null,
-                    error_description: description,
-                    error_source: error.source || null,
-                    error_step: error.step || null,
-                    error_reason: error.reason || null
-                });
-
-                if (result.redirect_url) {
-                    window.location.href = result.redirect_url;
-                    return;
-                }
-
-                setLoading(false, 'Payment failed. Please try again.');
-
-            } catch (error) {
-                console.error('Payment failure handling error:', error);
-
-                setLoading(
-                    false,
-                    'Payment failed, but we could not open the failure page. Please check your payment status.'
-                );
-            }
-        }
-
-        paymentButton.addEventListener('click', async function () {
-            if (paymentInProgress) {
-                return;
-            }
-
-            const bookingDate = bookingDateInput ? bookingDateInput.value : '';
-            const bookingTime = bookingTimeInput ? bookingTimeInput.value : '';
-
-            if (!bookingDate || !bookingTime) {
-                if (!bookingDate && bookingDateInput) {
-                    bookingDateInput.focus();
-                } else if (bookingTimeInput) {
-                    bookingTimeInput.focus();
-                }
-                setLoading(false, 'Please select the puja date and time before payment.');
-                return;
-            }
-
-            const selectedSchedule = `${bookingDate} ${bookingTime}`;
-
-            paymentInProgress = true;
-            setLoading(true, 'Creating payment order...');
-
-            try {
-                const order = await postJson(createOrderUrl, {
-                    package_id: packageId,
-                    product_ids: selectedProductIds,
-                    booking_date: bookingDate,
-                    booking_time: bookingTime,
-                    schedule: selectedSchedule
-                });
-
-                if (!order.order_id || !order.key) {
-                    throw new Error('Unable to create payment order.');
-                }
-                const options = {
-                    key: order.key,
-                    amount: order.amount,
-                    currency: order.currency || 'INR',
-                    name: order.name || 'Puja Booking',
-                    description: order.description || 'Puja Booking Payment',
-                    order_id: order.order_id,
-                    prefill: order.prefill || {},
-
-                    theme: {
-                        color: '#d71968'
-                    },
-                    handler: async function (response) {
-                        setLoading(true, 'Verifying payment...');
-
-                        try {
-                            const result = await postJson(verifyPaymentUrl, {
+                theme: {
+                    color: '#610233'
+                },
+                handler: async function (response) {
+                    setLoading(true, 'Verifying payment...'
+                    );
+                    try {
+                        const result = await postJson(verifyPaymentUrl, {
                                 razorpay_order_id: response.razorpay_order_id,
                                 razorpay_payment_id: response.razorpay_payment_id,
                                 razorpay_signature: response.razorpay_signature,
@@ -1090,48 +1210,48 @@
                                 product_ids: selectedProductIds
                             });
 
-                            if (result.redirect_url) {
-                                window.location.href = result.redirect_url;
-                                return;
-                            }
-
-                            throw new Error(
-                                result.message ||
-                                'Payment verification could not be completed.'
-                            );
-
-                        } catch (error) {
-                            console.error('Payment verification error:', error);
-
-                            paymentInProgress = false;
-                            setLoading(false, error.message);
+                        if (result.redirect_url) {
+                            window.location.href = result.redirect_url;
+                            return;
                         }
-                    },
-                    modal: {
-                        ondismiss: function () {
-                            paymentInProgress = false;
 
-                            setLoading(
-                                false,
-                                'Payment was cancelled or the checkout was closed. You can try again.'
-                            );
-                        }
+                        throw new Error(
+                            result.message ||
+                            'Payment verification could not be completed.'
+                        );
+
+                    } catch (error) {
+                        console.error('Payment verification error:', error);
+
+                        paymentInProgress = false;
+                        setLoading(false,error.message);
                     }
-                };
-                const razorpay = new Razorpay(options);
-                razorpay.on('payment.failed', function (response) {
+                },
+                modal: {
+                    ondismiss: function () {
+                        paymentInProgress = false;
+
+                        setLoading(
+                            false,
+                            'Payment was cancelled or the checkout was closed. You can try again.'
+                        );
+                    }
+                }
+            };
+            const razorpay = new Razorpay(options);
+            razorpay.on('payment.failed', function (response) {
                     handlePaymentFailure(response, order);
                 });
-                razorpay.open();
+            razorpay.open();
 
-            } catch (error) {
-                console.error('Checkout error:', error);
+        } catch (error) {
+            console.error('Checkout error:', error);
 
-                paymentInProgress = false;
-                setLoading(false, error.message);
-            }
-        });
+            paymentInProgress = false;
+            setLoading(false, error.message);
+        }
     });
+});
 </script>
 
 @endpush

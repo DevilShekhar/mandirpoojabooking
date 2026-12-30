@@ -240,7 +240,7 @@
                         DIVINE EXPERIENCES
                     </span>
 
-                    <h2 class="fw-bold text-dark">
+                    <h2 class="fw-bold">
                         <span class="text-danger">All Sanatan</span> Special Pujas
                     </h2>
 
@@ -389,7 +389,7 @@
                         DIVINE EXPERIENCES
                     </span>
 
-                    <h2 class="fw-bold text-dark">
+                    <h2 class="fw-bold">
                         <span class="text-danger">Online</span> Special Pujas
                     </h2>
 

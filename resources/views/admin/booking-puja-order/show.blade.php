@@ -78,14 +78,34 @@
                     <p class="mb-0">
                         Booking: {{ $pujaBooking->booking_number ?: '#' . $pujaBooking->id }}
                     </p>
-                    @can('samgri-otp.show')
-                    <div class="samgri-otp-info">
-                        <span class="otp-label text-white">
-                            <i class="fas fa-shield-alt"></i> Samgri OTP:
-                        </span>
-                        <strong class="text-white">{{ $pujaBooking->samgri_otp ?? 'N/A' }}</strong>
-                    </div>
-                    @endcan
+                    @if(auth()->user()->can('samgri-otp.show'))
+                        @if(!empty($pujaBooking->samgri_otp) && $pujaBooking->samgri_otp_verified == 0)
+                            <div class="samgri-otp-info mt-3">
+                                <span class="otp-label text-white">
+                                    <i class="fas fa-shield-alt"></i> Samgri OTP:
+                                </span>
+                                <strong class="text-white">{{ $pujaBooking->samgri_otp ?? 'N/A' }}</strong>
+                            </div>
+                        @elseif($pujaBooking->samgri_otp_verified == 1)
+                            <div class="samgri-otp-info mt-3">
+                                <span class="otp-label text-white">
+                                    <i class="fas fa-check-circle"></i>
+                                    Samgri Items Successfully Delivered
+                                </span>
+                            </div>
+                        @endif
+                    @endif
+                    @if(auth()->user()->can('puja_completed-otp.show') && !empty($pujaBooking->puja_completed_otp))
+                        <div class="samgri-otp-info mt-3">
+                            <span class="otp-label text-white">
+                                <i class="fas fa-shield-alt"></i>
+                                Puja Completion OTP:
+                            </span>
+                            <strong class="text-white">
+                                {{ $pujaBooking->puja_completed_otp }}
+                            </strong>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -379,19 +399,28 @@
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
 
         <h5 class="mb-0">
-            <i class="fas fa-shopping-basket"></i> Selected Products
-        </h5>
-        @can('samgri-otp.show')
-        <div class="samgri-otp-info">
-            <span class="otp-label">
-                <i class="fas fa-shield-alt"></i> Samgri OTP:
-            </span>
+                <i class="fas fa-shopping-basket"></i> Selected Products
+            </h5>
+            @can('samgri-otp.show')
+                @if(is_null($pujaBooking->samgri_otp_verified_at))
+                    <div class="samgri-otp-info">
+                        <span class="otp-label">
+                            <i class="fas fa-shield-alt"></i> Samgri OTP:
+                        </span>
 
-            <strong>{{ $pujaBooking->samgri_otp ?? 'N/A' }}</strong>
+                        <strong>{{ $pujaBooking->samgri_otp ?? 'N/A' }}</strong>
+                    </div>
+                @else
+                    <div class="samgri-otp-info">
+                        <span class="otp-label text-success">
+                            <i class="fas fa-check-circle"></i>
+                            Items Successfully Delivered
+                        </span>
+                    </div>
+                @endif
+            @endcan
+
         </div>
-        @endcan
-
-    </div>
         <div class="card-body table-responsive">
             @if($selectedProducts->isNotEmpty())
                 <table class="table table-bordered table-striped table-hover">
@@ -564,7 +593,7 @@
         <div class="col-lg-12">
             <div class="card puja-completion-card mb-4">
                 <div class="card-header puja-completion-header">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
                         <div class="d-flex align-items-center">
                             <div class="completion-header-icon">
                                 <i class="fas fa-check-double"></i>
@@ -816,14 +845,61 @@
                         <span class="puja-detail-icon"><i class="fas fa-envelope"></i></span>
                         <div class="puja-detail-copy">
                             <strong>Email</strong>
-                            <div>{{ $pujaBooking->pandit->email ?? '-' }}</div>
+                            @php
+                            $panditEmail = $pujaBooking->pandit->email ?? null;
+                                $maskedEmail = $panditEmail
+                                    ? str_repeat('*', max(strlen(explode('@', $panditEmail)[0]) - 1, 1))
+                                        . substr(explode('@', $panditEmail)[0], -1)
+                                        . '@' . (explode('@', $panditEmail)[1] ?? '')
+                                    : '-';
+                            @endphp
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="masked-contact"
+                                    data-original="{{ $panditEmail ?? '-' }}"
+                                    data-masked="{{ $maskedEmail }}"
+                                    data-visible="false">
+                                    {{ $maskedEmail }}
+                                </span>
+                                @if($panditEmail)
+                                    <button type="button"
+                                            class="btn btn-sm btn-link p-0 toggle-contact"
+                                            title="View email"
+                                            aria-label="View email">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-4 mb-3 puja-detail-item">
                         <span class="puja-detail-icon"><i class="fas fa-phone"></i></span>
                         <div class="puja-detail-copy">
                             <strong>Mobile</strong>
-                            <div>{{ $pujaBooking->pandit->phone ?? $pujaBooking->pandit->mobile ?? '-' }}</div>
+                            @php
+                                $panditMobile = $pujaBooking->pandit->phone
+                                    ?? $pujaBooking->pandit->mobile
+                                    ?? null;
+                                $maskedMobile = $panditMobile
+                                    ? str_repeat('*', max(strlen($panditMobile) - 3, 0))
+                                        . substr($panditMobile, -3)
+                                    : '-';
+                            @endphp
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="masked-contact"
+                                    data-original="{{ $panditMobile ?? '-' }}"
+                                    data-masked="{{ $maskedMobile }}"
+                                    data-visible="false">
+                                    {{ $maskedMobile }}
+                                </span>
+                                @if($panditMobile)
+                                    <button type="button"
+                                            class="btn btn-sm btn-link p-0 toggle-contact"
+                                            title="View mobile"
+                                            aria-label="View mobile">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -880,7 +956,7 @@
 
 <style>
 .puja-details-page{--puja-navy:#10264a;--puja-orange:#e88708;--puja-muted:#64748b;color:#172b4d;padding-bottom:28px}.puja-details-page .puja-page-heading{padding:8px 2px 18px;border-bottom:1px solid #e8edf5;gap:16px}.puja-heading-title{display:flex;align-items:center;gap:12px}.puja-heading-title h4{font-size:25px;font-weight:800;color:#fff;letter-spacing:-.4px}.puja-heading-title p{font-size:13px;color:#fff}.puja-heading-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#fff0d8;color:var(--puja-orange);font-size:22px}.puja-back-btn{background:linear-gradient(135deg,#f5a623,#dc7900);border:0;color:white!important;border-radius:9px;padding:10px 16px;font-weight:700;box-shadow:0 4px 12px #e887082b}.puja-details-page>.card{border:1px solid #e8edf5;border-radius:13px;overflow:hidden;box-shadow:0 5px 18px rgba(16,38,74,.055);background:#fff;margin-bottom:18px!important}.puja-details-page .card-header{background:linear-gradient(100deg,#fff8ed,#fff);border-bottom:1px solid #f3e8d8;padding:14px 18px}.puja-details-page .card-header h5{font-size:15px;font-weight:800;color:var(--puja-navy);display:flex;align-items:center;gap:9px}.puja-details-page .card-header h5 i{color:var(--puja-orange)}.puja-details-page .card-body{padding:18px}.puja-details-page strong{color:#243b61}.puja-details-page .card-body .row>div>strong,.puja-details-page .card-body .row>div>div>strong{font-size:11px;text-transform:uppercase;letter-spacing:.45px;color:#73829a;display:block;margin-bottom:5px}.puja-details-page .card-body .row>div>div{font-size:13px;color:#142b50;overflow-wrap:anywhere}.puja-details-page .badge{padding:6px 10px;border-radius:20px;font-weight:700;font-size:11px}.puja-booking-card{background:linear-gradient(115deg,#fff 0%,#fffdf9 100%)}.puja-booking-summary{display:grid;grid-template-columns:1.05fr .8fr 1.5fr;gap:20px;align-items:center}.puja-booking-reference{display:flex;flex-direction:column;gap:8px}.puja-field-label{font-size:11px;color:#71819b;font-weight:700;text-transform:uppercase;letter-spacing:.6px}.puja-booking-reference strong{font-size:20px;line-height:1.3;overflow-wrap:anywhere;color:var(--puja-navy)}.puja-booking-reference small{font-size:12px;color:#667893}.puja-booking-reference small i{color:var(--puja-orange);margin-right:5px}.puja-status-panel{display:grid;gap:12px;padding:14px;background:#effbf5;border:1px solid #d2f1df;border-radius:10px}.puja-status-panel>div{display:flex;align-items:center;gap:10px}.puja-status-dot{width:12px;height:12px;flex:none;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px #d7f6e4}.puja-status-dot.payment-dot{background:#15803d}.puja-status-panel small{display:block;font-size:15px;font-weight:800;color:#64748b}.puja-status-panel strong{font-size:13px;color:#08783b}.puja-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;gap:8px}.puja-timeline:before{content:'';position:absolute;top:13px;left:16%;right:16%;height:2px;background:#dce5ef}.puja-timeline-step{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column;text-align:center;gap:6px}.puja-timeline-step>span{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#e6edf5;color:#8290a5;border:3px solid white;font-size:10px}.puja-timeline-step.is-done>span{background:#16a34a;color:#fff}.puja-timeline-step.is-current>span{background:#fff0d8;color:#d97706;border:2px solid #f4b54d}.puja-timeline-step strong{font-size:11px;line-height:1.3}.puja-timeline-step small{font-size:10px;color:#70809a}.puja-booking-extra{border-top:1px solid #eef1f6;margin-top:16px;padding-top:14px}.puja-details-page .puja-customer-card,.puja-details-page .puja-info-card{height:100%}.puja-details-page .puja-products-card table,.puja-details-page .puja-payment-card table{font-size:12px;margin-bottom:0}.puja-details-page .table thead th{background:#f3f6fa;color:#e40505;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #e2e8f0;padding:12px 10px;white-space:nowrap}.puja-details-page .table td{padding:11px 10px;vertical-align:middle;border-color:#edf1f6;color:#233a5d}.puja-details-page .table-striped tbody tr:nth-of-type(odd){background:#fbfcfe}.puja-details-page .table tfoot{background:#fff0d8;color:#8f350a}.puja-details-page .table tfoot th{padding:13px 10px;border-color:#f8e3c1}.puja-details-page .puja-amount-card .card-body>.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}.puja-details-page .puja-amount-card .card-body>.row>[class*="col-"]{max-width:none;width:auto;padding:12px;border:1px solid #edf1f6;border-radius:9px;margin:0!important;background:#fff}.puja-details-page .puja-amount-card .card-body>.row>[class*="col-"]:last-child{background:#fff1dc;border-color:#ffe0b0}.puja-details-page .puja-amount-card .card-body>.row>div>strong{font-size:10px}.puja-details-page .puja-amount-card .card-body>.row>div>div{font-size:16px;font-weight:800;color:#0f3974}.puja-details-page .puja-amount-card .card-body>.row>[class*="col-"]:last-child>div{font-size:20px;color:#9a3412}.puja-details-page .puja-products-card .card-body,.puja-details-page .puja-payment-card .card-body{overflow-x:auto}.puja-details-page .puja-pandit-card .card-body{background:linear-gradient(110deg,#fff,#fffdf8)}.puja-details-page .puja-cancellation-card{border-color:#f6d7d7}.puja-details-page .puja-cancellation-card .card-header{background:#fff6f6;border-color:#f8dddd}.puja-details-page .modal-content{border:0;border-radius:14px;overflow:hidden}.puja-details-page .btn{font-weight:600}.puja-details-page .alert{border-radius:10px}@media(min-width:992px){.puja-details-page{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 18px}.puja-details-page>.puja-page-heading,.puja-details-page>.alert,.puja-details-page>.puja-cancellation-card,.puja-details-page>.puja-booking-card,.puja-details-page>.puja-products-card,.puja-details-page>.puja-pandit-card,.puja-details-page> a.btn{grid-column:1/-1}.puja-details-page>.puja-customer-card{grid-column:span 5}.puja-details-page>.puja-info-card{grid-column:span 7}.puja-details-page>.puja-amount-card{grid-column:span 6}.puja-details-page>.puja-payment-card{grid-column:span 6}.puja-details-page>.puja-customer-card,.puja-details-page>.puja-info-card{align-self:stretch}.puja-details-page>.puja-customer-card .card-body,.puja-details-page>.puja-info-card .card-body{height:calc(100% - 49px)}}@media(max-width:991.98px){.puja-booking-summary{grid-template-columns:1fr 1fr}.puja-timeline{grid-column:1/-1}.puja-details-page .puja-amount-card .card-body>.row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:575.98px){.puja-heading-title h4{font-size:20px}.puja-details-page .card-body{padding:13px}.puja-booking-summary{grid-template-columns:1fr}.puja-timeline{grid-column:auto;gap:3px}.puja-timeline-step strong{font-size:10px}.puja-details-page .puja-amount-card .card-body>.row{grid-template-columns:1fr 1fr}.puja-details-page .table{min-width:650px}.puja-details-page .puja-page-heading{align-items:flex-start!important}}
-
+ .toggle-contact {color: #74304c;text-decoration: none;font-size: 15px;cursor: pointer;border: none;background: transparent;}.toggle-contact:hover {color: #a58b68;}.masked-contact {letter-spacing: 1px;overflow-wrap: anywhere;}
 /* Exact reference-layout refinements */
 .puja-details-page{max-width:100%;padding:18px 20px 30px;background:#f5f8fc;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px}
 .puja-details-page .puja-page-heading{grid-column:1/-1;padding:20px;margin-bottom:0!important;border-bottom:0;align-items:center;background: #ea0505;border-radius: 10px;}
@@ -1330,4 +1406,29 @@ $(document).ready(function () {
 });
 </script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.toggle-contact').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const container = this.closest('.puja-detail-copy');
+                const contact = container.querySelector('.masked-contact');
+                const icon = this.querySelector('i');
+                const isVisible = contact.dataset.visible === 'true';
+                if (isVisible) {
+                    contact.textContent = contact.dataset.masked;
+                    contact.dataset.visible = 'false';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                    this.title = 'View contact';
+                } else {
+                    contact.textContent = contact.dataset.original;
+                    contact.dataset.visible = 'true';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                    this.title = 'Hide contact';
+                }
+            });
+        });
+    });
+</script>
 @endpush

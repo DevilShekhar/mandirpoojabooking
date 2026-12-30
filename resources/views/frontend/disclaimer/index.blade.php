@@ -16,7 +16,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>1. Introduction</h4>
+                        <h5 class="card-title font-weight-bold mb-3">1. Introduction</h5>
                         <p>
                             All Sanatan provides religious booking and related platform services
                             through its website.
@@ -41,7 +41,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>2. Nature of Services</h4>
+                        <h5 class="card-title font-weight-bold mb-3">2. Nature of Services</h5>
                         <p>Depending on the specific booking, All Sanatan may act as:</p>
                         <ul class="list-unstyled">
                             <li class="mb-3">
@@ -70,7 +70,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>3. Religious Customs and Ritual Practices</h4>
+                        <h5 class="card-title font-weight-bold mb-3">3. Religious Customs and Ritual Practices</h5>
                         <p>
                             Religious customs, rituals and procedures may differ between temples,
                             regions, traditions and service providers.
@@ -90,7 +90,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>4. No Guarantee of Specific Outcomes</h4>
+                        <h5 class="card-title font-weight-bold mb-3">4. No Guarantee of Specific Outcomes</h5>
                         <p>
                             All Sanatan provides access to religious and spiritual services.
                             However, All Sanatan does not guarantee any particular:
@@ -113,7 +113,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>5. Temple Entry and Service Availability</h4>
+                        <h5 class="card-title font-weight-bold mb-3">5. Temple Entry and Service Availability</h5>
                         <p>Temple entry and services may be affected by: </p>
                         <ul class="list-unstyled">
                             <li class="mb-2"><i class="fa fa-dot-circle-o" aria-hidden="true"></i> Official restrictions or government directions.</li>
@@ -134,7 +134,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>6. Independent Service Providers</h4>
+                        <h5 class="card-title font-weight-bold mb-3">6. Independent Service Providers</h5>
                         <p>
                             Where an independent temple, pandit or service provider fulfils
                             a booking, that provider may be responsible for performing the
@@ -154,7 +154,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>7. Limitation of Liability</h4>
+                        <h5 class="card-title font-weight-bold mb-3">7. Limitation of Liability</h5>
                         <p>
                             All Sanatan will remain responsible for obligations legally applicable
                             to it as the direct service provider or platform facilitator.
@@ -170,7 +170,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>8. Customer Responsibility</h4>
+                        <h5 class="card-title font-weight-bold mb-3">8. Customer Responsibility</h5>
                         <p>
                             Customers are responsible for:
                         </p>
@@ -188,7 +188,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>9. Third-Party Websites and Services</h4>
+                        <h5 class="card-title font-weight-bold mb-3">9. Third-Party Websites and Services</h5>
                         <p>
                             The All Sanatan website may contain links, integrations or services
                             provided by third parties.
@@ -203,12 +203,12 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>10. Customer Support</h4>
+                        <h5 class="card-title font-weight-bold mb-3">10. Customer Support</h5>
                         <p>
                             For questions, clarification or complaints relating to this policy
                             or an All Sanatan booking, customers may contact:
                         </p>
-                        <h5 class="mt-3 mb-3">All Sanatan Customer Support</h5>
+                        <h5 class="card-title font-weight-bold mb-3">All Sanatan Customer Support</h5>
                         <p class="mb-2">
                             <i class="fa fa-envelope mr-2" aria-hidden="true"></i>
                             <strong>Email:</strong>
@@ -232,7 +232,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>11. Policy Updates</h4>
+                        <h5 class="card-title font-weight-bold mb-3">11. Policy Updates</h5>
                         <p>
                             All Sanatan may update this policy to reflect changes in services,
                             technology, business operations or applicable law.
@@ -247,7 +247,7 @@
             <div class="col-lg-12 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h4>12. Governing Law</h4>
+                        <h5 class="card-title font-weight-bold mb-3">12. Governing Law</h5>
                         <p class="mb-0">
                             This policy shall be governed by the applicable laws of India.
                             Any disputes shall be handled in accordance with applicable Indian
@@ -260,7 +260,7 @@
             <div class="col-lg-12 mt-2">
                 <div class="card shadow-sm border-0 text-center">
                     <div class="card-body p-4">
-                        <h4 class="mb-2">THANK YOU FOR CHOOSING ALL SANATAN</h4>
+                        <h5 class="card-title font-weight-bold mb-3">THANK YOU FOR CHOOSING ALL SANATAN</h5>
                         <p class="text-muted mb-0">
                             We appreciate your trust in All Sanatan and remain committed to
                             providing transparent information and reliable religious booking services.

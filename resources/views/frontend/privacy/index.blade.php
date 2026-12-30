@@ -425,9 +425,9 @@
             <div class="col-lg-12 mb-4">
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4 text-center">
-                        <h5 class="font-weight-bold mb-3">Thank You for Trusting All Sanatan</h5>
+                        <h5 class="card-title font-weight-bold mb-3">Thank You for Trusting All Sanatan</h5>
                         <p>We are committed to handling your information responsibly while helping you access religious and spiritual services across India.</p>
-                        <h5 class="font-weight-bold mb-2">ALL SANATAN</h5>
+                        <h5 class="card-title font-weight-bold mb-3">ALL SANATAN</h5>
                         <p class="mb-1"><strong>Website:</strong> <a href="https://allsanatan.com" target="_blank" rel="noopener noreferrer">https://allsanatan.com</a></p>
                         <p class="mb-1"><strong>Email:</strong> <a href="mailto:allsanatan@gmail.com">allsanatan@gmail.com</a></p>
                         <p class="mb-3"><strong>Phone:</strong> <a href="tel:9970711238">9970711238</a></p>
