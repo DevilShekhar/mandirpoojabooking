@@ -761,7 +761,7 @@
 @push('styles')
 <style>
 :root {
-    --puja-primary: #a84e20;
+    --puja-primary: #610233;
     --puja-primary-dark: #783514;
     --puja-gold: #d9a441;
     --puja-gold-light: #f5e7c5;
@@ -809,7 +809,7 @@
 }
 
 .puja-breadcrumb-inner a:hover {
-    color: var(--puja-primary);
+    color: #610233;
 }
 
 .puja-breadcrumb-inner i {
@@ -818,7 +818,7 @@
 }
 
 .puja-breadcrumb-inner span {
-    color: var(--puja-primary);
+    color: #610233;
     font-weight: 600;
 }
 
@@ -854,7 +854,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 14px;
-    background: #f1e6d5;
+    background: #FFF6E6;
 }
 
 .puja-gallery-slide {
@@ -888,7 +888,7 @@
     justify-content: center;
     align-items: center;
     gap: 15px;
-    color: #b58c54;
+    color: #D3AE41;
     font-size: 16px;
 }
 
@@ -902,7 +902,7 @@
     left: 18px;
     z-index: 3;
     background: rgba(255, 250, 239, .96);
-    color: var(--puja-primary);
+    color: #610233;
     padding: 9px 15px;
     border-radius: 30px;
     font-size: 11px;
@@ -913,7 +913,7 @@
 }
 
 .puja-featured-label i {
-    color: var(--puja-gold);
+    color: #D3AE41;
     margin-right: 5px;
 }
 
@@ -927,7 +927,7 @@
     border-radius: 50%;
     border: 1px solid rgba(255,255,255,.5);
     background: rgba(255,255,255,.91);
-    color: var(--puja-primary);
+    color: #610233;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -936,7 +936,7 @@
 }
 
 .gallery-arrow:hover {
-    background: var(--puja-primary);
+    background: #610233;
     color: #fff;
 }
 
@@ -994,7 +994,7 @@
 }
 
 .gallery-thumb.active {
-    border-color: var(--puja-primary);
+    border-color: #610233;
     background: #fff;
 }
 
@@ -1012,7 +1012,7 @@
 .gallery-caption-line {
     width: 33px;
     height: 1px;
-    background: var(--puja-gold);
+    background: #D3AE41;
 }
 
 /* RIGHT SIDE INFORMATION */
@@ -1026,8 +1026,8 @@
     align-items: center;
     gap: 9px;
     padding: 8px 13px;
-    background: #f6ead6;
-    color: #92552e;
+    background: #FFF6E6;
+    color: #610233;
     border-radius: 30px;
     font-size: 11px;
     font-weight: 800;
@@ -1038,15 +1038,15 @@
 .category-dot {
     width: 7px;
     height: 7px;
-    background: var(--puja-gold);
+    background: #D3AE41;
     border-radius: 50%;
 }
 
 .puja-info-top h1 {
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: clamp(30px, 3.1vw, 43px);
     line-height: 1.19;
-    color: #32291f;
+    color: #610233;
     font-weight: 700;
     margin: 19px 0 14px;
 }
@@ -1055,7 +1055,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    color: var(--puja-gold);
+    color: #D3AE41;
     margin-bottom: 17px;
 }
 
@@ -1103,8 +1103,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 11px;
-    background: #fbf1df;
-    color: var(--puja-primary);
+    background: #FFF6E6;
+    color: #610233;
     font-size: 15px;
 }
 
@@ -1146,7 +1146,7 @@
 }
 
 .seat-status-top i {
-    color: var(--puja-primary);
+    color: #610233;
     margin-right: 5px;
 }
 
@@ -1174,7 +1174,7 @@
 .seat-progress span {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, #d9a441, #a84e20);
+    background: linear-gradient(90deg, #d9a441, #610233);
     border-radius: 20px;
 }
 
@@ -1184,7 +1184,7 @@
     margin-top: 22px;
     padding: 21px;
     background: #fff;
-    border: 1px solid #eadbc2;
+    border: 1px solid #D3AE41;
     border-radius: 15px;
     box-shadow: 0 12px 30px rgba(107, 73, 31, .06);
 }
@@ -1205,7 +1205,7 @@
 }
 
 .booking-price {
-    color: var(--puja-primary);
+    color: #610233;
     font-size: 30px;
     font-weight: 800;
     line-height: 1;
@@ -1235,7 +1235,7 @@
     padding: 0 20px;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(110deg, #a84e20, #783514);
+    background: linear-gradient(110deg, #610233, #610233);
     color: #fff;
     font-size: 13px;
     font-weight: 800;
@@ -1246,7 +1246,7 @@
 
 .participate-main-btn:hover,
 .sidebar-participate-btn:hover {
-    background: linear-gradient(110deg, #783514, #a84e20);
+    background: linear-gradient(110deg, #783514, #610233);
     box-shadow: 0 8px 20px rgba(120, 53, 20, .2);
     transform: translateY(-2px);
 }
@@ -1298,8 +1298,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #fbf1e1;
-    color: var(--puja-primary);
+    background: #FFF6E6;
+    color: #610233;
     border-radius: 13px;
     font-size: 17px;
 }
@@ -1325,8 +1325,8 @@
     z-index: 900;
     width: 100%;
     min-height: var(--puja-nav-height);
-    background: rgba(255, 255, 255, .97);
-    border: 1px solid #eee7dc;
+    background:#FFF6E6;
+    border: 1px solid #D3AE41;
     border-radius: 0;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -1371,7 +1371,7 @@
 
 .puja-nav-link:hover,
 .puja-nav-link.active {
-    color: var(--puja-primary);
+    color: #610233;
 }
 
 .puja-nav-link::after {
@@ -1383,7 +1383,7 @@
     width: 0;
     height: 3px;
     margin: auto;
-    background: var(--puja-primary);
+    background: #610233;
     border-radius: 4px 4px 0 0;
     transition: width .25s ease;
 }
@@ -1433,7 +1433,7 @@
 
 .section-eyebrow {
     display: block;
-    color: #b27a3b;
+    color: #D3AE41;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 1.7px;
@@ -1442,8 +1442,8 @@
 
 .section-heading h2,
 .related-section-heading h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    color: #332b23;
+    
+    color: #610233;
     font-size: 30px;
     font-weight: 700;
     margin: 0 0 10px;
@@ -1488,7 +1488,7 @@
 }
 
 .puja-rich-content li::marker {
-    color: var(--puja-gold);
+    color: #D3AE41;
 }
 
 .puja-rich-content img {
@@ -1513,14 +1513,14 @@
 }
 
 .sidebar-eyebrow {
-    color: #b27a3b;
+    color: #610233;
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 1.5px;
 }
 
 .sidebar-card-top h3 {
-    font-family: Georgia, "Times New Roman", serif;
+    
     color: #392d21;
     font-size: 22px;
     line-height: 1.35;
@@ -1548,7 +1548,7 @@
 }
 
 .sidebar-price strong {
-    color: var(--puja-primary);
+    color: #610233;
     font-size: 27px;
 }
 
@@ -1573,7 +1573,7 @@
 }
 
 .sidebar-highlights-card h4 {
-    color: #3b332a;
+    color: #610233;
     font-size: 14px;
     font-weight: 800;
     margin: 0 0 17px;
@@ -1617,24 +1617,27 @@
     justify-content: center;
     align-items: center;
     background: #f5e7ce;
-    color: var(--puja-primary);
+    color: #610233;
     font-size: 23px;
 }
 
 .temple-information-content h3 {
-    font-family: Georgia, "Times New Roman", serif;
+    
     color: #392e23;
     font-size: 20px;
     margin: 0 0 9px;
 }
 
 .temple-location {
-    color: #a06c38;
+    color: #610233;
     font-size: 12px;
 }
 
 .temple-location i {
     margin-right: 5px;
+}
+.puja-content-block h2{
+    color:#610233;
 }
 
 /* FAQ */
@@ -1664,7 +1667,7 @@
 }
 
 .puja-faq-question i {
-    color: var(--puja-primary);
+    color: #610233;
     transition: transform .25s;
 }
 
@@ -1764,7 +1767,7 @@
     justify-content: center;
     align-items: center;
     background: #fff;
-    color: var(--puja-primary);
+    color: #610233;
     transform: rotate(45deg);
 }
 
@@ -1782,7 +1785,7 @@
 
 .related-puja-body h3 {
     color: #392f25;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 18px;
     line-height: 1.4;
     margin: 9px 0;
@@ -1801,7 +1804,7 @@
     align-items: center;
     padding-top: 13px;
     border-top: 1px solid #f0eae0;
-    color: var(--puja-primary);
+    color: #610233;
     font-size: 12px;
     font-weight: 800;
 }
@@ -1852,13 +1855,13 @@
     align-items: flex-start;
     gap: 15px;
     padding: 26px 28px 20px;
-    background: linear-gradient(110deg, #fffaf1, #f8edd9);
-    border-bottom: 1px solid #eee2ce;
+    background: linear-gradient(110deg, #FFF6E6, #FFF6E6);
+    border-bottom: 1px solid #D3AE41;
 }
 
 .modal-eyebrow {
     display: block;
-    color: #ad753a;
+    color: #D3AE41;
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 1.5px;
@@ -1866,8 +1869,8 @@
 }
 
 .package-modal-header h2 {
-    color: #34291f;
-    font-family: Georgia, "Times New Roman", serif;
+    color: #610233;
+    
     font-size: 25px;
     font-weight: 700;
     margin: 0 0 7px;
@@ -1895,9 +1898,9 @@
 }
 
 .package-modal-close:hover {
-    background: var(--puja-primary);
+    background: #610233;
     color: #fff;
-    border-color: var(--puja-primary);
+    border-color: #610233;
 }
 
 .package-modal-puja-info {
@@ -1916,8 +1919,8 @@
     justify-content: center;
     align-items: center;
     border-radius: 11px;
-    background: #f9eedb;
-    color: var(--puja-primary);
+    background: #FFF6E6;
+    color: #610233;
     font-size: 17px;
 }
 
@@ -1961,9 +1964,9 @@
 
 .package-selection-heading .package-select-hint {
     padding: 7px 10px;
-    background: #f8f1e6;
+    background: #FFF6E6;
     border-radius: 20px;
-    color: #987044;
+    color: #610233;
     font-weight: 700;
 }
 
@@ -1992,7 +1995,7 @@
 }
 
 .package-option-card.selected {
-    border-color: var(--puja-primary);
+    border-color: #610233;
     background: #fffaf2;
     box-shadow: 0 5px 18px rgba(168, 78, 32, .07);
 }
@@ -2018,8 +2021,8 @@
 }
 
 .package-option-card.selected .custom-radio-indicator {
-    background: var(--puja-primary);
-    border-color: var(--puja-primary);
+    background: #610233;
+    border-color: #610233;
     color: #fff;
 }
 
@@ -2076,7 +2079,7 @@
 }
 
 .package-meta i {
-    color: #b27a3b;
+    color: #D3AE41;
     margin-right: 4px;
 }
 
@@ -2093,7 +2096,7 @@
 }
 
 .package-option-price strong {
-    color: var(--puja-primary);
+    color: #610233;
     font-size: 17px;
     font-weight: 800;
 }
@@ -2141,7 +2144,7 @@
 
 .selected-summary-price strong {
     display: block;
-    color: var(--puja-primary);
+    color: #610233;
     font-size: 20px;
     font-weight: 800;
 }
@@ -2199,7 +2202,7 @@
     padding: 0 20px;
     border: none;
     border-radius: 9px;
-    background: linear-gradient(110deg, #a84e20, #783514);
+    background: linear-gradient(110deg, #610233, #610233);
     color: #fff;
     font-size: 11px;
     font-weight: 800;
@@ -2496,7 +2499,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #a84e20;
+    background: #610233;
     color: #fff;
     border-radius: 12px;
     font-size: 17px;
@@ -2534,7 +2537,7 @@
 
 .countdown-box strong {
     display: block;
-    color: #a84e20;
+    color: #610233;
     font-size: 27px;
     font-weight: 800;
     line-height: 1.2;
@@ -2551,7 +2554,7 @@
 }
 
 .countdown-separator {
-    color: #a84e20;
+    color: #610233;
     font-size: 20px;
     font-weight: 800;
 }

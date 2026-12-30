@@ -118,7 +118,7 @@
 
         .puja-search-item:hover {
             background: #f5f5f5;
-            color: #ea0505;
+            color: #610233;
             text-decoration: none;
         }
 
@@ -232,7 +232,7 @@
             align-items: center;
             gap: 7px;
             padding: 7px 22px;
-            color: #400C3C;
+            color: #610233;
             font-weight: 600;
             transition: all 0.3s ease-in-out;
         }
@@ -244,7 +244,7 @@
 
         /* Hover */
         .hb-menu nav > ul > li:hover {
-            background: #D29A80;
+            background: #D3AE41;
         }
 
         .hb-menu nav > ul > li:hover > a,
@@ -254,7 +254,7 @@
 
         /* Active Menu */
         .hb-menu nav > ul > li.active {
-            background: #400C3C !important;
+            background: #610233 !important;
         }
 
         .hb-menu nav > ul > li.active > a,
@@ -270,7 +270,7 @@
         /* Dropdown */
         .hb-menu nav > ul > li .hb-dropdown {
             background: #FFFFFF;
-            border-top: 3px solid #400C3C;
+            border-top: 3px solid #610233;
             min-width: 220px;
             z-index: 9999;
         }
@@ -278,12 +278,12 @@
         .hb-menu nav > ul > li .hb-dropdown li a {
             display: block;
             padding: 10px 15px;
-            color: #400C3C;
+            color: #610233;
             transition: all 0.3s ease;
         }
 
         .hb-menu nav > ul > li .hb-dropdown li a:hover {
-            background: #D29A80;
+            background: #D3AE41;
             color: #FFFFFF !important;
         }
 

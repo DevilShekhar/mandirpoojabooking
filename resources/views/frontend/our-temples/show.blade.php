@@ -6,7 +6,7 @@
 
 <style>
 .temple-detail-page {
-    --temple-red: #a80f17;
+    --temple-red: #610233;
     --temple-dark-red: #7e0b11;
     --temple-gold: #c47c20;
     --temple-light-gold: #f4d49d;
@@ -31,34 +31,14 @@
     content: "";
     position: absolute;
     inset: 0;
-    background:
-        linear-gradient(90deg,
-            rgba(20, 9, 5, .88) 0%,
-            rgba(20, 9, 5, .62) 38%,
-            rgba(20, 9, 5, .18) 72%,
-            rgba(20, 9, 5, .05) 100%),
-        linear-gradient(0deg,
-            rgba(20, 9, 5, .45),
-            transparent 60%);
+   
 }
 .temple-hero::after {
     content: "";
     position: absolute;
     inset: 0;
     opacity: .16;
-    background-image:
-        radial-gradient(circle at 7% 28%,
-            transparent 0,
-            transparent 58px,
-            rgba(236, 184, 88, .75) 59px,
-            rgba(236, 184, 88, .75) 60px,
-            transparent 61px),
-        radial-gradient(circle at 94% 72%,
-            transparent 0,
-            transparent 95px,
-            rgba(236, 184, 88, .5) 96px,
-            rgba(236, 184, 88, .5) 97px,
-            transparent 98px);
+    
     pointer-events: none;
 }
 .temple-hero-content {
@@ -69,7 +49,7 @@
 }
 .temple-om-symbol {
     color: #f2bd5d;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 34px;
     line-height: 1;
     margin-bottom: 12px;
@@ -78,7 +58,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #f0c16b;
+    color: #D3AE41;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 3px;
@@ -89,12 +69,12 @@
     content: "";
     width: 36px;
     height: 1px;
-    background: #e4ad4d;
+    background: #D3AE41;
 }
 .temple-hero-title {
     max-width: 800px;
     color: #fff;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: clamp(45px, 6vw, 76px);
     line-height: .98;
     letter-spacing: -2px;
@@ -109,7 +89,7 @@
     font-size: 15px;
 }
 .temple-hero-location i {
-    color: #f1b94f;
+    color: #D3AE41;
     font-size: 18px;
 }
 .temple-main-section {
@@ -184,19 +164,19 @@
     flex-shrink: 0;
     border-radius: 11px;
     background: #fff6e6;
-    color: var(--temple-gold);
+    color: #610233;
     font-size: 21px;
 }
 .temple-details-heading h2 {
     color: #25201c;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 29px;
     line-height: 1;
     margin: 0;
     font-weight: 700;
 }
 .temple-details-heading h2 span {
-    color: var(--temple-red);
+    color: #610233;
 }
 .temple-verified {
     display: inline-flex;
@@ -228,8 +208,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #fff7e9;
-    color: var(--temple-gold);
+    background: #FFF6E6;
+    color: #D3AE41;
     font-size: 15px;
 }
 .temple-detail-content {
@@ -296,7 +276,7 @@
     width: 100%;
     margin-top: 17px;
     padding: 13px 16px;
-    background: #bb601a;
+    background: #610233;
     border-radius: 7px;
     color: #fff;
     text-decoration: none;
@@ -313,11 +293,7 @@
     position: relative;
     overflow: hidden;
     padding: 35px 0;
-    background:
-        linear-gradient(90deg,
-            #8d0c13 0%,
-            #ae151c 60%,
-            #8b0d13 100%);
+    background:#610233;
 }
 .temple-heritage-section::before {
     content: "";
@@ -349,7 +325,7 @@
     z-index: 2;
 }
 .temple-heritage-eyebrow {
-    color: #f1c45e;
+    color: #D3AE41;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -358,7 +334,7 @@
 }
 .temple-heritage-title {
     color: #fff;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 29px;
     margin: 0 0 6px;
 }
@@ -382,7 +358,7 @@
 }
 .temple-heritage-feature-icon {
     display: block;
-    color: #f2c45f;
+    color: #D3AE41;
     font-size: 23px;
     margin-bottom: 7px;
 }
@@ -412,12 +388,12 @@
     flex-shrink: 0;
     border-radius: 9px;
     background: #fff6e6;
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 20px;
 }
 .temple-location-heading h2 {
-    color: #28211c;
-    font-family: Georgia, "Times New Roman", serif;
+    color: #610233;
+    
     font-size: 29px;
     line-height: 1;
     margin: 0;
@@ -448,12 +424,12 @@
     text-align: center;
 }
 .temple-no-map-icon {
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 35px;
     margin-bottom: 12px;
 }
 .temple-no-map h4 {
-    color: #332923;
+    color: #610233;
     margin-bottom: 5px;
 }
 .temple-no-map p {
@@ -477,10 +453,10 @@
     align-items: center;
     gap: 8px;
     padding: 11px 20px;
-    border: 1px solid #d9cec2;
+    border: 1px solid #610233;
     border-radius: 7px;
     background: #fff;
-    color: #302823;
+    color: #610233;
     text-decoration: none;
     font-size: 12px;
     font-weight: 600;
@@ -502,12 +478,12 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: #fff6e5;
-    color: var(--temple-gold);
+    background: #FFF6E6;
+    color: #D3AE41;
 }
 .temple-created-label {
     display: block;
-    color: #968d85;
+    color: #D3AE41;
     font-size: 10px;
     margin-bottom: 2px;
 }
@@ -637,14 +613,14 @@
     flex-shrink: 0;
     border-radius: 12px;
     background: #fff6e6;
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 22px;
     box-shadow: 0 8px 20px rgba(196, 124, 32, .08);
 }
 
 .temple-puja-eyebrow {
     display: block;
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -654,7 +630,7 @@
 
 .temple-puja-heading h2 {
     color: #28211c;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 31px;
     line-height: 1.1;
     margin: 0;
@@ -752,7 +728,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 52px;
 }
 
@@ -785,7 +761,7 @@
 }
 
 .temple-puja-badge i {
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 10px;
 }
 
@@ -803,7 +779,7 @@
 
 .temple-puja-title {
     color: #2e2722;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 21px;
     line-height: 1.3;
     font-weight: 700;
@@ -814,8 +790,8 @@
     flex-shrink: 0;
     padding: 5px 7px;
     border-radius: 5px;
-    background: #faf6ed;
-    color: #9a8978;
+    background: #610233;
+    color: #FFFFFF;
     font-size: 8px;
     font-weight: 700;
     letter-spacing: .5px;
@@ -853,8 +829,8 @@
     justify-content: center;
     flex-shrink: 0;
     border-radius: 8px;
-    background: #fff7e9;
-    color: var(--temple-gold);
+    background: #FFF6E6;
+    color: #D3AE41;
     font-size: 13px;
 }
 
@@ -955,14 +931,14 @@
 }
 
 .temple-no-puja-icon {
-    color: var(--temple-gold);
+    color: #D3AE41;
     font-size: 40px;
     margin-bottom: 12px;
 }
 
 .temple-no-puja h4 {
     color: #332923;
-    font-family: Georgia, "Times New Roman", serif;
+    
     margin-bottom: 6px;
 }
 
@@ -1099,12 +1075,12 @@
     gap: 15px;
     padding: 22px 28px;
     color: #fff;
-    background: linear-gradient(120deg, #8f0c13, #b3131b);
+    background: #610233;
 }
 .ticket-modal-header h2 {
     margin: 0;
     color: #fff;
-    font-family: Georgia, "Times New Roman", serif;
+    
     font-size: 25px;
 }
 .ticket-modal-header p {
@@ -1154,7 +1130,7 @@
     font-weight: 700;
 }
 .ticket-field label span {
-    color: #a80f17;
+    color: #610233;
 }
 .ticket-field input,
 .ticket-field select {
@@ -1171,7 +1147,7 @@
 .ticket-field input:focus,
 .ticket-field select:focus {
     outline: 0;
-    border-color: #a80f17;
+    border-color: #610233;
     box-shadow: 0 0 0 3px rgba(168, 15, 23, .08);
 }
 .ticket-member-list {
@@ -1216,18 +1192,18 @@
     border: 1px solid #f0c9c9;
     border-radius: 7px;
     background: #fff7f7;
-    color: #a80f17;
+    color: #610233;
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
 }
 .ticket-member-remove:hover {
-    background: #a80f17;
-    border-color: #a80f17;
+    background: #610233;
+    border-color: #610233;
     color: #fff;
 }
 .ticket-member-price {
-    color: #a80f17;
+    color: #610233;
     font-size: 13px;
     font-weight: 800;
     white-space: nowrap;
@@ -1264,7 +1240,7 @@
 .ticket-total-amount {
     display: block;
     margin-top: 3px;
-    color: #a80f17;
+    color: #610233;
     font-size: 23px;
     font-weight: 800;
 }
@@ -1287,8 +1263,8 @@
     color: #44352b;
 }
 .ticket-continue-button {
-    border: 1px solid #a80f17;
-    background: #a80f17;
+    border: 1px solid #610233;
+    background: #610233;
     color: #fff;
 }
 .ticket-continue-button:hover {
@@ -1408,16 +1384,16 @@ body.ticket-modal-open {
 .ticket-add-member-button {
     min-height: 40px;
     padding: 9px 16px;
-    border: 1px solid #a80f17;
+    border: 1px solid #610233;
     border-radius: 7px;
     background: #fff;
-    color: #a80f17;
+    color: #610233;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
 }
 .ticket-add-member-button:hover {
-    background: #a80f17;
+    background: #610233;
     color: #fff;
 }
 @media (max-width: 1100px) {
@@ -1457,7 +1433,7 @@ body.ticket-modal-open {
 .temple-section-label {
     display: inline-block;
     background: #fff0e5;
-    color: #e87527;
+    color: #610233;
     padding: 8px 18px;
     border-radius: 30px;
     font-size: 11px;
@@ -1466,7 +1442,7 @@ body.ticket-modal-open {
 }
 
 .temple-timings-heading h2 {
-    color: #29231e;
+    color: #610233;
     font-size: 34px;
     font-weight: 800;
 }
@@ -1479,7 +1455,7 @@ body.ticket-modal-open {
 .temple-heading-divider {
     width: 60px;
     height: 3px;
-    background: #ed792c;
+    background: #610233;
     margin: 18px auto 0;
     border-radius: 10px;
 }
@@ -1492,7 +1468,7 @@ body.ticket-modal-open {
 
 .temple-category-card {
     background: #fff;
-    border: 1px solid #eee8e1;
+    border: 1px solid #FFF6E6;
     border-radius: 12px;
     margin-bottom: 15px;
     overflow: hidden;
@@ -1523,7 +1499,7 @@ body.ticket-modal-open {
 
 .temple-category-toggle:hover,
 .temple-category-toggle:not(.collapsed) {
-    background: #fff9f4;
+    background: #FFF6E6;
 }
 
 .temple-category-left {
@@ -1538,7 +1514,7 @@ body.ticket-modal-open {
     min-width: 48px;
     border-radius: 12px;
     background: #fff0e4;
-    color: #e87527;
+    color: #610233;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1547,7 +1523,7 @@ body.ticket-modal-open {
 
 .temple-category-info strong {
     display: block;
-    color: #302820;
+    color: #610233;
     font-size: 17px;
     font-weight: 750;
 }
@@ -1564,7 +1540,7 @@ body.ticket-modal-open {
     height: 32px;
     border-radius: 50%;
     background: #fff0e5;
-    color: #e87527;
+    color: #610233;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1602,7 +1578,7 @@ body.ticket-modal-open {
     width: 9px;
     height: 9px;
     min-width: 9px;
-    background: #ed792c;
+    background: #610233;
     border-radius: 50%;
     box-shadow: 0 0 0 4px #fff0e5;
 }
@@ -1647,7 +1623,7 @@ body.ticket-modal-open {
 }
 
 .temple-record-time span i {
-    color: #e87527;
+    color: #610233;
     margin-right: 5px;
 }
 
@@ -1735,11 +1711,11 @@ body.ticket-modal-open {
                         <i class="fa fa-om me-2"></i>
                         DIVINE EXPERIENCES
                     </span>
-                    <h1 class="fw-bold text-dark mb-3">
-                        temple 
+                    <h1 class="fw-bold mb-3">
+                        Temple 
                         <span class="text-danger">Details</span>
                     </h1>
-                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                    <p class="text-white mx-auto mb-0" style="max-width:720px;">
                         Discover India's sacred temples, explore their spiritual
                         significance and connect with divine traditions.
                         Find your temple and experience the blessings of devotion.

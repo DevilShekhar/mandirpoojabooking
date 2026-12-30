@@ -21,7 +21,7 @@
                     <!-- Header -->
                     <tr>
                         <td align="center"
-                            style="background:#198754; padding:35px 20px; color:#ffffff;">
+                            style="background:#610233; padding:35px 20px; color:#ffffff;">
 
                             <div style="font-size:42px; margin-bottom:10px;">
                                 &#10004;
@@ -63,7 +63,7 @@
                                             Booking Reference
                                         </p>
 
-                                        <h2 style="margin:10px 0 0; color:#198754; font-size:23px;">
+                                        <h2 style="margin:10px 0 0; color:#610233; font-size:23px;">
                                             {{ $bookingReference }}
                                         </h2>
 
@@ -74,16 +74,16 @@
 
                             <!-- OTP -->
                             <table width="100%" cellpadding="0" cellspacing="0"
-                                   style="margin-top:20px; background:#fff8ed; border:1px solid #f3d6a8; border-radius:8px;">
+                                   style="margin-top:20px; background:#FFF6E6; border:1px solid #D3AE41; border-radius:8px;">
 
                                 <tr>
                                     <td align="center" style="padding:22px 15px;">
 
-                                        <p style="margin:0; font-size:13px; color:#8a5a15; font-weight:bold;">
+                                        <p style="margin:0; font-size:13px; color:#610233; font-weight:bold;">
                                             YOUR TICKET VERIFICATION OTP
                                         </p>
 
-                                        <h1 style="margin:12px 0; font-size:36px; letter-spacing:10px; color:#d97706;">
+                                        <h1 style="margin:12px 0; font-size:36px; letter-spacing:10px; color:#D3AE41;">
                                             {{ $ticketOtp }}
                                         </h1>
 
@@ -106,7 +106,7 @@
                                    style="border-collapse:collapse; font-size:13px;">
 
                                 <thead>
-                                    <tr style="background:#198754; color:#ffffff;">
+                                    <tr style="background:#610233; color:#ffffff;">
 
                                         <th align="left" style="padding:12px 8px;">
                                             #
@@ -181,17 +181,17 @@
                                 <!-- Total -->
                                 <tfoot>
 
-                                    <tr style="background:#f1f7f3;">
+                                    <tr style="background:#FFF6E6;">
 
                                         <td colspan="4" align="right"
-                                            style="padding:15px 8px; font-weight:bold; border-top:2px solid #198754;">
+                                            style="padding:15px 8px; font-weight:bold; border-top:2px solid #610233;">
 
                                             Total Amount
 
                                         </td>
 
                                         <td align="right"
-                                            style="padding:15px 8px; font-size:16px; font-weight:bold; color:#198754; border-top:2px solid #198754; white-space:nowrap;">
+                                            style="padding:15px 8px; font-size:16px; font-weight:bold; color:#610233; border-top:2px solid #610233; white-space:nowrap;">
 
                                             ₹{{ number_format($bookings->sum('price'), 2) }}
 
@@ -227,7 +227,7 @@
                                             Payment Status
                                         </div>
 
-                                        <strong style="font-size:16px; color:#198754;">
+                                        <strong style="font-size:16px; color:#610233;">
                                             PAID
                                         </strong>
 
@@ -238,7 +238,7 @@
                             </table>
 
                             <!-- Important Note -->
-                            <div style="margin-top:25px; padding:15px; background:#f8f9fa; border-left:4px solid #198754;">
+                            <div style="margin-top:25px; padding:15px; background:#f8f9fa; border-left:4px solid #610233;">
 
                                 <strong style="font-size:13px; color:#333;">
                                     Important Information
@@ -268,18 +268,18 @@
                     <!-- Footer -->
                     <tr>
                         <td align="center"
-                            style="background:#202c36; padding:22px 15px; color:#ffffff;">
+                            style="background:#FFF6E6; padding:22px 15px;">
 
-                            <p style="font-size:13px; margin:0;">
+                            <p style="font-size:13px; margin:0;color:#610233;">
                                 Thank you for booking with {{ config('app.name') }}
                             </p>
 
-                            <p style="font-size:11px; color:#b8c2cc; margin:10px 0 0;">
+                            <p style="font-size:11px; color:#610233; margin:10px 0 0;">
                                 This is an automatically generated confirmation email.
                                 Please do not reply to this email.
                             </p>
 
-                            <p style="font-size:11px; color:#b8c2cc; margin:8px 0 0;">
+                            <p style="font-size:11px; color:#610233; margin:8px 0 0;">
                                 &copy; {{ date('Y') }} {{ config('app.name') }}.
                                 All rights reserved.
                             </p>

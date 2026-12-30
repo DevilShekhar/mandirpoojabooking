@@ -110,12 +110,15 @@ class OurTemplesContoller extends Controller
                 $query->where('status', 1)->with('creator:id,name')->latest();
             },
             'timingCategories' => function ($query) {
-                $query->where('status', 1)
-                    ->with(['timings' => function ($timingQuery) {
-                        $timingQuery->where('status', 1)->orderBy('opening_time');
-                    }
-                ])->orderBy('name');
-            }
+            $query->where('status', 1)
+                ->with([
+                    'timings' => function ($timingQuery) {
+                        $timingQuery->where('status', 1)
+                            ->orderByDesc('id');
+                    },
+                ])
+                ->orderByDesc('id');
+        },
         ]);
         $ticketPrices = TicketPrice::where('temple_id', $temple->id)
             ->where('status', 1)->get(['id','temple_id','ticket_type','type','min_age','max_age','price','status']);

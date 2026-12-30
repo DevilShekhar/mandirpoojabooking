@@ -250,7 +250,7 @@ textarea {
 /*----------------------------------------*/
 button.li-btn {
     border: none;
-    background: #f3af4b;
+    background: #D3AE41;
     color: #000;
     font-size: 20px;
     width: 45px;
@@ -2941,7 +2941,7 @@ textarea:focus {
 .shipping-text h2 {
     font-size: 16px;
     font-weight: 500;
-    color: #981862;
+    color: #610233;
 }
 .shipping-text p {
     margin: 0;
@@ -2993,14 +2993,14 @@ textarea:focus {
 }
 .footer-block > ul > li > a {
     font-size: 14px;
-    color: #fff;
+    color: #FFFFFF;
     line-height: 36px;
     display: block;
     position: relative;
     transition: all 0.3s ease-in-out;
 }
 .footer-block > ul > li > a:hover {
-    color: #610233;
+    color: #D3AE41;
     text-decoration: underline;
     transition: all 0.3s ease-in-out;
 }
@@ -7649,6 +7649,10 @@ span.required {
     margin: 0;
     padding: 0;
     white-space: nowrap;
+    color: #FFFFFF;
+}
+.vh-footer-policy-content ul li a {
+    color: #FFFFFF;
 }
 
 .vh-footer-copy-content a {
@@ -8103,8 +8107,8 @@ span.required {
 
 .badge {
     font-size: .65rem;
-    background: #fef3c7;
-    color: #92400e;
+    background: #D3AE41;
+    color: #610233;
     padding: 1px 6px;
     border-radius: 99px;
     margin-left: 4px
@@ -8755,7 +8759,7 @@ span.required {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #fff0f0;
+    background: #FFF6E6;
     color: #610233;
     font-size: 32px;
     transition: all 0.35s ease;
@@ -9119,7 +9123,7 @@ span.required {
     font-size: 25px;
     line-height: 32px;
     font-weight: 700;
-    color: #111111;
+    color: #D3AE41;
 }
 
 .special-puja-heading h2 span {
@@ -9299,7 +9303,7 @@ span.required {
 .temples-header h2 {
     font-size: 34px;
     font-weight: 700;
-    color: #29231d;
+    color: #610233;
     margin-bottom: 10px;
 }
 
@@ -9595,14 +9599,14 @@ span.required {
 /* Explore Button */
 .temple-directory-button {
     text-decoration: none;
-    color: #c73524;
+    color: #610233;
     font-size: 13px;
     font-weight: 700;
     transition: all .3s ease;
 }
 
 .temple-directory-button:hover {
-    color: #a51f18;
+    color: #610233;
 }
 
 .temple-button-icon {
@@ -9613,12 +9617,12 @@ span.required {
     justify-content: center;
     border-radius: 50%;
     background: #fff0ec;
-    color: #c73524;
+    color: #610233;
     transition: all .3s ease;
 }
 
 .temple-directory-button:hover .temple-button-icon {
-    background: #c73524;
+    background: #610233;
     color: #fff;
     transform: translateX(4px);
 }
@@ -9630,7 +9634,7 @@ span.required {
 
 .temple-empty-icon {
     font-size: 48px;
-    color: #c73524;
+    color: #610233;
 }
 
 /* Pagination */
@@ -9676,15 +9680,15 @@ nav.temple-pagination {
 }
 
 .temple-page-button:hover {
-    border-color: #c73524;
+    border-color: #610233;
     background: #fff2ef;
-    color: #c73524;
+    color: #610233;
 }
 
 .temple-page-button.is-active,
 .temple-page-button.is-active:hover {
-    border-color: #c73524;
-    background: #c73524;
+    border-color: #610233;
+    background: #610233;
     color: #fff;
 }
 
@@ -9798,6 +9802,7 @@ nav.temple-pagination {
     font-weight: 850;
     letter-spacing: -.04em;
     margin: 0 0 8px;
+    color: #610233;
 }
 .se-subtitle {
     color: var(--se-muted);
@@ -9836,6 +9841,7 @@ nav.temple-pagination {
     margin: 0;
     font-size: 17px;
     font-weight: 800;
+    color: #610233;
 }
 .se-panel-icon {
     width: 38px;
@@ -9997,6 +10003,8 @@ nav.temple-pagination {
     line-height: 1.45;
     font-weight: 850;
     margin: 0 0 5px;
+    color: #610233;
+    text-transform: capitalize;
 }
 .se-muted-small {
     color: var(--se-muted);
@@ -10737,7 +10745,7 @@ nav.temple-pagination {
 
 .puja-trust-item i {
     font-size: 26px;
-    color: #d6a13d;
+    color: #D3AE41;
 }
 
 .puja-trust-item div {
@@ -10748,7 +10756,7 @@ nav.temple-pagination {
 .puja-trust-item strong {
     font-size: 15px;
     font-weight: 700;
-    color: #292929;
+    color: #610233;
 }
 
 .puja-trust-item span {
@@ -10792,13 +10800,13 @@ nav.temple-pagination {
 
 .puja-highlight-icon i {
     font-size: 22px;
-    color: #83134c;
+    color: #610233;
 }
 
 .puja-highlight-card p {
     font-size: 11px;
     line-height: 1.4;
-    color: #30252a;
+    color: #610233;
     margin: 0;
 }
 
@@ -10867,12 +10875,12 @@ nav.temple-pagination {
 }
 .puja-detail-tabs .nav-link.active {
     color: #fff;
-    background: #460432;
+    background: #610233;
     font-weight: 600;
     border-radius: 20px 20px 0px 0px;
 }
 .puja-detail-tabs .nav-link.active:after {
-    background: #460432;
+    background: #610233;
 }
 .puja-tab-content {
     padding-top: 35px;
@@ -10900,7 +10908,7 @@ nav.temple-pagination {
     height: 48px;
     flex: 0 0 48px;
     color: #610233;
-    background: #fff0f0;
+    background: #FFF6E6;
     border-radius: 50%;
     font-size: 20px;
 }
@@ -10951,7 +10959,7 @@ nav.temple-pagination {
     height: 50px;
     margin-bottom: 18px;
     color: #610233;
-    background: #fff0f0;
+    background: #FFF6E6;
     border-radius: 50%;
     font-size: 20px;
 }
@@ -10979,7 +10987,7 @@ nav.temple-pagination {
     height: 70px;
     margin: 0 auto 18px;
     color: #610233;
-    background: #fff0f0;
+    background: #FFF6E6;
     border-radius: 50%;
     font-size: 28px;
 }
@@ -11125,14 +11133,14 @@ nav.temple-pagination {
     align-items: center;
     justify-content: center;
     color: #fff;
-    background: var(--pkg-plum);
+    background:#610233;
     border-radius: 50%;
     font-size: 19px;
 }
 .package-heading-copy { min-width: 0; flex: 1; }
 .package-heading-copy h3 {
     margin: 0 0 3px;
-    color: #460432;
+    color: #610233;
     font-size: 20px;
     font-weight: 800;
     line-height: 1.2;
@@ -11141,7 +11149,7 @@ nav.temple-pagination {
 .package-guide-button {
     flex: 0 0 auto;
     padding: 8px 12px;
-    color: var(--pkg-plum);
+    color:#610233;
     background: #fff8fc;
     border: 1px solid #ead3e2;
     border-radius: 20px;
@@ -11182,12 +11190,12 @@ nav.temple-pagination {
 }
 .puja-package-card.is-selected {
     background: #f1d6c08f;
-    border: 1.5px solid var(--pkg-plum);
+    border: 1.5px solid #610233;
     box-shadow: 0 4px 14px rgba(121, 6, 79, .10);
 }
-.package-card-icon { color: #a8731d; font-size: 21px; line-height: 1; }
+.package-card-icon { color: #D3AE41; font-size: 21px; line-height: 1; }
 .package-card-name {
-    color: #332630;
+    color: #610233;
     font-size: 16px;
     font-weight: 500;
     line-height: 1.2;
@@ -11195,7 +11203,7 @@ nav.temple-pagination {
 }
 .package-card-persons { color: #766c74; font-size: 12px; line-height: 1.2; }
 .package-card-price { margin-top: 1px;
-    color: var(--pkg-plum);
+    color:#610233;
     font-size: 18px;
     font-weight: 600;
     line-height: 1.1;
@@ -11208,7 +11216,7 @@ nav.temple-pagination {
     z-index: 2;
     padding: 4px 11px;
     color: #fff;
-    background: var(--pkg-plum);
+    background:#610233;
     border-radius: 12px;
     font-size: 9px;
     font-weight: 800;
@@ -11225,7 +11233,7 @@ nav.temple-pagination {
     align-items: center;
     justify-content: center;
     color: #fff;
-    background: var(--pkg-plum);
+    background:#610233;
     border-radius: 50%;
     font-size: 9px;
 }
@@ -11247,7 +11255,7 @@ nav.temple-pagination {
     font-size: 18px;
     font-weight: 600;
 }
-.package-products-heading h5 i { margin-right: 7px; color: var(--pkg-plum); }
+.package-products-heading h5 i { margin-right: 7px; color:#610233; }
 .package-products-heading h5 span { color: #857780; font-size: 11px; font-weight: 600; }
 .package-products-heading p { margin: 0; color: #817780; font-size: 10px; }
 .package-select-all {
@@ -11255,7 +11263,7 @@ nav.temple-pagination {
     align-items: center;
     gap: 7px;
     margin: 0;
-    color: var(--pkg-plum);
+    color:#610233;
     font-size: 10px;
     font-weight: 700;
     white-space: nowrap;
@@ -11265,7 +11273,7 @@ nav.temple-pagination {
     width: 14px;
     height: 14px;
     margin: 0;
-    accent-color: var(--pkg-plum);
+    accent-color:#610233;
 }
 .package-products-table-wrap {
     width: 100%;
@@ -11280,7 +11288,7 @@ nav.temple-pagination {
     border-collapse: collapse;
     background: #fff;
 }
-.package-products-table thead { background: var(--pkg-lilac); }
+.package-products-table thead { background: #FFF6E6; }
 .package-products-table th {
     padding: 7px 10px;
     color: #3d2a3b;
@@ -11345,7 +11353,7 @@ nav.temple-pagination {
     border-radius: 8px;
     font-size: 11px;
 }
-.package-no-products i { margin-right: 6px; color: var(--pkg-plum); }
+.package-no-products i { margin-right: 6px; color:#610233; }
 .package-estimated-total {
     display: flex;
     align-items: center;
@@ -11353,14 +11361,14 @@ nav.temple-pagination {
     gap: 12px;
     margin-top: 9px;
     padding: 9px 13px;
-    background: #fff4df;
-    border: 1px solid #f5e6c9;
+    background: #FFF6E6;
+    border: 1px solid #FFF6E6;
     border-radius: 8px;
 }
 .package-estimated-total > div { display: flex; flex-direction: column; gap: 2px; }
 .package-estimated-total > div strong { color: #49352a;font-size: 18px; font-weight: 600; }
 .package-price-caption { color: #857568; font-size: 9px; }
-.package-card-expanded-total { color: var(--pkg-plum); font-size: 22px; font-weight: 900; }
+.package-card-expanded-total { color:#610233; font-size: 22px; font-weight: 900; }
 
 /* Trust strip and booking action */
 .package-bottom-wrapper {
@@ -11389,7 +11397,7 @@ nav.temple-pagination {
     font-weight: 600;
     line-height: 1.25;
 }
-.package-trust-item i { color: #b17a24; font-size: 20px; }
+.package-trust-item i { color: #D3AE41; font-size: 20px; }
 .package-trust-item small { color: #81767e; font-size: 12px; font-weight: 600; }
 .package-selected-box {
     display: flex;
@@ -11398,7 +11406,7 @@ nav.temple-pagination {
     gap: 12px;
     padding: 9px 11px;
     color: #fff;
-    background: var(--pkg-plum-dark);
+    background: #610233;
     border-radius: 9px;
 }
 .selected-package-details { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
@@ -11412,8 +11420,8 @@ nav.temple-pagination {
     gap: 10px;
     min-height: 38px;
     padding: 8px 15px;
-    color: #321b2c;
-    background: #ffc83d;
+    color: #ffffff;
+    background: #D3AE41;
     border: 0;
     border-radius: 8px;
     font-size: 11px;
@@ -11422,7 +11430,7 @@ nav.temple-pagination {
 }
 .package-proceed-button:hover { background: #ffb91c; }
 .package-empty { padding: 28px 12px; color: #7c7078; text-align: center; }
-.package-empty i { color: var(--pkg-plum); font-size: 28px; }
+.package-empty i { color:#610233; font-size: 28px; }
 .package-empty h4 { margin: 8px 0 4px; font-size: 16px; }
 .package-empty p { margin: 0; font-size: 12px; }
 
@@ -11459,14 +11467,14 @@ nav.temple-pagination {
 }
 
 .detail-title {
-    color: #29211c;
+    color: #610233;
     font-size: 32px;
     font-weight: 700;
     line-height: 1.35;
     margin-bottom: 20px;
 }
 .detail-meta {
-    color: #666;
+    color: #610233;
     font-size: 14px;
     line-height: 1.8;
     overflow-wrap: anywhere;
@@ -11474,7 +11482,7 @@ nav.temple-pagination {
 }
 .detail-meta i {
     width: 20px;
-    color: #e79937;
+    color: #D3AE41;
     margin-right: 6px;
 }
 .detail-description {
@@ -11502,8 +11510,8 @@ nav.temple-pagination {
 .detail-category { 
     display: inline-block;
     padding: 7px 13px;
-    color: #832557;
-    background: #f8dbdd;
+    color: #610233;
+    background: #FFF6E6;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 700;
@@ -11534,8 +11542,8 @@ p.info {
 }
 .sanatan-category-heading h2 {
     margin: 0;
-    color: #35102f;
-    font-family: Georgia, "Times New Roman", serif;
+    color: #610233;
+    
     font-size: 32px;
     font-weight: 700;
     text-align: center;
@@ -11567,7 +11575,7 @@ p.info {
     right: -3px;
     width: 13px;
     height: 13px;
-    border: 2px solid #b78335;
+    border: 2px solid #610233;
     background: #fff5e8;
     transform: translateY(-50%) rotate(45deg);
 }
@@ -11694,7 +11702,7 @@ p.info {
     }
 }
 li.breadcrumb-item a {
-    color: #b91186;
+    color: #610233;
     text-decoration: none;
     font-weight: 600;
 }
@@ -11783,8 +11791,8 @@ li.breadcrumb-item a {
     padding: 6px 13px;
     margin-bottom: 12px;
     border-radius: 30px;
-    background: #ffdfa4;
-    color: #6c2b13;
+    background: #FFF6E6;
+    color: #610233;
     font-size: 11px;
     font-weight: 750;
 }
@@ -11923,14 +11931,14 @@ li.breadcrumb-item a {
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: #fff0d9;
-    color: #d07819;
+    background: #FFF6E6;
+    color: #610233;
     font-size: 18px;
 }
 
 .sanatan-section-heading h2 {
     margin: 0;
-    color: #432719;
+    color: #610233;
     
     font-size: 18px;
     font-weight: 750;
@@ -11947,8 +11955,8 @@ li.breadcrumb-item a {
     gap: 5px;
     padding: 6px 10px;
     border-radius: 20px;
-    background: #fff0d8;
-    color: #9a5218;
+    background: #FFF6E6;
+    color: #610233;
     font-size: 10px;
     font-weight: 700;
 }
@@ -12050,16 +12058,25 @@ li.breadcrumb-item a {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #fff1dc;
-    color: #c47a25;
+    background: #FFF6E6;
+    color: #D3AE41;
     font-size: 17px;
 }
 
 .sanatan-highlight-item strong {
-    color: #62442f;
+    color: #610233;
     font-size: 9px;
     font-weight: 750;
     line-height: 1.4;
+}
+h5.card-title.font-weight-bold.mb-3{
+    color: #610233;
+}
+i.fa.fa-dot-circle-o {
+    color: #610233;
+}
+h6.font-weight-bold.mt-3 {
+    color: #610233;
 }
 
 /* =========================================
@@ -12115,16 +12132,16 @@ li.breadcrumb-item a {
     align-items: center;
     gap: 7px;
     padding: 8px 13px;
-    border: 1px solid #f2e0c4;
+    border: 1px solid #610233;
     border-radius: 30px;
-    background: #fff3df;
-    color: #714522;
+    background: #FFF6E6;
+    color: #610233;
     font-size: 11px;
     font-weight: 700;
 }
 
 .sanatan-language-badge i {
-    color: #b8752c;
+    color: #D3AE41;
 }
 
 /* =========================================
@@ -12144,14 +12161,14 @@ li.breadcrumb-item a {
     gap: 10px;
     padding: 10px;
     margin-bottom: 12px;
-    background: #fce7ba;
+    background: #FFF6E6;
     border-radius: 10px;
 }
 
 .sanatan-ticket-price span {
     display: block;
     margin-bottom: 5px;
-    color: #76675b;
+    color: #610233;
     font-size: 11px;
     font-weight: 600;
 }
@@ -12176,8 +12193,8 @@ li.breadcrumb-item a {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #fff3d8;
-    color: #d28a22;
+    background: #FFF6E6;
+    color: #D3AE41;
     font-size: 25px;
 }
 
@@ -12236,15 +12253,15 @@ li.breadcrumb-item a {
     gap: 8px;
     padding-bottom: 12px;
     margin-bottom: 3px;
-    border-bottom: 1px solid #eee5db;
-    color: #493020;
+    border-bottom: 1px solid #610233;
+    color: #610233;
     
     font-size: 15px;
     font-weight: 750;
 }
 
 .sanatan-sidebar-heading i {
-    color: #d18a28;
+    color: #D3AE41;
 }
 
 .sanatan-sidebar-item {
@@ -12263,8 +12280,8 @@ li.breadcrumb-item a {
     align-items: center;
     justify-content: center;
     border-radius: 7px;
-    background: #fff1d9;
-    color: #bc7929;
+    background: #FFF6E6;
+    color: #D3AE41;
     font-size: 12px;
 }
 
@@ -12281,7 +12298,7 @@ li.breadcrumb-item a {
 
 .sanatan-sidebar-item strong {
     display: block;
-    color: #49382d;
+    color: #610233;
     font-size: 11px;
     font-weight: 700;
     overflow-wrap: anywhere;
@@ -12308,7 +12325,7 @@ li.breadcrumb-item a {
     margin-top: 15px;
     border: 0;
     border-radius: 8px;
-    background: linear-gradient(135deg, #e99a05, #e46b00);
+    background: linear-gradient(135deg, #610233, #610233);
     box-shadow: 0 4px 10px rgba(211,115,12,.18);
     color: #fff !important;
     font-size: 13px;
@@ -12319,7 +12336,7 @@ li.breadcrumb-item a {
 }
 
 .sanatan-book-now:hover {
-    background: linear-gradient(135deg, #d88900, #c95400);
+    background: linear-gradient(135deg, #610233, #c95400);
     color: #fff;
     transform: translateY(-2px);
     box-shadow: 0 7px 15px rgba(211,115,12,.23);
@@ -12365,8 +12382,8 @@ li.breadcrumb-item a {
     gap: 8px;
     padding-bottom: 12px;
     margin-bottom: 12px;
-    border-bottom: 1px solid #f0e7dd;
-    color: #4b3021;
+    border-bottom: 1px solid #610233;
+    color: #610233;
     
     font-size: 14px;
     font-weight: 750;
@@ -12390,10 +12407,10 @@ li.breadcrumb-item a {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #f2dfc1;
+    border: 2px solid #610233;
     border-radius: 50%;
-    background: linear-gradient(135deg, #6d1742, #a93453);
-    color: #ffd99a;
+    background: linear-gradient(135deg, #610233, #610233);
+    color: #FFF6E6;
     font-size: 25px;
 }
 
@@ -12406,7 +12423,7 @@ li.breadcrumb-item a {
     align-items: center;
     flex-wrap: wrap;
     gap: 5px;
-    color: #443024;
+    color: #610233;
     font-size: 13px;
     font-weight: 800;
 }
@@ -12451,18 +12468,18 @@ li.breadcrumb-item a {
 .sanatan-discover-card {
     padding: 12px 50px;
     text-align: center;
-    background: linear-gradient(145deg, #fff2d9, #fffaf0);
-    border-color: #eed7ad;
+    background: linear-gradient(145deg, #FFF6E6, #FFF6E6);
+    border-color: #610233;
 }
 
 .sanatan-discover-icon {
-    color: #b52d49;
+    color: #D3AE41;
     font-size: 29px;
 }
 
 .sanatan-discover-card h3 {
     margin: 0 0 8px;
-    color: #51301e;
+    color: #610233;
     
     font-size: 14px;
 }
@@ -12478,7 +12495,7 @@ li.breadcrumb-item a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #9c421c;
+    color: #610233;
     font-size: 11px;
     font-weight: 750;
     text-decoration: none;
@@ -12524,8 +12541,8 @@ li.breadcrumb-item a {
     gap: 5px;
     padding: 6px 10px;
     border-radius: 20px;
-    background: #fff0d7;
-    color: #a55b1d;
+    background: #D3AE41;
+    color: #610233;
     font-size: 10px;
     font-weight: 750;
     text-decoration: none;
@@ -12579,8 +12596,8 @@ li.breadcrumb-item a {
     padding: 5px 9px;
     overflow: hidden;
     border-radius: 20px;
-    background: rgba(255,245,226,.94);
-    color: #8e461b;
+    background: #FFF6E6;
+    color: #610233;
     font-size: 9px;
     font-weight: 750;
     text-overflow: ellipsis;
@@ -12593,7 +12610,7 @@ li.breadcrumb-item a {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #c77a35;
+    color: #610233;
     font-size: 38px;
 }
 
@@ -12609,7 +12626,7 @@ li.breadcrumb-item a {
 }
 
 .sanatan-related-body h3 a {
-    color: #4c2d1d;
+    color: #610233;
     text-decoration: none;
 }
 
@@ -12649,7 +12666,7 @@ li.breadcrumb-item a {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    color: #43012f;
+    color: #610233;
     font-size: 10px;
     font-weight: 500;
     text-decoration: none;
@@ -12692,7 +12709,7 @@ li.breadcrumb-item a {
 
 .sanatan-trust-item strong {
     display: block;
-    color: #563a2a;
+    color: #610233;
     font-size: 10px;
     font-weight: 750;
 }
@@ -12926,10 +12943,10 @@ li.breadcrumb-item a {
     top: 5px;
     right: 2px;
     height: 50px;
-    border-right: 1px solid #d79f5b;
+    border-right: 1px solid #610233;
 }
 .sanatan-booking-card.cards {
-    box-shadow: 0 4px 15px rgb(255 115 7 / 47%);
+    box-shadow: 0 4px 15px rgb(97 2 51);
 }
 
 /* Event Gallery YouTube Play Button */
@@ -12975,4 +12992,29 @@ li.breadcrumb-item a {
     background: #cc0000;
     color: #fff;
     transform: translate(-50%, -50%) scale(1.12);
+}
+.my-ticket-cart{
+    color: #610233;
+}
+.ticket-type-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* VIP */
+.ticket-badge-vip {
+    color: #610233;
+    background: #FFF6E6;
+    border: 1px solid #D3AE41;
+}
+
+/* Normal */
+.ticket-badge-normal {
+    color: #17643b;
+    background: #d9f5e5;
+    border: 1px solid #a8e4bf;
 }

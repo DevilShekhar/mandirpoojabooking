@@ -27,7 +27,7 @@
     .temple-filter-heading {
         font-size: 19px;
         font-weight: 700;
-        color: #292333;
+        color: #610233;
     }
     .temple-filter-label {
         font-size: 13px;
@@ -45,14 +45,14 @@
     }
     .temple-filter-card .form-control:focus,
     .temple-filter-card .form-select:focus {
-        border-color: #e91448;
+        border-color: #610233;
     }
     .temple-filter-section {
         margin-bottom: 21px;
     }
     .temple-clear-filter {
-        border: 1px solid #e91448;
-        color: #e91448;
+        border: 1px solid #610233;
+        color: #610233;
         background: #fff;
         border-radius: 8px;
         font-size: 13px;
@@ -61,7 +61,7 @@
         transition: .3s;
     }
     .temple-clear-filter:hover {
-        background: #e91448;
+        background: #610233;
         color: #fff;
     }
     /* Temple Cards */
@@ -109,7 +109,7 @@
         text-decoration: none;
     }
     .temple-directory-title a:hover {
-        color: #e91448;
+        color: #610233;
     }
     .temple-directory-location {
         color: #77717f;
@@ -117,7 +117,7 @@
         min-height: 20px;
     }
     .temple-directory-button {
-        color: #e91448;
+        color: #610233;
         font-size: 13px;
         font-weight: 700;
         text-decoration: none;
@@ -136,7 +136,7 @@
     }
     .temple-empty-icon {
         font-size: 45px;
-        color: #e91448;
+        color: #610233;
     }
     /* Pagination */
     .temple-pagination {
@@ -162,9 +162,9 @@
         cursor: pointer;
     }
     .temple-page-button.is-active {
-        background: #e91448;
+        background: #610233;
         color: #fff;
-        border-color: #e91448;
+        border-color: #610233;
     }
     .temple-page-button.is-disabled {
         opacity: .45;
@@ -197,11 +197,11 @@
                         <i class="fa fa-om me-2"></i>
                         DIVINE DESTINATIONS
                     </span>
-                    <h1 class="fw-bold text-dark mb-3">
+                    <h1 class="fw-bold  mb-3">
                         Explore Sacred
                         <span class="text-danger">Temples</span>
                     </h1>
-                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                    <p class="text-white mx-auto mb-0" style="max-width:720px;">
                         Discover India's sacred temples, explore their spiritual
                         significance and connect with divine traditions.
                         Find your temple and experience the blessings of devotion.
@@ -303,7 +303,7 @@
             <div class="col-lg-9 col-md-8">
                 <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
                     <div>
-                        <h5 class="fw-bold text-dark mb-1">
+                        <h5 class="card-title font-weight-bold mb-3">
                             Sacred Temples
                         </h5>
                         <p class="text-muted small mb-0" id="templeResultCount">
@@ -348,12 +348,12 @@
                                             </a>
                                         </h3>
                                         <div class="temple-directory-location mb-3">
-                                            <i class="fa fa-map-marker text-danger me-2"></i>
-                                            {{ $temple->city->name ?? '' }}
+                                            <i class="fa fa-map-marker text-danger me-2"></i> &nbsp;
+                                             {{ $temple->city->name ?? '' }}
                                             @if($temple->city && $temple->state)
                                                 ,
                                             @endif
-                                            {{ $temple->state->name ?? '' }}
+                                             {{ $temple->state->name ?? '' }}
                                         </div>
                                         <div class="border-top pt-3">
                                             <a href="{{ route('frontend.our-temple.show', $temple->slug) }}"

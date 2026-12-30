@@ -58,7 +58,7 @@
     .sanatan-reset-btn {
         width: 100%;
         border: 0;
-        background: #e85d04;
+        background: #610233;
         color: #fff;
         padding: 12px;
         border-radius: 8px;
@@ -66,7 +66,7 @@
         transition: .3s;
     }
     .sanatan-reset-btn:hover {
-        background: #c94d00;
+        background: #D3AE41;
         color: #fff;
     }
     .sanatan-results-header {
@@ -122,7 +122,7 @@
         align-items: center;
         justify-content: center;
         background: #fff0e6;
-        color: #e85d04;
+        color: #610233;
         font-size: 48px;
     }
     .sanatan-card-body {
@@ -135,7 +135,7 @@
         display: inline-block;
         align-self: flex-start;
         background: #fff0e6;
-        color: #d94f00;
+        color: #610233;
         font-size: 12px;
         font-weight: 700;
         padding: 6px 10px;
@@ -185,7 +185,7 @@
         border-radius: 5px;
     }
     .sanatan-price {
-        color: #e85d04;
+        color: #610233;
         font-size: 20px;
         font-weight: 700;
         margin-bottom: 15px;
@@ -198,7 +198,7 @@
         display: block;
         flex: 1;
         text-align: center;
-        background: #e85d04;
+        background: #610233;
         color: #fff;
         text-decoration: none;
         padding: 11px 8px;
@@ -208,7 +208,7 @@
         transition: .3s;
     }
     .sanatan-view-btn:hover {
-        background: #c94d00;
+        background: #D3AE41;
         color: #fff;
     }
     .sanatan-pagination {
@@ -255,12 +255,12 @@
     }
     .sanatan-pagination .page-link:hover {
         background: #fff0e6;
-        color: #e85d04;
-        border-color: #e85d04;
+        color: #610233;
+        border-color: #610233;
     }
     .sanatan-pagination .page-item.active .page-link {
-        background: #e85d04;
-        border-color: #e85d04;
+        background: #610233;
+        border-color: #610233;
         color: #fff;
         box-shadow: 0 3px 8px rgba(232, 93, 4, .2);
     }
@@ -362,11 +362,11 @@
                         <i class="fa fa-om me-2"></i>
                         DIVINE EXPERIENCES
                     </span>
-                    <h1 class="fw-bold text-dark mb-3">
+                    <h1 class="fw-bold  mb-3">
                         Sanatan 
                         <span class="text-danger">Events</span>
                     </h1>
-                    <p class="text-muted mx-auto mb-0" style="max-width:720px;">
+                    <p class="text-white mx-auto mb-0" style="max-width:720px;">
                        Explore spiritual programs, devotional gatherings and traditional religious events.
                     </p>
                 </div>
