@@ -88,7 +88,7 @@
 .booking-title {
     font-size: 19px;
     font-weight: 700;
-    color: #292d32;
+    color: #610233;
     margin-bottom: 7px;
 }
 .booking-number {
@@ -105,7 +105,7 @@
 }
 .booking-info i {
     width: 20px;
-    color: #a58b68;
+    color: #610233;
 }
 .booking-actions {
     display: flex;
@@ -127,8 +127,8 @@
     transition: .2s;
 }
 .booking-action-btn:hover {
-    border-color: #6777ef;
-    color: #6777ef;
+    border-color: #610233;
+    color: #610233;
     text-decoration: none;
 }
 .booking-help-text {
@@ -159,7 +159,7 @@
     cursor: pointer;
 }
 .category-select:focus {
-    border-color: #a58b68 !important;
+    border-color: #610233 !important;
     box-shadow: 0 0 0 3px rgba(165,139,104,.10) !important;
 }
 .category-help-text {
@@ -181,7 +181,7 @@
 }
 .selected-category-icon {
     font-size: 20px;
-    color: #a58b68;
+    color: #610233;
     margin-right: 13px;
     margin-top: 3px;
 }
@@ -238,7 +238,7 @@
 .request-ticket {
     font-size: 14px;
     font-weight: 700;
-    color: #6777ef;
+    color: #610233;
     overflow-wrap: anywhere;
 }
 
@@ -273,7 +273,7 @@
 
 .conversation-item {
     padding: 14px;
-    border-left: 3px solid #5b9bd5;
+    border-left: 3px solid #610233;
     background: #f5f9fd;
     border-radius: 0 8px 8px 0;
     margin-bottom: 12px;
@@ -382,7 +382,7 @@
     justify-content: center;
     background: #f1f3ff;
     border-radius: 7px;
-    color: #6777ef;
+    color: #610233;
     font-size: 23px;
     flex-shrink: 0;
 }

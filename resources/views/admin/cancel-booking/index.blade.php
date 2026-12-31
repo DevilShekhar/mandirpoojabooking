@@ -155,7 +155,7 @@
                                             </td>
 
                                             <td>
-                                                <i class="fas fa-praying-hands text-primary mr-1"></i>
+                                                <i class="fas fa-praying-hands  mr-1"></i>
                                                 {{ $booking?->puja?->name
                                                     ?? $booking?->pujaPackage?->name
                                                     ?? $booking?->package_name

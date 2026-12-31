@@ -46,14 +46,18 @@
         background: #fff;
     }
     .booking-details-page .card-header {
-        background: #fff;
-        border-bottom: 1px solid #e5e7eb;
+        background: #FFF6E6;
+        border-bottom: 1px solid #D3AE41;
         padding: 16px 20px;
     }
     .booking-details-page .card-header h5 {
         font-size: 16px;
         font-weight: 600;
         margin: 0;
+        color: #610233;
+    }
+    .booking-alert.booking-alert-info.mb-3 h4 {
+        color: #610233;
     }
     .booking-details-page .card-body {
         padding: 22px;
@@ -101,8 +105,8 @@
         color: #21834a;
     }
     .status-pending {
-        background: #fff4dc;
-        color: #9b6a00;
+        background: #610233;
+        color: #FFF6E6;
     }
     .status-danger {
         background: #fdebec;
@@ -349,6 +353,21 @@
             font-size: 11px;
         }
     }
+    .btn.download-ticket {
+        border-radius: 5px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #fff;
+        background: #610233;
+    }
+    .btn.download-ticket:hover {
+    background: #D3AE41 !important;
+    border-color: #D3AE41 !important;
+    color: #610233 !important;
+    box-shadow: 0 5px 12px rgba(211, 174, 65, 0.3);
+    transform: translateY(-2px);
+}
 </style>
 
 <div class="container-fluid py-4 booking-details-page">
@@ -363,7 +382,7 @@
         </div>
         <div class="d-flex flex-wrap" style="gap:10px;">
             @can('my-download-tickit-booking')
-            <a href="{{ route('admin.my-tickit-booking.download',['orderId' => $firstBooking->razorpay_order_id]) }}"  class="btn btn-success">
+            <a href="{{ route('admin.my-tickit-booking.download',['orderId' => $firstBooking->razorpay_order_id]) }}"  class="btn download-ticket">
                 <i class="fas fa-file-pdf mr-1"></i>
                 Download Ticket
             </a>

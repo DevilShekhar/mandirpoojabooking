@@ -13,7 +13,7 @@
         color: var(--seb-dark);
     }
     .seb-page .seb-hero {
-        background: linear-gradient(120deg, #4338a9, #7165df);
+        background: linear-gradient(120deg, #610233, #610233);
         border-radius: 14px;
         padding: 25px;
         color: #fff;
@@ -89,8 +89,8 @@
     }
 
     .seb-icon-orange {
-        background: #fff2e5;
-        color: #e38a2f;
+        background: #FFF6E6;
+        color: #D3AE41;
     }
 
     .seb-icon-red {
@@ -181,8 +181,8 @@
     }
 
     .seb-status-success {
-        background: #e6f8ef;
-        color: #168b57;
+        background: #FFF6E6;
+        color: #D3AE41;
     }
 
     .seb-status-warning {
@@ -215,7 +215,7 @@
     }
 
     .seb-page .seb-completed-header {
-        background: linear-gradient(110deg, #138b58, #25ad73);
+        background: linear-gradient(110deg, #610233, #610233);
         padding: 16px 20px;
         color: #fff;
     }
@@ -313,7 +313,7 @@
     }
 
     .seb-page .seb-btn-cancel {
-        background: #dc3545;
+        background: #610233;
         color: #fff;
         border: 0;
         border-radius: 7px;
@@ -322,7 +322,7 @@
     }
 
     .seb-page .seb-btn-cancel:hover {
-        background: #bd2635;
+        background: #D3AE41 !important;
         color: #fff;
     }
 
