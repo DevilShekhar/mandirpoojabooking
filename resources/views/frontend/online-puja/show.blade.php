@@ -54,6 +54,8 @@
         return !$hasSeatLimit || (int) $package->devotees_count <= $availableSeats;
     });
     $faqs = $onlinePuja->faqs->values();
+    $pujaVideoUrl = trim((string) ($onlinePuja->video_url ?? ''));
+    $hasPujaVideo = $pujaVideoUrl !== '' && filter_var($pujaVideoUrl, FILTER_VALIDATE_URL);
     $pujaDate = $onlinePuja->puja_datetime
         ? \Carbon\Carbon::parse($onlinePuja->puja_datetime)
         : null;
@@ -95,6 +97,17 @@
                                 <i class="fa fa-star"></i>
                                 Featured Puja
                             </div>
+                        @endif
+                        @if($hasPujaVideo)
+                            <a href="{{ $pujaVideoUrl }}"
+                               class="gallery-video-play"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="Watch {{ $onlinePuja->title }} video"
+                               title="Watch Puja Video">
+                                <span class="gallery-video-play-icon"><i class="fa fa-play"></i></span>
+                                <span class="gallery-video-play-text">Watch Puja Video</span>
+                            </a>
                         @endif
                         @if($galleryImages->count() > 1)
                             <button type="button"
@@ -138,8 +151,9 @@
             <div class="puja-info-column">
                 <div class="puja-info-top">
                     <div class="puja-category-label">
-                        <span class="category-dot"></span>
-                        {{ $onlinePuja->category->name ?? 'Sacred Ritual' }}
+                        <i class="fa fa-laptop" aria-hidden="true"></i>
+
+                        ONLINE PUJA
                     </div>
                     <h1>{{ $onlinePuja->title }}</h1>
                     <div class="puja-title-decoration">
@@ -153,128 +167,103 @@
                         </p>
                     @endif
                 </div>
-                <div class="puja-quick-details">
-                    @if($onlinePuja->temple_name)
-                        <div class="quick-detail-item">
-                            <div class="quick-detail-icon">
-                                <i class="fa fa-building-o" aria-hidden="true"></i>
-                            </div>
-                            <div>
+                @php
+                    $templeLocationText = collect([
+                        $onlinePuja->temple_location,
+                        $onlinePuja->temple_city,
+                        $onlinePuja->temple_state,
+                    ])->filter(fn ($value) => filled($value))->unique()->implode(', ');
+
+                    if (blank($templeLocationText) && filled($onlinePuja->temple_address)) {
+                        $templeLocationText = $onlinePuja->temple_address;
+                    }
+                @endphp
+
+                <div class="puja-quick-details puja-details-reference-card">
+                    <div class="puja-details-card-decoration" aria-hidden="true">
+                        <i class="fa fa-bell"></i>
+                    </div>
+
+                    <div class="puja-details-card-heading">
+                        <span class="puja-details-heading-icon">
+                            <i class="fa fa-calendar-check-o"></i>
+                        </span>
+                        <div>
+                            <span class="puja-details-eyebrow">PUJA INFORMATION</span>
+                            <h2>Temple &amp; Puja Details</h2>
+                        </div>
+                    </div>
+
+                    <div class="puja-details-list">
+                        @if(filled($onlinePuja->temple_name))
+                            <div class="quick-detail-item">
+                                <span class="quick-detail-icon">
+                                    <i class="fa fa-university" aria-hidden="true"></i>
+                                </span>
                                 <span class="quick-detail-label">Temple</span>
+                                <span class="quick-detail-separator">:</span>
                                 <strong>{{ $onlinePuja->temple_name }}</strong>
                             </div>
-                        </div>
-                    @endif
-                    @if($pujaDate)
-                        <div class="quick-detail-item">
-                            <div class="quick-detail-icon">
-                                <i class="fa fa-calendar" aria-hidden="true"></i>
-                            </div>
-                            <div>
+                        @endif
+
+                        @if($pujaDate)
+                            <div class="quick-detail-item">
+                                <span class="quick-detail-icon">
+                                    <i class="fa fa-calendar" aria-hidden="true"></i>
+                                </span>
                                 <span class="quick-detail-label">Puja Date</span>
+                                <span class="quick-detail-separator">:</span>
                                 <strong>{{ $pujaDate->format('d M Y') }}</strong>
                             </div>
-                        </div>
-                    @endif
-                    @if($onlinePuja->day)
-                        <div class="quick-detail-item">
-                            <div class="quick-detail-icon">
-                                <i class="far fa-sun" aria-hidden="true"></i>
-                            </div>
-                            <div>
+                        @endif
+
+                        @if(filled($onlinePuja->puja_day))
+                            <div class="quick-detail-item">
+                                <span class="quick-detail-icon">
+                                    <i class="fa fa-sun-o" aria-hidden="true"></i>
+                                </span>
                                 <span class="quick-detail-label">Day</span>
-                                <strong>{{ $onlinePuja->day }}</strong>
+                                <span class="quick-detail-separator">:</span>
+                                <strong>{{ $onlinePuja->puja_day }}</strong>
                             </div>
-                        </div>
-                    @endif
-                    @if($onlinePuja->tithi)
-                        <div class="quick-detail-item">
-                            <div class="quick-detail-icon">
-                                <i class="fa fa-moon-o" aria-hidden="true"></i>
-                            </div>
-                            <div>
+                        @endif
+
+                        @if(filled($onlinePuja->tithi))
+                            <div class="quick-detail-item">
+                                <span class="quick-detail-icon">
+                                    <i class="fa fa-moon-o" aria-hidden="true"></i>
+                                </span>
                                 <span class="quick-detail-label">Tithi</span>
+                                <span class="quick-detail-separator">:</span>
                                 <strong>{{ $onlinePuja->tithi }}</strong>
                             </div>
-                        </div>
-                    @endif
-                    @if($onlinePuja->muhurat)
-                        <div class="quick-detail-item">
-                            <div class="quick-detail-icon">
-                               <i class="fa fa-clock-o" aria-hidden="true"></i>
-                            </div>
-                            <div>
+                        @endif
+
+                        @if(filled($onlinePuja->muhurat))
+                            <div class="quick-detail-item">
+                                <span class="quick-detail-icon">
+                                    <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                </span>
                                 <span class="quick-detail-label">Muhurat</span>
+                                <span class="quick-detail-separator">:</span>
                                 <strong>{{ $onlinePuja->muhurat }}</strong>
                             </div>
-                        </div>
-                    @endif
-                    @if($onlinePuja->temple_city || $onlinePuja->temple_state)
-                        <div class="quick-detail-item">
-                            <div class="quick-detail-icon">
-                                <i class="fa fa-map-marker" aria-hidden="true"></i>
-                            </div>
-                            <div>
+                        @endif
+
+                        @if(filled($templeLocationText))
+                            <div class="quick-detail-item">
+                                <span class="quick-detail-icon">
+                                    <i class="fa fa-map-marker" aria-hidden="true"></i>
+                                </span>
                                 <span class="quick-detail-label">Location</span>
-                                <strong>
-                                    {{ collect([
-                                        $onlinePuja->temple_city,
-                                        $onlinePuja->temple_state
-                                    ])->filter()->implode(', ') }}
-                                </strong>
+                                <span class="quick-detail-separator">:</span>
+                                <strong>{{ $templeLocationText }}</strong>
                             </div>
-                        </div>
-                    @endif
-                </div>
-                @if($hasSeatLimit)
-                    @php
-                        $seatPercentage = min(
-                            100,
-                            ($bookedSeats / max(1, $totalSeats)) * 100
-                        );
-                    @endphp
-                    <div class="puja-seat-status">
-                        <div class="seat-status-top">
-                            <span>
-                                <i class="fa fa-users"></i>
-                                Participation Availability
-                            </span>
-                            <strong>
-                                {{ number_format($availableSeats) }} / {{ number_format($totalSeats) }} Seats Available
-                            </strong>
-                        </div>
-                        <div class="seat-progress">
-                            <span style="width: {{ $seatPercentage }}%"></span>
-                        </div>
-                        <div class="seat-status-bottom">
-                            <span>{{ number_format($bookedSeats) }} booked</span>
-                            <span>{{ number_format($totalSeats) }} total seats</span>
-                        </div>
-                    </div>
-                @else
-                    <div class="puja-seat-status">
-                        <div class="seat-status-top">
-                            <span>
-                                <i class="fa fa-users"></i>
-                                Participation Availability
-                            </span>
-                            <strong>Unlimited Seats</strong>
-                        </div>
-                    </div>
-                @endif
-                <div class="puja-booking-card">               
-                    <button type="button"
-                            class="participate-main-btn"
-                            id="openPackageModal"
-                            {{ $packages->isEmpty() || $availableSeats <= 0 && $onlinePuja->total_seat ? 'disabled' : '' }}>
-                        <span>Participate in This Puja</span>
-                        <i class="fa fa-arrow-right"></i>
-                    </button>
-                    <div class="booking-trust-note">
-                        <i class="fa fa-check-circle"></i>
-                        Choose your preferred participation package
+                        @endif
                     </div>
                 </div>
+                
+                
             </div>
             {{-- PUJA COUNTDOWN --}}
             @if($pujaDate && $pujaDate->isFuture())
@@ -337,8 +326,8 @@
                     <i class="fa fa-asterisk" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <strong>Authentic Rituals</strong>
-                    <span>Traditional Vedic Practices</span>
+                    <strong>Verified Pandits</strong>
+                    <span>Experienced & Certified</span>
                 </div>
             </div>
             <div class="trust-item">
@@ -346,8 +335,8 @@
                     <i class="fa fa-check-circle-o" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <strong>Experienced Priests</strong>
-                    <span>Performed with Devotion</span>
+                    <strong>Complete Rituals</strong>
+                    <span>As per Vedic Tradition</span>
                 </div>
             </div>
             <div class="trust-item">
@@ -355,8 +344,8 @@
                     <i class="fa fa-video-camera" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <strong>Online Participation</strong>
-                    <span>From Your Home</span>
+                    <strong>Live / Online Participation</strong>
+                    <span>Join from Anywhere</span>
                 </div>
             </div>
             <div class="trust-item">
@@ -364,8 +353,8 @@
                     <i class="fa fa-heart"></i>
                 </div>
                 <div>
-                    <strong>Divine Blessings</strong>
-                    <span>Peace, Positivity and Prosperity</span>
+                    <strong>Secure Booking</strong>
+                    <span>Instant Confirmation</span>
                 </div>
             </div>
         </div>
@@ -376,7 +365,7 @@
         <div class="puja-section-nav-inner">
             @if($onlinePuja->puja_significance)
                 <a href="#significance" class="puja-nav-link active">
-                    Significance
+                    Overview
                 </a>
             @endif
             @if($onlinePuja->puja_benefits)
@@ -407,22 +396,81 @@
         </div>
     </div>
 </div>
+<section class="puja-reference-overview">
+    <div class="container">
+        <div class="puja-reference-overview-card">
+            <div class="puja-reference-overview-copy">
+               
+                <h2>About {{ $onlinePuja->title }}</h2>
+                <p>
+                    {{ $onlinePuja->short_description ?: Str::limit(strip_tags($onlinePuja->puja_significance ?? 'Participate in this sacred Vedic puja and receive divine blessings.'), 260) }}
+                </p>
+            </div>
+            <div class="puja-reference-benefits">
+               
+                    <div class="puja-reference-benefit">
+                        <span class="puja-reference-benefit-icon"><i class="fa fa-globe" aria-hidden="true"></i></span>
+                        <strong>Shani Graha Shanti </strong>
+                      
+                    </div>
+                    <div class="puja-reference-benefit">
+                        <span class="puja-reference-benefit-icon"><i class="fa fa-heart"></i></span>
+                        <strong>Peace & Protetction </strong>
+                      
+                    </div>
+               
+                    <div class="puja-reference-benefit">
+                        <span class="puja-reference-benefit-icon"><i class="fa fa-signal" aria-hidden="true"></i></span>
+                        <strong>Career & stability</strong>
+                      
+                    </div>
+                
+                <div class="puja-reference-benefit">
+                    <span class="puja-reference-benefit-icon"><i class="fa fa-users"></i></span>
+                    <strong>Family Wellbeing</strong>
+                   
+                </div>
+            </div>
+        </div>
+        <div class="puja-reference-online-card">
+            <!-- Left Side Image -->
+            <div class="puja-reference-online-art">
+                <img src="{{ asset('assets/frontend/assets/images/online-puja.png') }}"   alt="Online Puja Live Worship"  class="puja-reference-online-image">
+            </div>
+            <!-- Right Side Content -->
+            <div class="puja-reference-online-copy">
+                <h2>
+                    <i class="fa fa-video-camera"></i>
+                    What is Online Puja?
+                </h2>
+                <p>
+                    Participate in traditional Hindu rituals from anywhere in the world.
+                    Experienced priests perform the puja while you join through your
+                    mobile, tablet or computer from home, office or any location.
+                </p>
+                <div class="puja-reference-online-points">
+                    <span>
+                        <i class="fa fa-video-camera"></i>
+                        Live Puja
+                    </span>
+                    <span>
+                        <i class="fa fa-user"></i>
+                        Experienced Pandits
+                    </span>
+                    <span>
+                        <i class="fa fa-globe"></i>
+                        Join Worldwide
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 <section class="puja-content-section">
     <div class="container">
         <div class="puja-content-layout">
             <div class="puja-content-main">
-                @if($onlinePuja->puja_significance)
-                    <section class="puja-content-block" id="significance">
-                        <div class="section-heading">
-                            <span class="section-eyebrow">UNDERSTANDING THE RITUAL</span>
-                            <h2>Puja Significance</h2>
-                            <p>Discover the spiritual meaning behind this sacred ceremony.</p>
-                        </div>
-                        <div class="puja-rich-content">
-                            {!! $onlinePuja->puja_significance !!}
-                        </div>
-                    </section>
-                @endif
+                
                 @if($onlinePuja->puja_benefits)
                     <section class="puja-content-block" id="benefits">
                         <div class="section-heading">
@@ -552,6 +600,173 @@
         </div>
     </div>
 </section>
+<section class="puja-reference-package-section" id="puja-package-selection">
+    <div class="container">
+        <div class="puja-reference-package-card">
+            <div class="puja-reference-package-heading">
+                <span class="puja-reference-package-icon">
+                    <i class="fa fa-layer-group"></i>
+                </span>
+
+                <div class="puja-reference-package-title-wrap">
+                    <h2>Select Your Puja Package</h2>
+                    <p>Choose a package as per the number of participants and your preference.</p>
+                </div>
+
+                <button type="button"
+                        class="puja-reference-guide"
+                        id="openPackageModalGuide"
+                        {{ $packages->isEmpty() || ($hasSeatLimit && $availableSeats <= 0) ? 'disabled' : '' }}>
+                    <i class="fa fa-info-circle"></i>
+                    Puja Package Guide
+                </button>
+            </div>
+
+            @if($packages->isNotEmpty())
+                <div class="puja-reference-package-options" id="referencePackageOptions">
+                    @foreach($packages as $package)
+                        @php
+                            $referencePackageUnavailable = $hasSeatLimit &&
+                                (int) $package->devotees_count > $availableSeats;
+
+                            $referencePackageSelected = $firstPackage &&
+                                (int) $firstPackage->id === (int) $package->id;
+                        @endphp
+
+                        <button type="button"
+                                class="puja-reference-package-option {{ $referencePackageSelected ? 'is-selected' : '' }} {{ $referencePackageUnavailable ? 'is-unavailable' : '' }}"
+                                data-reference-package="{{ $package->id }}"
+                                data-price="{{ $package->price }}"
+                                data-name="{{ $package->package_name }}"
+                                data-devotees="{{ $package->devotees_count }}"
+                                {{ $referencePackageUnavailable ? 'disabled' : '' }}
+                                aria-pressed="{{ $referencePackageSelected ? 'true' : 'false' }}">
+
+                            <span class="puja-reference-package-radio">
+                                <i class="fa fa-check"></i>
+                            </span>
+
+                            <span class="puja-reference-package-option-icon">
+                                <i class="fa fa-user{{ (int) $package->devotees_count > 1 ? 's' : '' }}"></i>
+                            </span>
+
+                            <span class="puja-reference-package-option-copy">
+                                <strong>{{ $package->package_name }}</strong>
+
+                                <small>
+                                    {{ $package->devotees_count }}
+                                    {{ (int) $package->devotees_count === 1 ? 'participant' : 'participants' }}
+                                </small>
+
+                                @if($package->is_recommended)
+                                    <em><i class="fa fa-star"></i> Recommended</em>
+                                @endif
+
+                                @if($referencePackageUnavailable)
+                                    <small class="package-unavailable-note">
+                                        Not enough seats available
+                                    </small>
+                                @endif
+                            </span>
+
+                            <strong class="puja-reference-package-price">
+                                ₹{{ number_format($package->price, 0) }}
+                            </strong>
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="puja-reference-total-bar">
+                    <div class="puja-reference-total-description">
+                        <span class="puja-reference-total-icon">
+                            <i class="fa fa-coins"></i>
+                        </span>
+
+                        <span>
+                            <strong>Estimated Total</strong>
+
+                            <small>
+                                Selected Package:
+                                <span id="referenceSelectedPackageName">{{ $firstPackage->package_name ?? 'Select a package' }}</span>
+
+                                @if($firstPackage)
+                                    ({{ $firstPackage->devotees_count }}
+                                    {{ (int) $firstPackage->devotees_count === 1 ? 'participant' : 'participants' }})
+                                @endif
+                            </small>
+                        </span>
+                    </div>
+
+                    <strong class="puja-reference-total-amount" id="referenceSelectedPackagePrice">
+                        ₹{{ number_format($firstPackage->price ?? 0, 2) }}
+                    </strong>
+
+                    <button type="button"
+                            class="puja-reference-book-btn"
+                            id="openPackageModalReference"
+                            {{ !$firstPackage ? 'disabled' : '' }}>
+                        Proceed to Book
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="puja-reference-booking-notes">
+                    <span><i class="fa fa-lock"></i> Secure online participation</span>
+                    <span class="note-separator">•</span>
+                    <span><i class="fa fa-check-circle"></i> Booking confirmation after payment</span>
+                    <span class="note-separator">•</span>
+                    <span><i class="fa fa-video-camera"></i> Puja updates as applicable</span>
+                </div>
+            @else
+                <div class="puja-reference-no-package">
+                    <i class="fa fa-box-open"></i>
+                    <strong>No Packages Available</strong>
+                    <span>Participation packages are not available at the moment.</span>
+                </div>
+            @endif
+        </div>
+
+        <div class="puja-reference-service-strip">
+            <div>
+                <i class="fa fa-truck"></i>
+                <span><strong>Delivery Support</strong><small>Where applicable</small></span>
+            </div>
+
+            <div>
+                <i class="fa fa-shield"></i>
+                <span><strong>Safe Payment</strong><small>Secure transaction</small></span>
+            </div>
+
+            <div>
+                <i class="fa fa-shopping-bag"></i>
+                <span><strong>Book with Confidence</strong><small>Secure participation</small></span>
+            </div>
+
+            <div>
+                <i class="fa fa-headphones"></i>
+                <span><strong>Help Center</strong><small>Expert assistance</small></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Direct Cart Form --}}
+<form id="directPujaCartForm"
+      method="POST"
+      action="{{ route('frontend.online-puja.select-package') }}"
+      style="display: none;">
+
+    @csrf
+
+    <input type="hidden"
+           name="puja_id"
+           value="{{ $onlinePuja->id }}">
+
+    <input type="hidden"
+           name="package_id"
+           id="directCartPackageId">
+</form>
+
 @if(isset($relatedPujas) && $relatedPujas->isNotEmpty())
 <section class="related-pujas-section">
     <div class="container">
@@ -780,7 +995,10 @@
 }
 
 /* GENERAL */
-
+.puja-reference-online-art img {
+    width: 100%;
+    height: 100%;
+}
 .puja-detail-hero,
 .puja-content-section,
 .related-pujas-section {
@@ -1031,7 +1249,6 @@
     border-radius: 30px;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1px;
     text-transform: uppercase;
 }
 
@@ -1044,7 +1261,7 @@
 
 .puja-info-top h1 {
     
-    font-size: clamp(30px, 3.1vw, 43px);
+    font-size: 30px;
     line-height: 1.19;
     color: #610233;
     font-weight: 700;
@@ -1307,7 +1524,7 @@
 .trust-item strong {
     display: block;
     color: #3b332a;
-    font-size: 12px;
+    font-size: 15px;
     margin-bottom: 4px;
 }
 
@@ -2604,62 +2821,1140 @@
         font-size: 15px;
     }
 }
+
+
+/* =========================================================
+   ALL SANATAN ONLINE PUJA DETAIL - RESPONSIVE DESIGN LAYER
+   Keeps the existing gallery, countdown, FAQ and booking logic.
+   ========================================================= */
+:root {
+    --puja-primary: #610233;
+    --puja-primary-dark: #470022;
+    --puja-gold: #D3AE41;
+    --puja-gold-light: #FFF0C9;
+    --puja-cream: #FFF6E6;
+    --puja-background: #fffaf2;
+    --puja-text: #33232a;
+    --puja-muted: #75656a;
+    --puja-border: #eadfcf;
+    --puja-shadow: 0 8px 24px rgba(76, 29, 48, .08);
+}
+
+.puja-breadcrumb { background:#fffaf2; padding:11px 0; border-bottom:1px solid #eee3d5; }
+.puja-breadcrumb-inner { gap:9px; font-size:12px; }
+.puja-breadcrumb-inner a { color:#6d5360; }
+.puja-breadcrumb-inner span { color:var(--puja-primary); font-weight:700; }
+.puja-detail-hero { padding:22px 0 20px; background:linear-gradient(180deg,#fffaf2 0%,#fffdf9 100%); }
+.puja-hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:26px; align-items:stretch; }
+.puja-gallery-column { min-width:0; }
+.puja-gallery-card { padding:7px; border-radius:17px; background:#fff; border:1px solid #e8d9c4; box-shadow:var(--puja-shadow); }
+.puja-gallery-main { height:390px; border-radius:12px; background:#f4e8d7; }
+.puja-gallery-slide img { object-fit:cover; }
+.puja-gallery-thumbnails { padding:9px 2px 2px; gap:8px; }
+.gallery-thumb { flex:0 0 76px; width:76px; height:59px; border-radius:8px; border:2px solid transparent; overflow:hidden; }
+.gallery-thumb.active { border-color:var(--puja-gold); box-shadow:0 0 0 2px rgba(211,174,65,.16); }
+.gallery-thumb img { width:100%; height:100%; object-fit:cover; }
+.gallery-caption { margin:9px 3px 0; color:#806c58; font-size:11px; letter-spacing:.2px; }
+.gallery-caption-line { background:var(--puja-gold); }
+.gallery-video-play { position:absolute; z-index:5; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:9px; color:#fff; text-decoration:none!important; }
+.gallery-video-play-icon { width:68px; height:68px; display:flex; align-items:center; justify-content:center; border-radius:50%; color:#fff; background:rgba(97,2,51,.88); border:3px solid rgba(255,255,255,.95); box-shadow:0 5px 24px rgba(0,0,0,.28); transition:transform .2s,background .2s; }
+.gallery-video-play-icon i { margin-left:4px; font-size:23px; }
+.gallery-video-play:hover { color:#fff; }
+.gallery-video-play:hover .gallery-video-play-icon { transform:scale(1.08); background:var(--puja-gold); }
+.gallery-video-play-text { padding:5px 12px; border-radius:20px; background:rgba(45,14,29,.78); font-size:11px; font-weight:700; letter-spacing:.2px; }
+.puja-info-column { padding:23px 24px; border:1px solid #eadbc5; border-radius:17px; background:linear-gradient(145deg,#fffdf8,#fff5e5); box-shadow:var(--puja-shadow); }
+.puja-category-label { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:20px; color:var(--puja-primary); background:#f8e9bd; font-size:10px; font-weight:800; letter-spacing:.45px; }
+.puja-info-top h1 { margin:12px 0 5px; color:var(--puja-primary); font-family:Georgia,serif; font-size:clamp(25px,2.4vw,35px); line-height:1.17; font-weight:700; }
+.puja-title-decoration { margin:8px 0 10px; color:var(--puja-gold); }
+.puja-short-description { color:#5f5353; font-size:13px; line-height:1.65; margin:0 0 16px; }
+.puja-quick-details { display:grid; grid-template-columns:1fr 1fr; gap:0 15px; padding:12px 0; border-top:1px solid #eadfcf; border-bottom:1px solid #eadfcf; }
+.quick-detail-item { display:flex; align-items:flex-start; gap:9px; padding:8px 0; min-width:0; }
+.quick-detail-icon { width:28px; height:28px; flex:0 0 28px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:#f8edda; color:var(--puja-primary); }
+.quick-detail-item > div:last-child { min-width:0; }
+.quick-detail-label { display:block; margin-bottom:2px; color:#8a7776; font-size:10px; font-weight:600; }
+.quick-detail-item strong { display:block; color:#38252e; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+.puja-seat-status { margin-top:14px; padding:12px 13px; border:1px solid #e9dfcf; border-radius:10px; background:#fff; }
+.seat-status-top { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#58444b; font-size:11px; }
+.seat-status-top strong { color:#24734b; text-align:right; }
+.seat-progress { height:7px; margin-top:9px; border-radius:20px; background:#eee7dd; overflow:hidden; }
+.seat-progress span { display:block; height:100%; border-radius:20px; background:linear-gradient(90deg,#32834e,#70ad65); }
+.seat-status-bottom { display:flex; justify-content:space-between; margin-top:6px; color:#8a7b78; font-size:10px; }
+.puja-booking-card { margin-top:14px; padding:0; border:0; background:transparent; box-shadow:none; }
+.participate-main-btn,.sidebar-participate-btn { min-height:46px; border:0; border-radius:9px; background:linear-gradient(135deg,#f0c65b,#d3a12e); color:#4a182a; font-size:14px; font-weight:800; box-shadow:0 4px 12px rgba(153,105,21,.18); transition:.2s; }
+.participate-main-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:12px; }
+.participate-main-btn:hover,.sidebar-participate-btn:hover { background:var(--puja-primary); color:#fff; transform:translateY(-1px); }
+.participate-main-btn:disabled,.sidebar-participate-btn:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+.booking-trust-note { margin-top:8px; text-align:center; color:#75676a; font-size:10px; }
+.booking-trust-note i { color:#398458; margin-right:4px; }
+.puja-trust-strip { padding:0 0 18px; background:#fffdf9; }
+.trust-strip-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid #eadfcf; border-radius:13px; background:#fff; box-shadow:0 4px 15px rgba(70,40,20,.04); }
+.trust-item { display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 10px; border-right:1px solid #e9dfd3; }
+.trust-item:last-child { border-right:0; }
+.trust-icon { color:#a47a25; font-size:23px; }
+.trust-item strong { display:block; color:var(--puja-primary); font-size:15px; }
+.trust-item span { display:block; color:#75676a; font-size:10px; margin-top:2px; }
+.puja-section-navigation { z-index:40; background:rgba(255,250,242,.96); border-top:1px solid #eadfcf; border-bottom:1px solid #e7d9c8; box-shadow:0 4px 12px rgba(45,20,30,.05); }
+.puja-section-nav-inner { display:flex; align-items:center; justify-content:space-around; gap:8px; overflow-x:auto; scrollbar-width:thin; }
+.puja-nav-link { flex:0 0 auto; padding:14px 17px; color:#4c303b; font-size:12px; font-weight:700; border-radius:8px; white-space:nowrap; }
+.puja-nav-link.active,.puja-nav-link:hover { color:#fff; background:var(--puja-primary); }
+.puja-content-section { padding:25px 0 38px; background:#fffaf2; }
+.puja-content-layout { display:grid; grid-template-columns:minmax(0,1fr) 285px; gap:22px; align-items:start; }
+.puja-content-main { min-width:0; }
+.puja-content-block { margin-bottom:18px; padding:22px; border:1px solid #eadfcf; border-radius:14px; background:#fff; box-shadow:0 4px 15px rgba(70,40,20,.035); scroll-margin-top:110px; }
+.section-heading { margin-bottom:13px; }
+.section-eyebrow { color:#a27a2c; font-size:10px; font-weight:800; letter-spacing:1px; }
+.section-heading h2,.related-section-heading h2 { margin:5px 0 5px; color:var(--puja-primary); font-family:Georgia,serif; font-size:24px; font-weight:700; }
+.section-heading p,.related-section-heading p { color:#75676a; font-size:12px; margin:0; }
+.puja-rich-content { color:#50474a; font-size:13px; line-height:1.8; overflow-wrap:anywhere; }
+.puja-rich-content h1,.puja-rich-content h2,.puja-rich-content h3,.puja-rich-content h4 { color:var(--puja-primary); margin:14px 0 8px; }
+.puja-rich-content ul,.puja-rich-content ol { padding-left:22px; }
+.puja-rich-content li { margin-bottom:5px; }
+.puja-rich-content img { max-width:100%; height:auto; border-radius:9px; }
+.temple-information-card { display:flex; gap:15px; padding:16px; border-radius:12px; background:#fff8eb; border:1px solid #eee0c7; }
+.temple-information-icon { width:43px; height:43px; flex:0 0 43px; display:flex; align-items:center; justify-content:center; border-radius:11px; background:var(--puja-primary); color:#fff; font-size:18px; }
+.temple-information-content h3 { margin:0 0 7px; color:var(--puja-primary); font-size:17px; }
+.temple-information-content p { color:#64575a; font-size:12px; line-height:1.6; }
+.puja-content-sidebar { display:grid; gap:14px; position:sticky; top:calc(var(--puja-header-height) + 85px); }
+.sidebar-booking-card,.sidebar-highlights-card { padding:19px; border:1px solid #eadbc5; border-radius:14px; background:#fff; box-shadow:var(--puja-shadow); }
+.sidebar-booking-card { background:linear-gradient(145deg,#fff9ed,#fff); }
+.sidebar-eyebrow { color:#a17a2e; font-size:9px; font-weight:800; letter-spacing:1px; }
+.sidebar-card-top h3 { color:var(--puja-primary); font-family:Georgia,serif; font-size:20px; line-height:1.25; margin:8px 0; }
+.sidebar-card-top p { color:#76676b; font-size:11px; line-height:1.6; }
+.sidebar-participate-btn { width:100%; margin-top:8px; padding:12px; }
+.sidebar-assurance { margin-top:10px; color:#6f6264; text-align:center; font-size:10px; }
+.sidebar-assurance i { color:#37865b; }
+.sidebar-highlights-card h4 { color:var(--puja-primary); font-size:14px; margin:0 0 12px; }
+.sidebar-highlight { display:flex; gap:8px; align-items:flex-start; margin:9px 0; color:#65575b; font-size:11px; }
+.sidebar-highlight i { color:#39845a; margin-top:2px; }
+.related-pujas-section { padding:35px 0 45px; background:#fffdf9; }
+.related-section-heading { margin-bottom:17px; }
+.related-puja-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; }
+.related-puja-card { overflow:hidden; border:1px solid #eadfcf; border-radius:13px; background:#fff; box-shadow:0 5px 16px rgba(70,40,20,.05); text-decoration:none!important; transition:transform .2s,box-shadow .2s; }
+.related-puja-card:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(70,40,20,.1); }
+.related-puja-image { height:175px; background:#f4eadb; }
+.related-puja-image img { width:100%; height:100%; object-fit:cover; }
+.related-puja-body { padding:14px; }
+.related-category { color:#a17a2e; font-size:9px; font-weight:800; text-transform:uppercase; }
+.related-puja-body h3 { color:var(--puja-primary); font-size:16px; margin:6px 0; }
+.related-puja-body p { color:#75676a; font-size:11px; line-height:1.5; }
+.related-puja-footer { color:var(--puja-primary); font-size:11px; font-weight:800; }
+.package-modal-overlay { z-index:9999; background:rgba(30,12,22,.68); backdrop-filter:blur(4px); }
+.package-modal-dialog { border:1px solid #e9d9bf; border-radius:17px; box-shadow:0 22px 70px rgba(0,0,0,.25); }
+.package-modal-header { background:linear-gradient(135deg,#610233,#7c1748); }
+.package-modal-header h2 { color:#fff; }
+.package-modal-header p { color:rgba(255,255,255,.8); }
+.package-option-card { border-color:#e9dfd1; border-radius:11px; }
+.package-option-card.selected,.package-option-card.recommended-package { border-color:var(--puja-gold); background:#fff9e9; }
+.package-option-price strong,.selected-summary-price strong { color:var(--puja-primary); }
+.modal-continue-btn { background:linear-gradient(135deg,#f0c65b,#d3a12e); color:#4a182a; border-radius:8px; }
+.modal-cancel-btn { border-radius:8px; }
+.puja-faq-item { border:1px solid #eadfcf; border-radius:9px; overflow:hidden; margin-top:9px; }
+.puja-faq-question { padding:13px 15px; color:var(--puja-primary); background:#fffaf2; }
+.puja-faq-answer { background:#fff; }
+
+@media (max-width: 991px) {
+    .puja-hero-grid { grid-template-columns:1fr 1fr; gap:16px; }
+    .puja-gallery-main { height:330px; }
+    .puja-info-column { padding:18px; }
+    .puja-content-layout { grid-template-columns:minmax(0,1fr) 250px; gap:15px; }
+    .trust-item { justify-content:flex-start; }
+    .trust-item strong { font-size:11px; }
+    .trust-item span { font-size:9px; }
+}
+@media (max-width: 767px) {
+    .puja-detail-hero { padding:14px 0 17px; }
+    .puja-hero-grid { grid-template-columns:1fr; gap:14px; }
+    .puja-gallery-main { height:clamp(230px,58vw,360px); }
+    .puja-gallery-card { padding:6px; }
+    .puja-info-column { padding:17px 15px; }
+    .puja-info-top h1 { font-size:26px; }
+    .puja-quick-details { gap:0 10px; }
+    .trust-strip-grid { grid-template-columns:1fr 1fr; }
+    .trust-item { padding:12px 10px; border-bottom:1px solid #e9dfd3; }
+    .trust-item:nth-child(2) { border-right:0; }
+    .trust-item:nth-child(3),.trust-item:nth-child(4) { border-bottom:0; }
+    .puja-section-nav-inner { justify-content:flex-start; padding:0 4px; }
+    .puja-nav-link { padding:12px 13px; font-size:11px; }
+    .puja-content-section { padding:17px 0 28px; }
+    .puja-content-layout { grid-template-columns:1fr; }
+    .puja-content-sidebar { position:static; grid-template-columns:1fr 1fr; }
+    .puja-content-block { padding:17px 14px; margin-bottom:13px; }
+    .section-heading h2,.related-section-heading h2 { font-size:22px; }
+    .related-puja-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .related-puja-image { height:145px; }
+}
+@media (max-width: 480px) {
+    .puja-breadcrumb { padding:9px 0; }
+    .puja-breadcrumb-inner { font-size:10px; gap:6px; }
+    .puja-gallery-main { height:250px; }
+    .gallery-thumb { flex-basis:59px; width:59px; height:49px; }
+    .gallery-video-play-icon { width:56px; height:56px; }
+    .gallery-video-play-icon i { font-size:19px; }
+    .gallery-video-play-text { font-size:10px; }
+    .puja-info-top h1 { font-size:23px; }
+    .puja-quick-details { grid-template-columns:1fr 1fr; }
+    .quick-detail-item strong { font-size:11px; }
+    .seat-status-top { align-items:flex-start; flex-direction:column; }
+    .seat-status-top strong { text-align:left; }
+    .trust-item { gap:7px; padding:10px 7px; }
+    .trust-icon { font-size:19px; }
+    .trust-item strong { font-size:10px; }
+    .trust-item span { font-size:8px; }
+    .puja-content-sidebar { grid-template-columns:1fr; }
+    .related-puja-grid { grid-template-columns:1fr; }
+    .related-puja-image { height:190px; }
+    .package-modal-overlay { padding:8px; }
+    .package-modal-dialog { max-height:94vh; }
+}
+
+
+/* ==========================================================
+   REFERENCE SCREEN DESIGN - ONLINE PUJA DETAIL
+   Keeps the original gallery, countdown and FAQ behavior.
+   ========================================================== */
+.puja-reference-overview,
+.puja-reference-package-section {
+    padding: 12px 0 0;
+    background: #fffaf2;
+}
+.puja-reference-overview-card,
+.puja-reference-online-card,
+.puja-reference-package-card {
+    border: 1px solid #ead9b8;
+    border-radius: 17px;
+    background: linear-gradient(135deg, #fffdf8, #fff5e4);
+    box-shadow: 0 5px 18px rgba(97, 2, 51, .07);
+}
+.puja-reference-overview-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    gap: 24px;
+    align-items: center;
+    padding: 20px 24px;
+}
+.puja-reference-kicker {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: #a58b68;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.15px;
+}
+.puja-reference-overview-copy h2,
+.puja-reference-online-copy h2,
+.puja-reference-package-heading h2 {
+    margin: 0 0 8px;
+    color: #610233;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(21px, 2vw, 27px);
+    font-weight: 700;
+}
+.puja-reference-overview-copy p,
+.puja-reference-online-copy p,
+.puja-reference-package-heading p {
+    margin: 0;
+    color: #594b43;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.puja-reference-benefits {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.puja-reference-benefit {
+    min-height: 104px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid #ead9bd;
+    border-radius: 12px;
+    background: rgba(255,255,255,.65);
+}
+.puja-reference-benefit-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 7px;
+    border-radius: 50%;
+    color: #610233;
+    background: #fff0d4;
+    font-size: 19px;
+}
+.puja-reference-benefit strong {
+    color: #610233;
+    font-size: 11px;
+    line-height: 1.3;
+}
+.puja-reference-benefit small {
+    margin-top: 3px;
+    color: #76685c;
+    font-size: 9px;
+}
+.puja-reference-online-card {
+    margin-top: 15px;
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: minmax(190px, .7fr) minmax(0, 1.3fr);
+    align-items: center;
+    gap: 24px;
+    overflow: hidden;
+    background: linear-gradient(110deg, #fff8e9, #fff2d9);
+}
+.puja-reference-online-art {
+    min-height: 145px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+}
+.puja-reference-device-screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #fff4dc;
+    background: linear-gradient(145deg, #610233, #a34c27);
+    border: 5px solid #3f2630;
+    border-radius: 8px;
+}
+.puja-reference-device-screen i { font-size: 32px; }
+.puja-reference-device-screen span {
+    padding: 3px 8px;
+    border-radius: 20px;
+    color: #fff;
+    background: #c52d32;
+    font-size: 9px;
+    font-weight: 800;
+}
+.puja-reference-laptop { width: 190px; height: 112px; }
+.puja-reference-laptop-base {
+    height: 7px;
+    margin: 0 -12px;
+    border-radius: 0 0 12px 12px;
+    background: #8c8174;
+}
+.puja-reference-mobile {
+    position: absolute;
+    right: 5%;
+    bottom: 0;
+    width: 55px;
+    height: 91px;
+    padding: 4px;
+    border: 3px solid #4d3940;
+    border-radius: 11px;
+    background: #fff;
+}
+.puja-reference-mobile .puja-reference-device-screen { border-width: 2px; border-radius: 6px; }
+.puja-reference-mobile .puja-reference-device-screen i { font-size: 23px; }
+.puja-reference-diya {
+    position: absolute;
+    left: 5%;
+    bottom: 2px;
+    color: #b57a1d;
+    font-size: 27px;
+}
+.puja-reference-online-copy h2 i {
+    margin-right: 7px;
+    font-size: 22px;
+}
+.puja-reference-online-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 13px;
+}
+.puja-reference-online-points span {
+    flex: 1 1 145px;
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #e4cda5;
+    border-radius: 9px;
+    color: #610233;
+    background: rgba(255,255,255,.7);
+    font-size: 11px;
+    font-weight: 700;
+}
+.puja-reference-online-points i { color: #a58b68; font-size: 15px; }
+.puja-reference-package-section { padding-top: 15px; }
+.puja-reference-package-card { padding: 19px 22px; }
+.puja-reference-package-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 17px;
+}
+.puja-reference-package-icon {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: #610233;
+    border-radius: 50%;
+    font-size: 19px;
+}
+.puja-reference-package-heading h2 { margin-bottom: 3px; font-size: 22px; }
+.puja-reference-package-heading p { font-size: 11px; }
+.puja-reference-guide {
+    margin-left: auto;
+    padding: 8px 12px;
+    border: 1px solid #e6d3b3;
+    border-radius: 20px;
+    color: #610233;
+    background: #fffaf1;
+    font-size: 10px;
+    font-weight: 700;
+}
+.puja-reference-package-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.puja-reference-package-option {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    text-align: left;
+    border: 1px solid #e6d8c4;
+    border-radius: 12px;
+    color: #610233;
+    background: #fffdf9;
+    cursor: pointer;
+    transition: .2s ease;
+}
+.puja-reference-package-option:hover,
+.puja-reference-package-option.is-recommended {
+    border-color: #d3ae41;
+    background: #fff5d9;
+}
+.puja-reference-package-option:disabled { opacity: .5; cursor: not-allowed; }
+.puja-reference-package-radio {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    border: 1.5px solid #c9bda9;
+    border-radius: 50%;
+    background: #fff;
+}
+.puja-reference-package-option.is-recommended .puja-reference-package-radio {
+    border: 5px solid #610233;
+}
+.puja-reference-package-option-icon { font-size: 22px; }
+.puja-reference-package-option-copy {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+.puja-reference-package-option-copy strong { font-size: 13px; }
+.puja-reference-package-option-copy small { margin-top: 3px; color: #796b5d; font-size: 10px; }
+.puja-reference-package-option-copy em {
+    width: fit-content;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    color: #77500b;
+    background: #f7e6b9;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 700;
+}
+.puja-reference-package-price { white-space: nowrap; font-size: 16px; }
+.puja-reference-no-package { grid-column: 1 / -1; color: #796b5d; }
+.puja-reference-package-bottom {
+    margin-top: 17px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border: 1px solid #ead7a9;
+    border-radius: 10px;
+    background: #fff2ce;
+}
+.puja-reference-package-bottom > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.puja-reference-package-bottom span {
+    color: #5d4a38;
+    font-size: 10px;
+}
+.puja-reference-package-bottom span i { margin-right: 5px; color: #8e6822; }
+.puja-reference-book-btn {
+    flex: 0 0 auto;
+    padding: 10px 19px;
+    border: 0;
+    border-radius: 8px;
+    color: #610233;
+    background: linear-gradient(135deg, #e9c45c, #d3ae41);
+    box-shadow: 0 3px 8px rgba(97,2,51,.13);
+    font-size: 12px;
+    font-weight: 800;
+}
+.puja-reference-book-btn:disabled,
+.puja-reference-guide:disabled { opacity: .55; cursor: not-allowed; }
+.puja-reference-service-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin: 14px 0 20px;
+    padding: 13px 0;
+    border-top: 1px solid #e7d8c2;
+    border-bottom: 1px solid #e7d8c2;
+}
+.puja-reference-service-strip > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 5px 10px;
+    border-right: 1px solid #e0d2bf;
+}
+.puja-reference-service-strip > div:last-child { border-right: 0; }
+.puja-reference-service-strip > div > i { color: #610233; font-size: 24px; }
+.puja-reference-service-strip span { display: flex; flex-direction: column; }
+.puja-reference-service-strip strong { color: #610233; font-size: 11px; }
+.puja-reference-service-strip small { color: #76685c; font-size: 9px; }
+.gallery-video-play {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: #fff !important;
+    text-decoration: none !important;
+}
+.gallery-video-play-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(97,2,51,.78);
+    box-shadow: 0 4px 18px rgba(0,0,0,.28);
+    font-size: 21px;
+    transition: .2s ease;
+}
+.gallery-video-play:hover .gallery-video-play-icon {
+    transform: scale(1.08);
+    background: #d3ae41;
+    color: #610233;
+}
+.gallery-video-play-text {
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: rgba(40,15,25,.72);
+    font-size: 9px;
+    font-weight: 700;
+}
+@media (max-width: 767px) {
+    .puja-reference-overview-card,
+    .puja-reference-online-card { grid-template-columns: 1fr; padding: 17px; gap: 15px; }
+    .puja-reference-benefits { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .puja-reference-benefit { min-height: 90px; padding: 9px 5px; }
+    .puja-reference-benefit-icon { width: 34px; height: 34px; font-size: 16px; }
+    .puja-reference-benefit strong { font-size: 9px; }
+    .puja-reference-benefit small { font-size: 8px; }
+    .puja-reference-online-art { min-height: 125px; }
+    .puja-reference-package-heading { flex-wrap: wrap; }
+    .puja-reference-guide { margin-left: 56px; }
+    .puja-reference-package-options { grid-template-columns: 1fr; }
+    .puja-reference-package-card { padding: 15px; }
+    .puja-reference-package-bottom { align-items: stretch; flex-direction: column; }
+    .puja-reference-book-btn { width: 100%; }
+    .puja-reference-service-strip { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 12px; }
+    .puja-reference-service-strip > div:nth-child(2) { border-right: 0; }
+    .puja-reference-service-strip > div { justify-content: flex-start; }
+}
+@media (max-width: 420px) {
+    .puja-reference-benefits { gap: 5px; }
+    .puja-reference-benefit strong { font-size: 8px; }
+    .puja-reference-online-points { display: grid; grid-template-columns: 1fr; }
+    .puja-reference-package-heading h2 { font-size: 19px; }
+    .puja-reference-package-option { gap: 8px; padding: 11px 9px; }
+    .puja-reference-package-price { font-size: 14px; }
+    .puja-reference-service-strip > div { gap: 7px; padding: 4px 6px; }
+    .puja-reference-service-strip > div > i { font-size: 19px; }
+    .puja-reference-service-strip strong { font-size: 9px; }
+}
+
+
+/* ==========================================================
+   FINAL PACKAGE DESIGN - SCREENSHOT MATCH
+   Dynamic package data; existing checkout modal is retained.
+   ========================================================== */
+.puja-reference-package-section {
+    padding: 15px 0 0;
+    background: #fffaf2;
+}
+.puja-reference-package-card {
+    padding: 18px 16px 13px;
+    border: 1px solid #ead9b8;
+    border-radius: 17px;
+    background: linear-gradient(135deg, #fffdf8, #fffaf1);
+    box-shadow: 0 5px 18px rgba(97, 2, 51, .07);
+}
+.puja-reference-package-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 15px;
+}
+.puja-reference-package-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: #610233;
+    font-size: 18px;
+}
+.puja-reference-package-title-wrap { min-width: 0; }
+.puja-reference-package-heading h2 {
+    margin: 0 0 3px;
+    color: #610233;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 700;
+}
+.puja-reference-package-heading p {
+    margin: 0;
+    color: #51463e;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.puja-reference-guide {
+    margin-left: auto;
+    padding: 7px 11px;
+    flex: 0 0 auto;
+    border: 1px solid #ead9bd;
+    border-radius: 20px;
+    color: #610233;
+    background: #fffaf1;
+    font-size: 10px;
+    font-weight: 700;
+}
+.puja-reference-guide i { margin-right: 4px; color: #a58b68; }
+.puja-reference-package-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 12px;
+}
+.puja-reference-package-option {
+    width: 100%;
+    min-width: 0;
+    min-height: 73px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 13px;
+    text-align: left;
+    border: 1px solid #e6d8c4;
+    border-radius: 11px;
+    color: #610233;
+    background: #fffdf9;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.puja-reference-package-option:hover {
+    border-color: #d3ae41;
+    background: #fff8e9;
+}
+.puja-reference-package-option.is-selected {
+    border: 1.5px solid #c69b45;
+    background: linear-gradient(110deg, #fff8e7, #ffefc5);
+    box-shadow: inset 0 0 0 1px rgba(211,174,65,.12);
+}
+.puja-reference-package-option:disabled {
+    opacity: .52;
+    cursor: not-allowed;
+}
+.puja-reference-package-radio {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #c9bda9;
+    border-radius: 50%;
+    color: transparent;
+    background: #fff;
+    font-size: 9px;
+}
+.puja-reference-package-option.is-selected .puja-reference-package-radio {
+    border-color: #610233;
+    color: #fff;
+    background: #610233;
+}
+.puja-reference-package-option-icon {
+    flex: 0 0 27px;
+    color: #610233;
+    text-align: center;
+    font-size: 22px;
+}
+.puja-reference-package-option-copy {
+    min-width: 0;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.puja-reference-package-option-copy strong {
+    color: #610233;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+.puja-reference-package-option-copy small {
+    margin-top: 2px;
+    color: #54483e;
+    font-size: 10px;
+    line-height: 1.35;
+}
+.puja-reference-package-option-copy em {
+    margin-top: 3px;
+    color: #8c651c;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 700;
+}
+.puja-reference-package-option-copy em i { margin-right: 3px; }
+.puja-reference-package-option-copy .package-unavailable-note { color: #b42318; }
+.puja-reference-package-price {
+    flex: 0 0 auto;
+    color: #610233;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.puja-reference-total-bar {
+    min-height: 61px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 20px;
+    margin-top: 16px;
+    padding: 9px 12px;
+    border: 1px solid #e8d49e;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #fff2ce, #fff8e7);
+}
+.puja-reference-total-description {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.puja-reference-total-icon {
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
+    display: grid;
+    place-items: center;
+    color: #a5781e;
+    font-size: 23px;
+}
+.puja-reference-total-description > span:last-child {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.puja-reference-total-description strong {
+    color: #610233;
+    font-size: 14px;
+    line-height: 1.3;
+}
+.puja-reference-total-description small {
+    overflow: hidden;
+    color: #51463e;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.puja-reference-total-amount {
+    min-width: 155px;
+    padding: 0 18px;
+    border-left: 1px solid #c9ad72;
+    color: #610233;
+    font-size: 21px;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+}
+.puja-reference-book-btn {
+    min-width: 175px;
+    padding: 10px 16px;
+    border: 1px solid #d1a33c;
+    border-radius: 9px;
+    color: #610233;
+    background: linear-gradient(135deg, #f4d16e, #d3ae41);
+    box-shadow: 0 3px 8px rgba(97,2,51,.13);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.puja-reference-book-btn:hover:not(:disabled) {
+    background: #610233;
+    border-color: #610233;
+    color: #fff;
+}
+.puja-reference-book-btn:disabled,
+.puja-reference-guide:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+.puja-reference-booking-notes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 4px 0;
+    color: #51463e;
+    font-size: 9px;
+}
+.puja-reference-booking-notes i {
+    margin-right: 3px;
+    color: #610233;
+}
+.puja-reference-booking-notes .note-separator { color: #b7a58b; }
+.puja-reference-no-package {
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #76685c;
+    text-align: center;
+}
+.puja-reference-no-package > i { color: #a58b68; font-size: 27px; }
+.puja-reference-no-package strong { color: #610233; font-size: 15px; }
+.puja-reference-no-package span { font-size: 11px; }
+.puja-reference-service-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin: 14px 0 20px;
+    padding: 13px 0;
+    border-top: 1px solid #e7d8c2;
+    border-bottom: 1px solid #e7d8c2;
+}
+.puja-reference-service-strip > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 5px 10px;
+    border-right: 1px solid #e0d2bf;
+}
+.puja-reference-service-strip > div:last-child { border-right: 0; }
+.puja-reference-service-strip > div > i { color: #610233; font-size: 24px; }
+.puja-reference-service-strip span { display: flex; flex-direction: column; }
+.puja-reference-service-strip strong { color: #610233; font-size: 11px; }
+.puja-reference-service-strip small { color: #76685c; font-size: 9px; }
+
+@media (max-width: 767px) {
+    .puja-reference-package-card { padding: 15px 12px 12px; }
+    .puja-reference-package-heading { align-items: flex-start; flex-wrap: wrap; }
+    .puja-reference-package-heading h2 { font-size: 19px; }
+    .puja-reference-package-heading p { font-size: 10px; }
+    .puja-reference-guide { margin-left: 52px; }
+    .puja-reference-package-options { grid-template-columns: 1fr; padding: 0; gap: 9px; }
+    .puja-reference-package-option { min-height: 68px; }
+    .puja-reference-total-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 9px;
+        padding: 10px;
+    }
+    .puja-reference-total-amount {
+        min-width: 0;
+        padding: 0 0 0 10px;
+        border-left: 1px solid #c9ad72;
+        font-size: 17px;
+    }
+    .puja-reference-book-btn { grid-column: 1 / -1; width: 100%; }
+    .puja-reference-booking-notes { justify-content: flex-start; line-height: 1.6; }
+    .puja-reference-service-strip { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 12px; }
+    .puja-reference-service-strip > div { justify-content: flex-start; }
+    .puja-reference-service-strip > div:nth-child(2) { border-right: 0; }
+}
+@media (max-width: 420px) {
+    .puja-reference-package-heading { gap: 9px; }
+    .puja-reference-package-icon { width: 35px; height: 35px; flex-basis: 35px; font-size: 16px; }
+    .puja-reference-guide { margin-left: 44px; }
+    .puja-reference-package-option { gap: 8px; padding: 9px; }
+    .puja-reference-package-option-icon { flex-basis: 22px; font-size: 19px; }
+    .puja-reference-package-option-copy strong { font-size: 12px; }
+    .puja-reference-package-price { font-size: 13px; }
+    .puja-reference-total-description strong { font-size: 12px; }
+    .puja-reference-total-description small { max-width: 170px; font-size: 9px; }
+    .puja-reference-service-strip > div { gap: 7px; padding: 4px 6px; }
+    .puja-reference-service-strip > div > i { font-size: 19px; }
+    .puja-reference-service-strip strong { font-size: 9px; }
+}
+
+
+/* ==========================================================
+   PUJA DETAILS PANEL - SCREENSHOT MATCHED DESIGN
+   ========================================================== */
+.puja-info-column .puja-details-reference-card {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 16px 0 0;
+    padding: 17px 19px 15px;
+    border: 1px solid #ead8b7;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #fffdf8 0%, #fff6e7 100%);
+    box-shadow: 0 5px 16px rgba(97, 2, 51, .055);
+}
+.puja-details-card-decoration {
+    position: absolute;
+    z-index: -1;
+    top: 5px;
+    right: 13px;
+    color: rgba(211, 174, 65, .23);
+    font-size: 54px;
+    transform: rotate(8deg);
+    pointer-events: none;
+}
+.puja-details-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eadfcf;
+}
+.puja-details-heading-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    color: #fff;
+    background: #610233;
+    font-size: 15px;
+}
+.puja-details-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    color: #a58b68;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+.puja-details-card-heading h2 {
+    margin: 0;
+    color: #610233;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+.puja-info-column .puja-details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.puja-info-column .puja-details-list .quick-detail-item {
+    display: grid;
+    grid-template-columns: 25px minmax(72px, 94px) 10px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e9dcc8;
+}
+.puja-info-column .puja-details-list .quick-detail-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 1px;
+}
+.puja-info-column .puja-details-list .quick-detail-icon {
+    width: 25px;
+    height: 25px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    color: #610233;
+    background: #f8ecd5;
+    font-size: 12px;
+}
+.puja-info-column .puja-details-list .quick-detail-label {
+    display: block;
+    margin: 0;
+    color: #5b3546;
+    font-size: 11px;
+    line-height: 1.35;
+    font-weight: 700;
+}
+.puja-info-column .puja-details-list .quick-detail-separator {
+    color: #a58b68;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+.puja-info-column .puja-details-list .quick-detail-item strong {
+    display: block;
+    min-width: 0;
+    color: #292127;
+    font-size: 11px;
+    line-height: 1.45;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 575px) {
+    .puja-info-column .puja-details-reference-card {
+        margin-top: 13px;
+        padding: 14px 13px 12px;
+        border-radius: 12px;
+    }
+    .puja-details-card-decoration { right: 9px; font-size: 42px; }
+    .puja-details-card-heading { margin-bottom: 8px; padding-bottom: 8px; }
+    .puja-details-card-heading h2 { font-size: 16px; }
+    .puja-info-column .puja-details-list .quick-detail-item {
+        grid-template-columns: 24px minmax(65px, 82px) 8px minmax(0, 1fr);
+        gap: 6px;
+        padding: 7px 0;
+    }
+    .puja-info-column .puja-details-list .quick-detail-label,
+    .puja-info-column .puja-details-list .quick-detail-item strong {
+        font-size: 10px;
+    }
+}
+
 </style>
 @endpush
-
-
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    /* =========================================================
+       1. PUJA COUNTDOWN
+    ========================================================= */
+
     const countdownElement = document.getElementById('pujaCountdown');
+
     if (countdownElement) {
+
         const targetDate = new Date(
             countdownElement.dataset.date
         ).getTime();
+
+        let countdownInterval = null;
+
         function updatePujaCountdown() {
+
             const now = Date.now();
             const distance = targetDate - now;
+
             if (distance <= 0) {
-                clearInterval(countdownInterval);
+
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                }
+
                 countdownElement.innerHTML = `
                     <div class="countdown-completed">
                         <i class="fa fa-check-circle"></i>
                         Puja Has Started!
                     </div>
                 `;
+
                 return;
             }
+
             const days = Math.floor(
                 distance / (1000 * 60 * 60 * 24)
             );
+
             const hours = Math.floor(
                 (distance % (1000 * 60 * 60 * 24)) /
                 (1000 * 60 * 60)
             );
+
             const minutes = Math.floor(
                 (distance % (1000 * 60 * 60)) /
                 (1000 * 60)
             );
+
             const seconds = Math.floor(
                 (distance % (1000 * 60)) / 1000
             );
-            document.getElementById('countdownDays').textContent =
-                String(days).padStart(2, '0');
-            document.getElementById('countdownHours').textContent =
-                String(hours).padStart(2, '0');
-            document.getElementById('countdownMinutes').textContent =
-                String(minutes).padStart(2, '0');
-            document.getElementById('countdownSeconds').textContent =
-                String(seconds).padStart(2, '0');
+
+            const daysElement = document.getElementById('countdownDays');
+            const hoursElement = document.getElementById('countdownHours');
+            const minutesElement = document.getElementById('countdownMinutes');
+            const secondsElement = document.getElementById('countdownSeconds');
+
+            if (daysElement) {
+                daysElement.textContent = String(days).padStart(2, '0');
+            }
+
+            if (hoursElement) {
+                hoursElement.textContent = String(hours).padStart(2, '0');
+            }
+
+            if (minutesElement) {
+                minutesElement.textContent = String(minutes).padStart(2, '0');
+            }
+
+            if (secondsElement) {
+                secondsElement.textContent = String(seconds).padStart(2, '0');
+            }
         }
+
         updatePujaCountdown();
-        const countdownInterval = setInterval(
-            updatePujaCountdown,
-            1000
-        );
+
+        if (targetDate > Date.now()) {
+            countdownInterval = setInterval(
+                updatePujaCountdown,
+                1000
+            );
+        }
     }
-    const navigation = document.getElementById('pujaSectionNavigation');
+
+
+    /* =========================================================
+       2. HEADER OFFSET
+    ========================================================= */
+
+    const navigation = document.getElementById(
+        'pujaSectionNavigation'
+    );
+
     function updateHeaderOffset() {
+
         const headerSelectors = [
             '#header',
             '#site-header',
@@ -2670,17 +3965,24 @@ document.addEventListener('DOMContentLoaded', function () {
             '.navbar',
             'header'
         ];
+
         let header = null;
+
         for (const selector of headerSelectors) {
+
             const elements = document.querySelectorAll(selector);
+
             for (const element of elements) {
+
                 if (
                     element === navigation ||
                     navigation?.contains(element)
                 ) {
                     continue;
                 }
+
                 const style = window.getComputedStyle(element);
+
                 if (
                     style.position === 'fixed' ||
                     style.position === 'sticky'
@@ -2689,361 +3991,881 @@ document.addEventListener('DOMContentLoaded', function () {
                     break;
                 }
             }
+
             if (header) break;
         }
+
         let headerHeight = 0;
+
         if (header) {
+
             const rect = header.getBoundingClientRect();
             const style = window.getComputedStyle(header);
+
             if (
                 rect.height > 0 &&
                 rect.bottom > 0 &&
-                (style.position === 'fixed' ||
-                 style.position === 'sticky')
+                (
+                    style.position === 'fixed' ||
+                    style.position === 'sticky'
+                )
             ) {
                 headerHeight = rect.bottom;
             }
         }
+
         document.documentElement.style.setProperty(
             '--puja-header-height',
             headerHeight + 'px'
         );
     }
+
     updateHeaderOffset();
-    window.addEventListener('resize', updateHeaderOffset);
-    window.addEventListener('scroll', updateHeaderOffset, {
-        passive: true
-    });
+
+    window.addEventListener(
+        'resize',
+        updateHeaderOffset
+    );
+
+    window.addEventListener(
+        'scroll',
+        updateHeaderOffset,
+        { passive: true }
+    );
+
     if ('ResizeObserver' in window) {
+
         const headerElement = document.querySelector(
             '#header, #site-header, .site-header, .main-header, .header-area, .main-navbar, .navbar, header'
         );
+
         if (headerElement) {
+
             const headerObserver = new ResizeObserver(function () {
                 updateHeaderOffset();
             });
+
             headerObserver.observe(headerElement);
         }
     }
+
+
+    /* =========================================================
+       3. PUJA IMAGE GALLERY
+    ========================================================= */
+
     const slides = document.querySelectorAll('.puja-gallery-slide');
     const thumbnails = document.querySelectorAll('.gallery-thumb');
+
     const previousButton = document.querySelector('.gallery-prev');
     const nextButton = document.querySelector('.gallery-next');
+
     const galleryCurrent = document.getElementById('galleryCurrent');
     const galleryMain = document.querySelector('.puja-gallery-main');
+
     let currentSlide = 0;
     let galleryTimer = null;
+
     function showGallerySlide(index) {
+
         if (!slides.length) return;
+
         currentSlide = (index + slides.length) % slides.length;
+
         slides.forEach((slide, i) => {
             slide.classList.toggle(
                 'active',
                 i === currentSlide
             );
         });
+
         thumbnails.forEach((thumb, i) => {
             thumb.classList.toggle(
                 'active',
                 i === currentSlide
             );
         });
+
         if (galleryCurrent) {
             galleryCurrent.textContent = currentSlide + 1;
         }
     }
+
     function startGalleryAutoplay() {
+
         if (slides.length <= 1) return;
+
         clearInterval(galleryTimer);
+
         galleryTimer = setInterval(function () {
             showGallerySlide(currentSlide + 1);
         }, 5000);
     }
+
     function stopGalleryAutoplay() {
         clearInterval(galleryTimer);
     }
+
     if (previousButton) {
+
         previousButton.addEventListener('click', function () {
+
             showGallerySlide(currentSlide - 1);
             startGalleryAutoplay();
+
         });
     }
+
     if (nextButton) {
+
         nextButton.addEventListener('click', function () {
+
             showGallerySlide(currentSlide + 1);
             startGalleryAutoplay();
+
         });
     }
+
     thumbnails.forEach((thumb, index) => {
+
         thumb.addEventListener('click', function () {
+
             showGallerySlide(index);
             startGalleryAutoplay();
+
         });
     });
+
     if (galleryMain) {
-        galleryMain.addEventListener('mouseenter', stopGalleryAutoplay);
-        galleryMain.addEventListener('mouseleave', startGalleryAutoplay);
+
+        galleryMain.addEventListener(
+            'mouseenter',
+            stopGalleryAutoplay
+        );
+
+        galleryMain.addEventListener(
+            'mouseleave',
+            startGalleryAutoplay
+        );
     }
+
     startGalleryAutoplay();
+
+
+    /* =========================================================
+       4. PACKAGE ELEMENTS
+    ========================================================= */
+
     const packageModal = document.getElementById('packageModal');
+
     const openModalButtons = [
         document.getElementById('openPackageModal'),
         document.getElementById('sidebarParticipateBtn')
     ];
-    const closeModalButton = document.getElementById('closePackageModal');
-    const cancelModalButton = document.getElementById('cancelPackageSelection');
-    const packageCards = document.querySelectorAll('.package-option-card');
-    const packageRadios = document.querySelectorAll('.package-radio');
-    const selectedPackageName = document.getElementById('selectedPackageName');
-    const selectedPackagePrice = document.getElementById('selectedPackagePrice');
-    const selectionError = document.getElementById('packageSelectionError');
-    const continueButton = document.getElementById('continuePackageSelection');
+
+    const closeModalButton = document.getElementById(
+        'closePackageModal'
+    );
+
+    const cancelModalButton = document.getElementById(
+        'cancelPackageSelection'
+    );
+
+    const referencePackageButtons = document.querySelectorAll(
+        '.puja-reference-package-option[data-reference-package]'
+    );
+
+    const referenceSelectedName = document.getElementById(
+        'referenceSelectedPackageName'
+    );
+
+    const referenceSelectedPrice = document.getElementById(
+        'referenceSelectedPackagePrice'
+    );
+
+    const referenceProceedButton = document.getElementById(
+        'openPackageModalReference'
+    );
+
+    const referenceGuideButton = document.getElementById(
+        'openPackageModalGuide'
+    );
+
+    const packageCards = document.querySelectorAll(
+        '.package-option-card'
+    );
+
+    const packageRadios = document.querySelectorAll(
+        '.package-radio'
+    );
+
+    const selectedPackageName = document.getElementById(
+        'selectedPackageName'
+    );
+
+    const selectedPackagePrice = document.getElementById(
+        'selectedPackagePrice'
+    );
+
+    const selectionError = document.getElementById(
+        'packageSelectionError'
+    );
+
+    const continueButton = document.getElementById(
+        'continuePackageSelection'
+    );
+
+
+    /* =========================================================
+       5. OPEN AND CLOSE PACKAGE POPUP
+    ========================================================= */
+
     function openPackageModal() {
+
         if (!packageModal) return;
+
         packageModal.classList.add('show');
-        packageModal.setAttribute('aria-hidden', 'false');
+
+        packageModal.setAttribute(
+            'aria-hidden',
+            'false'
+        );
+
         document.body.style.overflow = 'hidden';
-        const selected = packageModal.querySelector('.package-radio:checked');
+
+        const selected = packageModal.querySelector(
+            '.package-radio:checked'
+        );
+
         if (selected) {
             selected.focus();
         }
     }
+
     function closePackageModal() {
+
         if (!packageModal) return;
+
         packageModal.classList.remove('show');
-        packageModal.setAttribute('aria-hidden', 'true');
+
+        packageModal.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+
         document.body.style.overflow = '';
     }
+
+    /*
+     * Popup is allowed only for these buttons:
+     * - Main Participate button
+     * - Sidebar Participate button
+     * - Puja Package Guide button
+     *
+     * IMPORTANT:
+     * Proceed to Book is intentionally NOT included here.
+     */
+
     openModalButtons.forEach(button => {
+
         if (button && !button.disabled) {
-            button.addEventListener('click', openPackageModal);
+
+            button.addEventListener(
+                'click',
+                openPackageModal
+            );
         }
     });
+
+    if (referenceGuideButton && !referenceGuideButton.disabled) {
+
+        referenceGuideButton.addEventListener(
+            'click',
+            openPackageModal
+        );
+    }
+
     if (closeModalButton) {
-        closeModalButton.addEventListener('click', closePackageModal);
+
+        closeModalButton.addEventListener(
+            'click',
+            closePackageModal
+        );
     }
+
     if (cancelModalButton) {
-        cancelModalButton.addEventListener('click', closePackageModal);
+
+        cancelModalButton.addEventListener(
+            'click',
+            closePackageModal
+        );
     }
+
     if (packageModal) {
+
         packageModal.addEventListener('click', function (event) {
+
             if (event.target === packageModal) {
                 closePackageModal();
             }
+
         });
     }
+
     document.addEventListener('keydown', function (event) {
+
         if (
             event.key === 'Escape' &&
             packageModal?.classList.contains('show')
         ) {
             closePackageModal();
         }
+
     });
 
+
+    /* =========================================================
+       6. UPDATE REFERENCE PACKAGE SELECTION
+    ========================================================= */
+
+    function selectReferencePackage(button) {
+
+        if (!button || button.disabled) return;
+
+        const packageId = button.dataset.referencePackage;
+
+        const matchingRadio = document.querySelector(
+            '.package-radio[value="' + packageId + '"]'
+        );
+
+        if (matchingRadio && matchingRadio.disabled) {
+            return;
+        }
+
+        if (matchingRadio) {
+
+            matchingRadio.checked = true;
+
+            matchingRadio.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
+        }
+
+        referencePackageButtons.forEach(item => {
+
+            const selected = item === button;
+
+            item.classList.toggle(
+                'is-selected',
+                selected
+            );
+
+            item.setAttribute(
+                'aria-pressed',
+                selected ? 'true' : 'false'
+            );
+        });
+
+        const packageName = button.dataset.name || 'Selected Package';
+
+        const packagePrice = Number(
+            button.dataset.price || 0
+        );
+
+        const devotees = Number(
+            button.dataset.devotees || 0
+        );
+
+        if (referenceSelectedName) {
+
+            referenceSelectedName.textContent =
+                packageName +
+                (
+                    devotees
+                        ? ' (' + devotees + ' ' +
+                          (devotees === 1 ? 'participant' : 'participants') + ')'
+                        : ''
+                );
+        }
+
+        if (referenceSelectedPrice) {
+
+            referenceSelectedPrice.textContent =
+                '₹' + packagePrice.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+        }
+
+        if (referenceProceedButton) {
+            referenceProceedButton.disabled = false;
+        }
+    }
+
+    referencePackageButtons.forEach(button => {
+
+        button.addEventListener('click', function () {
+            selectReferencePackage(this);
+        });
+
+    });
+
+
+    /* =========================================================
+       7. PACKAGE POPUP RADIO SELECTION
+    ========================================================= */
+
     function updatePackageSelection() {
+
         packageCards.forEach(card => {
+
             const radio = card.querySelector('.package-radio');
+
             card.classList.toggle(
                 'selected',
                 radio && radio.checked
             );
         });
+
         const selectedPackage = document.querySelector(
             '.package-radio:checked'
         );
+
         if (selectedPackage) {
-            const price = Number(selectedPackage.dataset.price || 0);
-            const name = selectedPackage.dataset.name || 'Selected Package';
+
+            const price = Number(
+                selectedPackage.dataset.price || 0
+            );
+
+            const name = selectedPackage.dataset.name ||
+                'Selected Package';
+
             if (selectedPackageName) {
                 selectedPackageName.textContent = name;
             }
+
             if (selectedPackagePrice) {
-                selectedPackagePrice.textContent = '₹' + price.toLocaleString('en-IN');
+
+                selectedPackagePrice.textContent =
+                    '₹' + price.toLocaleString('en-IN');
             }
+
             if (selectionError) {
                 selectionError.classList.remove('show');
             }
+
         } else {
+
             if (selectedPackageName) {
                 selectedPackageName.textContent = 'No package selected';
             }
+
             if (selectedPackagePrice) {
                 selectedPackagePrice.textContent = '₹0';
             }
         }
     }
+
     packageRadios.forEach(radio => {
+
         radio.addEventListener('change', function () {
             updatePackageSelection();
         });
+
     });
+
     packageCards.forEach(card => {
+
         card.addEventListener('click', function (event) {
+
             if (event.target.closest('input')) return;
+
             const radio = card.querySelector('.package-radio');
-            if (!radio) return;
+
+            if (!radio || radio.disabled) return;
+
             radio.checked = true;
-            radio.dispatchEvent(new Event('change', {
-                bubbles: true
-            }));
+
+            radio.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
+
         });
+
     });
+
     updatePackageSelection();
+
+
+    /* =========================================================
+       8. INITIAL REFERENCE PACKAGE
+    ========================================================= */
+
+    const initiallySelectedReferencePackage = document.querySelector(
+        '.puja-reference-package-option.is-selected[data-reference-package]'
+    );
+
+    if (initiallySelectedReferencePackage) {
+
+        selectReferencePackage(
+            initiallySelectedReferencePackage
+        );
+    }
+
+
+    /* =========================================================
+       9. DIRECT PROCEED TO CART
+    ========================================================= */
+
+    const directCartForm = document.getElementById(
+        'directPujaCartForm'
+    );
+
+    const directCartPackageId = document.getElementById(
+        'directCartPackageId'
+    );
+
+    if (
+        referenceProceedButton &&
+        directCartForm &&
+        directCartPackageId
+    ) {
+
+        /*
+         * Capture the click before any other bubbling click handler.
+         * Do not call openPackageModal() here.
+         */
+
+        referenceProceedButton.addEventListener(
+            'click',
+            function (event) {
+
+                event.preventDefault();
+
+                event.stopPropagation();
+
+                event.stopImmediatePropagation();
+
+                const selectedPackage = document.querySelector(
+                    '.puja-reference-package-option.is-selected[data-reference-package]'
+                );
+
+                if (
+                    !selectedPackage ||
+                    selectedPackage.disabled
+                ) {
+
+                    alert('Please select an available puja package.');
+
+                    return;
+                }
+
+                const packageId =
+                    selectedPackage.dataset.referencePackage;
+
+                if (!packageId) {
+
+                    alert('Please select a valid puja package.');
+
+                    return;
+                }
+
+                directCartPackageId.value = packageId;
+
+                referenceProceedButton.disabled = true;
+
+                referenceProceedButton.innerHTML =
+                    'Please wait... <i class="fa fa-spinner fa-spin"></i>';
+
+                directCartForm.submit();
+
+            },
+            true
+        );
+    }
+
+
+    /* =========================================================
+       10. CONTINUE BUTTON INSIDE PACKAGE POPUP
+    ========================================================= */
+
     if (continueButton) {
+
         continueButton.addEventListener('click', function () {
-            const selected = document.querySelector('.package-radio:checked');
+
+            const selected = document.querySelector(
+                '.package-radio:checked'
+            );
+
             if (!selected || selected.disabled) {
-                if (selectionError) selectionError.classList.add('show');
+
+                if (selectionError) {
+                    selectionError.classList.add('show');
+                }
+
                 return;
             }
-            const packageForm = document.getElementById('onlinePujaPackageForm');
-            const packageIdInput = document.getElementById('selectedPackageId');
+
+            const packageForm = document.getElementById(
+                'onlinePujaPackageForm'
+            );
+
+            const packageIdInput = document.getElementById(
+                'selectedPackageId'
+            );
+
             if (!packageForm || !packageIdInput) {
-                console.error('Package selection form not found.');
+
+                console.error(
+                    'Package selection form not found.'
+                );
+
                 return;
             }
+
             packageIdInput.value = selected.value;
+
             continueButton.disabled = true;
+
             const continueText = continueButton.querySelector('span');
-            if (continueText) continueText.textContent = 'Please wait...';
+
+            if (continueText) {
+                continueText.textContent = 'Please wait...';
+            }
+
             packageForm.submit();
+
         });
     }
- 
+
+
+    /* =========================================================
+       11. FAQ ACCORDION
+    ========================================================= */
+
     document.querySelectorAll('.puja-faq-question').forEach(button => {
+
         button.addEventListener('click', function () {
+
             const currentItem = this.closest('.puja-faq-item');
+
             if (!currentItem) return;
+
             document.querySelectorAll('.puja-faq-item').forEach(item => {
+
                 if (item !== currentItem) {
                     item.classList.remove('open');
                 }
+
             });
+
             currentItem.classList.toggle('open');
+
         });
+
     });
+
+
+    /* =========================================================
+       12. STICKY SECTION NAVIGATION
+    ========================================================= */
+
     const navLinks = document.querySelectorAll('.puja-nav-link');
+
     const sections = Array.from(navLinks)
         .map(link => {
+
             const id = link.getAttribute('href');
+
+            if (!id || !id.startsWith('#')) {
+                return null;
+            }
+
             return document.querySelector(id);
+
         })
         .filter(Boolean);
+
     function setActiveNavigation(sectionId) {
+
         navLinks.forEach(link => {
+
             const isActive =
                 link.getAttribute('href') === '#' + sectionId;
+
             link.classList.toggle('active', isActive);
+
             if (isActive) {
+
                 link.scrollIntoView({
                     behavior: 'smooth',
                     block: 'nearest',
                     inline: 'nearest'
                 });
             }
+
         });
     }
+
     if ('IntersectionObserver' in window && sections.length) {
+
         let observer;
+
         function createSectionObserver() {
+
             if (observer) {
                 observer.disconnect();
             }
+
             const headerHeight = parseFloat(
                 getComputedStyle(document.documentElement)
                     .getPropertyValue('--puja-header-height')
             ) || 0;
+
             const navHeight = navigation
                 ? navigation.offsetHeight
                 : 58;
+
             const topOffset = Math.round(
                 headerHeight + navHeight + 35
             );
-            observer = new IntersectionObserver(function (entries) {
-                const visibleSections = entries
-                    .filter(entry => entry.isIntersecting)
-                    .sort((a, b) => {
-                        return a.boundingClientRect.top -
-                              b.boundingClientRect.top;
-                    });
-                if (visibleSections.length) {
-                    setActiveNavigation(
-                       visibleSections[0].target.id
-                    );
+
+            observer = new IntersectionObserver(
+                function (entries) {
+
+                    const visibleSections = entries
+                        .filter(entry => entry.isIntersecting)
+                        .sort((a, b) => {
+                            return a.boundingClientRect.top -
+                                b.boundingClientRect.top;
+                        });
+
+                    if (visibleSections.length) {
+
+                        setActiveNavigation(
+                            visibleSections[0].target.id
+                        );
+                    }
+
+                },
+                {
+                    root: null,
+                    rootMargin:
+                        '-' + topOffset + 'px 0px -60% 0px',
+                    threshold: 0
                 }
-            }, {
-                root: null,
-                rootMargin:
-                   '-' + topOffset + 'px 0px -60% 0px',
-                threshold: 0
-            });
+            );
+
             sections.forEach(section => {
                 observer.observe(section);
             });
         }
+
         createSectionObserver();
-        window.addEventListener('resize', createSectionObserver);
+
+        window.addEventListener(
+            'resize',
+            createSectionObserver
+        );
     }
 
+
+    /* =========================================================
+       13. NAVIGATION CLICK
+    ========================================================= */
+
     navLinks.forEach(link => {
+
         link.addEventListener('click', function (event) {
+
             const targetId = this.getAttribute('href');
+
             const target = document.querySelector(targetId);
+
             if (!target) return;
+
             event.preventDefault();
+
             const headerHeight = parseFloat(
-               getComputedStyle(document.documentElement)
-                   .getPropertyValue('--puja-header-height')
+                getComputedStyle(document.documentElement)
+                    .getPropertyValue('--puja-header-height')
             ) || 0;
+
             const navHeight = navigation
                 ? navigation.offsetHeight
                 : 58;
+
             const gap = window.innerWidth <= 767 ? 7 : 12;
+
             const extraSpace = 25;
+
             const totalOffset =
                 headerHeight +
                 gap +
                 navHeight +
                 extraSpace;
+
             const targetPosition =
                 target.getBoundingClientRect().top +
                 window.scrollY -
                 totalOffset;
+
             navLinks.forEach(item => {
                 item.classList.remove('active');
             });
+
             this.classList.add('active');
+
             window.scrollTo({
                 top: Math.max(0, targetPosition),
                 behavior: 'smooth'
             });
+
             history.replaceState(
                 null,
                 '',
                 targetId
             );
+
         });
+
     });
+
+
+    /* =========================================================
+       14. STICKY NAVIGATION STATUS
+    ========================================================= */
+
     function updateStickyNavigation() {
+
         if (!navigation) return;
+
         const rect = navigation.getBoundingClientRect();
+
         const headerHeight = parseFloat(
             getComputedStyle(document.documentElement)
                 .getPropertyValue('--puja-header-height')
         ) || 0;
+
         if (rect.top <= headerHeight + 15) {
+
             navigation.classList.add('is-sticky');
+
         } else {
+
             navigation.classList.remove('is-sticky');
+
         }
     }
+
     window.addEventListener(
         'scroll',
         updateStickyNavigation,
         { passive: true }
     );
+
     updateStickyNavigation();
+
 });
 </script>
 @endpush
