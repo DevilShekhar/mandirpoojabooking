@@ -3,10 +3,15 @@
 @section('title', 'Sanatan Event Details')
 
 @section('content')
+<style>
+    .text-primary-maroon {
+    color: #610233 !important;
+}
+</style>
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Sanatan Event Details</h4>
+            <h4 class="mb-1 text-primary-maroon">Sanatan Event Details</h4>
             <p class="text-muted mb-0">View complete religious event information.</p>
         </div>
         <div class="d-flex gap-2">
@@ -30,7 +35,7 @@
         <div class="col-lg-8">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Event Information</h5>
+                    <h5 class="mb-0 text-primary-maroon">Event Information</h5>
                 </div>
                 <div class="card-body">
                     <div class="row mb-3">
@@ -151,7 +156,7 @@
 
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Record Information</h5>
+                    <h5 class="mb-0 text-primary-maroon">Record Information</h5>
                 </div>
                 <div class="card-body">
                     <div class="row mb-3">
@@ -184,7 +189,7 @@
         <div class="col-lg-4">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Event Image</h5>
+                    <h5 class="mb-0 text-primary-maroon">Event Image</h5>
                 </div>
                 <div class="card-body text-center">
                     @if($sanatan->image)
@@ -200,7 +205,7 @@
 
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Banner Image</h5>
+                    <h5 class="mb-0 text-primary-maroon">Banner Image</h5>
                 </div>
                 <div class="card-body text-center">
                     @if($sanatan->banner_image)
