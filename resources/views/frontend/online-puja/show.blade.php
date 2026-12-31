@@ -268,50 +268,46 @@
             {{-- PUJA COUNTDOWN --}}
             @if($pujaDate && $pujaDate->isFuture())
                 <div class="puja-countdown-section">
-                    <div class="countdown-heading">
-                        <span class="countdown-icon">
-                            <i class="fa fa-hourglass-half"></i>
-                        </span>
-                        <div>
-                            <h3>Puja Begins In</h3>
-                            <p>Time remaining for this sacred ceremony</p>
-                        </div>
-                    </div>
-
-                    <div class="puja-countdown-timer"
-                        id="pujaCountdown"
-                        data-date="{{ $pujaDate->toIso8601String() }}">
-
-                        <div class="countdown-box">
-                            <strong id="countdownDays">00</strong>
-                            <span>Days</span>
+                    <div class="puja-countdown-main">
+                        <div class="countdown-heading">
+                            <span class="countdown-icon" aria-hidden="true">
+                                <i class="fa fa-hourglass-half"></i>
+                            </span>
+                            <div class="countdown-heading-copy">
+                                <h3>Puja Begins In</h3>
+                                <p>Time remaining for this sacred ceremony</p>
+                            </div>
                         </div>
 
-                        <div class="countdown-separator">:</div>
-
-                        <div class="countdown-box">
-                            <strong id="countdownHours">00</strong>
-                            <span>Hours</span>
-                        </div>
-
-                        <div class="countdown-separator">:</div>
-
-                        <div class="countdown-box">
-                            <strong id="countdownMinutes">00</strong>
-                            <span>Minutes</span>
-                        </div>
-
-                        <div class="countdown-separator">:</div>
-
-                        <div class="countdown-box">
-                            <strong id="countdownSeconds">00</strong>
-                            <span>Seconds</span>
+                        <div class="puja-countdown-timer"
+                             id="pujaCountdown"
+                             data-date="{{ $pujaDate->toIso8601String() }}"
+                             aria-live="off">
+                            <div class="countdown-box">
+                                <strong id="countdownDays">00</strong>
+                                <span>Days</span>
+                            </div>
+                            <div class="countdown-separator" aria-hidden="true">:</div>
+                            <div class="countdown-box">
+                                <strong id="countdownHours">00</strong>
+                                <span>Hours</span>
+                            </div>
+                            <div class="countdown-separator" aria-hidden="true">:</div>
+                            <div class="countdown-box">
+                                <strong id="countdownMinutes">00</strong>
+                                <span>Minutes</span>
+                            </div>
+                            <div class="countdown-separator" aria-hidden="true">:</div>
+                            <div class="countdown-box">
+                                <strong id="countdownSeconds">00</strong>
+                                <span>Seconds</span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="countdown-footer">
-                        <i class="fa fa-calendar"></i>
-                        {{ $pujaDate->format('d M Y, h:i A') }}
+                        <span class="countdown-date-icon"><i class="fa fa-calendar"></i></span>
+                        <span>{{ $pujaDate->format('d M Y, h:i A') }}</span>
                     </div>
                 </div>
             @endif
@@ -396,7 +392,7 @@
         </div>
     </div>
 </div>
-<section class="puja-reference-overview">
+<section class="puja-reference-overview puja-tab-panel" id="significance">
     <div class="container">
         <div class="puja-reference-overview-card">
             <div class="puja-reference-overview-copy">
@@ -472,7 +468,7 @@
             <div class="puja-content-main">
                 
                 @if($onlinePuja->puja_benefits)
-                    <section class="puja-content-block" id="benefits">
+                    <section class="puja-content-block puja-tab-panel" id="benefits">
                         <div class="section-heading">
                             <span class="section-eyebrow">DIVINE POSSIBILITIES</span>
                             <h2>Benefits of This Puja</h2>
@@ -484,7 +480,7 @@
                     </section>
                 @endif
                 @if($onlinePuja->puja_procedure)
-                    <section class="puja-content-block" id="procedure">
+                    <section class="puja-content-block puja-tab-panel" id="procedure">
                         <div class="section-heading">
                             <span class="section-eyebrow">THE SACRED PROCESS</span>
                             <h2>Puja Procedure</h2>
@@ -496,7 +492,7 @@
                     </section>
                 @endif
                 @if($onlinePuja->what_you_will_receive)
-                    <section class="puja-content-block" id="receive">
+                    <section class="puja-content-block puja-tab-panel" id="receive">
                         <div class="section-heading">
                             <span class="section-eyebrow">YOUR PARTICIPATION</span>
                             <h2>What You Will Receive</h2>
@@ -508,7 +504,7 @@
                     </section>
                 @endif
                 @if($onlinePuja->temple_name)
-                    <section class="puja-content-block" id="temple">
+                    <section class="puja-content-block puja-tab-panel" id="temple">
                         <div class="section-heading">
                             <span class="section-eyebrow">SACRED DESTINATION</span>
                             <h2>About the Temple</h2>
@@ -542,7 +538,7 @@
                     </section>
                 @endif
                 @if($faqs->count() > 0)
-                    <section class="puja-content-block" id="faqs">
+                    <section class="puja-content-block puja-tab-panel" id="faqs">
                         <h2>Frequently Asked Questions</h2>
                         @foreach($faqs as $index => $faq)
                             <div class="puja-faq-item {{ $index == 0 ? 'open' : '' }}">
@@ -558,45 +554,7 @@
                     </section>
                 @endif
             </div>
-            <aside class="puja-content-sidebar">
-                <div class="sidebar-booking-card">
-                    <div class="sidebar-card-top">
-                        <span class="sidebar-eyebrow">YOUR DIVINE JOURNEY</span>
-                        <h3>Be a Part of This Sacred Puja</h3>
-                        <p>Choose a participation package and receive divine blessings.</p>
-                    </div>                 
-                    <button type="button"
-                            class="sidebar-participate-btn"
-                            id="sidebarParticipateBtn"
-                            {{ $packages->isEmpty() || $availableSeats <= 0 && $onlinePuja->total_seat ? 'disabled' : '' }}>
-                        Choose Your Package
-                        <i class="fa fa-arrow-right"></i>
-                    </button>
-                    <div class="sidebar-assurance">
-                        <i class="fa fa-lock"></i>
-                        Safe and Secure Participation
-                    </div>
-                </div>
-                <div class="sidebar-highlights-card">
-                    <h4>Participation Highlights</h4>
-                    <div class="sidebar-highlight">
-                        <i class="fa fa-check-circle"></i>
-                        <span>Traditional Vedic rituals</span>
-                    </div>
-                    <div class="sidebar-highlight">
-                        <i class="fa fa-check-circle"></i>
-                        <span>Experienced priests</span>
-                    </div>
-                    <div class="sidebar-highlight">
-                        <i class="fa fa-check-circle"></i>
-                        <span>Online participation</span>
-                    </div>
-                    <div class="sidebar-highlight">
-                        <i class="fa fa-check-circle"></i>
-                        <span>Participation confirmation</span>
-                    </div>
-                </div>
-            </aside>
+            
         </div>
     </div>
 </section>
@@ -1616,13 +1574,6 @@
     background: #fff;
 }
 
-.puja-content-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 310px;
-    gap: 50px;
-    align-items: start;
-}
-
 .puja-content-main {
     min-width: 0;
 }
@@ -2470,9 +2421,6 @@
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .puja-content-layout {
-        grid-template-columns: 1fr;
-    }
 
     .puja-content-sidebar {
         position: static;
@@ -2895,10 +2843,9 @@
 .trust-item span { display:block; color:#75676a; font-size:10px; margin-top:2px; }
 .puja-section-navigation { z-index:40; background:rgba(255,250,242,.96); border-top:1px solid #eadfcf; border-bottom:1px solid #e7d9c8; box-shadow:0 4px 12px rgba(45,20,30,.05); }
 .puja-section-nav-inner { display:flex; align-items:center; justify-content:space-around; gap:8px; overflow-x:auto; scrollbar-width:thin; }
-.puja-nav-link { flex:0 0 auto; padding:14px 17px; color:#4c303b; font-size:12px; font-weight:700; border-radius:8px; white-space:nowrap; }
+.puja-nav-link { flex:0 0 auto; padding:14px 56px; color:#4c303b; font-size:12px; font-weight:700; border-radius:8px; white-space:nowrap; }
 .puja-nav-link.active,.puja-nav-link:hover { color:#fff; background:var(--puja-primary); }
 .puja-content-section { padding:25px 0 38px; background:#fffaf2; }
-.puja-content-layout { display:grid; grid-template-columns:minmax(0,1fr) 285px; gap:22px; align-items:start; }
 .puja-content-main { min-width:0; }
 .puja-content-block { margin-bottom:18px; padding:22px; border:1px solid #eadfcf; border-radius:14px; background:#fff; box-shadow:0 4px 15px rgba(70,40,20,.035); scroll-margin-top:110px; }
 .section-heading { margin-bottom:13px; }
@@ -2956,7 +2903,6 @@
     .puja-hero-grid { grid-template-columns:1fr 1fr; gap:16px; }
     .puja-gallery-main { height:330px; }
     .puja-info-column { padding:18px; }
-    .puja-content-layout { grid-template-columns:minmax(0,1fr) 250px; gap:15px; }
     .trust-item { justify-content:flex-start; }
     .trust-item strong { font-size:11px; }
     .trust-item span { font-size:9px; }
@@ -2976,7 +2922,6 @@
     .puja-section-nav-inner { justify-content:flex-start; padding:0 4px; }
     .puja-nav-link { padding:12px 13px; font-size:11px; }
     .puja-content-section { padding:17px 0 28px; }
-    .puja-content-layout { grid-template-columns:1fr; }
     .puja-content-sidebar { position:static; grid-template-columns:1fr 1fr; }
     .puja-content-block { padding:17px 14px; margin-bottom:13px; }
     .section-heading h2,.related-section-heading h2 { font-size:22px; }
@@ -3853,6 +3798,275 @@
     }
 }
 
+
+
+/* =========================================================
+   PUJA CONTENT TABS
+   Panels are switched by the navigation; no page scrolling.
+========================================================= */
+.puja-tab-panel {
+    display: none !important;
+}
+
+.puja-tab-panel.active {
+    display: block !important;
+    animation: pujaTabFadeIn .22s ease both;
+}
+
+@keyframes pujaTabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.puja-nav-link {
+    cursor: pointer;
+}
+
+.puja-nav-link.active {
+    color: #fff !important;
+}
+
+.puja-nav-link.active::after {
+    width: 100% !important;
+}
+
+.puja-content-block.puja-tab-panel {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+
+
+/* =========================================================
+   FINAL OVERRIDES: REFERENCE COUNTDOWN + CLICKABLE CONTENT TABS
+========================================================= */
+.puja-countdown-section {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px 22px;
+    color: #fff6e6;
+    background: linear-gradient(105deg, #76002f 0%, #610233 48%, #43001f 100%);
+    border: 3px solid #d3ae41;
+    border-radius: 23px;
+    box-shadow: 0 7px 22px rgba(70, 0, 35, .18), inset 0 0 0 2px rgba(255, 226, 145, .12);
+    position: relative;
+    overflow: hidden;
+}
+
+.puja-countdown-section::before,
+.puja-countdown-section::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 23px;
+    height: 56px;
+    border: 1px solid rgba(211, 174, 65, .7);
+    transform: translateY(-50%);
+    opacity: .65;
+    pointer-events: none;
+}
+.puja-countdown-section::before { left: -13px; border-radius: 0 22px 22px 0; }
+.puja-countdown-section::after { right: -13px; border-radius: 22px 0 0 22px; }
+
+.puja-countdown-main {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: clamp(18px, 3vw, 42px);
+}
+
+.countdown-heading {
+    display: flex;
+    align-items: center;
+    flex: 0 1 38%;
+    min-width: 220px;
+    gap: 16px;
+    margin: 0;
+}
+
+.countdown-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    color: #f4ce55;
+    background: transparent;
+    border: 3px solid #d3ae41;
+    border-radius: 22px;
+    outline: 1px solid rgba(211,174,65,.6);
+    outline-offset: 4px;
+    font-size: 29px;
+}
+
+.countdown-heading h3 {
+    margin: 0 0 7px;
+    color: #fff4dc;
+    font-family: Georgia, serif;
+    font-size: clamp(19px, 1.8vw, 29px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+.countdown-heading p {
+    margin: 0;
+    color: rgba(255, 246, 230, .88);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.puja-countdown-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: clamp(5px, .8vw, 13px);
+}
+
+.countdown-box {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 66px;
+    max-width: 90px;
+    min-height: 70px;
+    padding: 9px 7px;
+    background: #fff4df;
+    border: 1px solid #e6c77d;
+    border-radius: 15px;
+    box-shadow: 0 3px 8px rgba(35, 0, 16, .16);
+}
+.countdown-box strong {
+    display: block;
+    color: #610233;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.countdown-box span {
+    display: block;
+    margin-top: 8px;
+    color: #4d1a2d;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+.countdown-separator {
+    flex: 0 0 auto;
+    color: #f0ce65;
+    font-size: clamp(23px, 2.3vw, 38px);
+    font-weight: 900;
+}
+
+.countdown-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    gap: 12px;
+    min-width: 170px;
+    margin: 0;
+    padding: 8px 0 8px 22px;
+    border-top: 0;
+    border-left: 2px solid rgba(211,174,65,.85);
+    color: #fff4df;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+}
+.countdown-date-icon {
+    color: #f0ca4f;
+    font-size: 32px;
+}
+.countdown-completed {
+    width: 100%;
+    color: #610233;
+    background: #fff4df;
+    border-color: #d3ae41;
+}
+
+/* Tab panels: only the selected content is visible. */
+.puja-tab-panel { display: none !important; }
+.puja-tab-panel.active {
+    display: block !important;
+    animation: pujaTabFadeIn .22s ease both;
+}
+.puja-nav-link { cursor: pointer; }
+.puja-nav-link.active {
+    color: #fff !important;
+    background: #610233 !important;
+}
+.puja-nav-link.active::after { width: 100% !important; }
+
+@media (max-width: 991px) {
+    .puja-countdown-section { gap: 14px; padding: 15px; }
+    .puja-countdown-main { gap: 14px; }
+    .countdown-heading { min-width: 185px; gap: 12px; }
+    .countdown-icon { flex-basis: 56px; width: 56px; height: 56px; font-size: 23px; }
+    .countdown-footer { min-width: 135px; padding-left: 14px; font-size: 12px; }
+    .countdown-date-icon { font-size: 26px; }
+    .countdown-box { min-width: 52px; min-height: 75px; }
+}
+
+@media (max-width: 767px) {
+    .puja-countdown-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 13px;
+        padding: 16px 13px;
+        border-radius: 17px;
+    }
+    .puja-countdown-main {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+    .countdown-heading { flex: 0 0 auto; min-width: 0; }
+    .countdown-icon { flex-basis: 52px; width: 52px; height: 52px; border-radius: 16px; font-size: 22px; }
+    .countdown-heading h3 { font-size: 21px; }
+    .countdown-heading p { font-size: 11px; }
+    .puja-countdown-timer { width: 100%; gap: 5px; }
+    .countdown-box { min-width: 0; min-height: 69px; padding: 9px 3px; border-radius: 10px; }
+    .countdown-box strong { font-size: clamp(21px, 6vw, 30px); }
+    .countdown-box span { margin-top: 6px; font-size: 8px; }
+    .countdown-separator { font-size: 20px; }
+    .countdown-footer {
+        justify-content: flex-start;
+        min-width: 0;
+        padding: 11px 0 0;
+        border-left: 0;
+        border-top: 1px solid rgba(211,174,65,.65);
+        font-size: 12px;
+    }
+    .countdown-date-icon { font-size: 23px; }
+    .puja-nav-link { padding: 10px 13px; }
+}
+
+@media (max-width: 380px) {
+    .puja-countdown-section { padding: 13px 9px; }
+    .countdown-box strong { font-size: 20px; }
+    .countdown-box span { font-size: 7px; }
+    .countdown-separator { font-size: 16px; }
+}
+
 </style>
 @endpush
 @push('scripts')
@@ -4667,204 +4881,92 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     /* =========================================================
-       12. STICKY SECTION NAVIGATION
+       12. TAB NAVIGATION
+       Overview is selected by default. Clicking a tab only
+       switches its panel and never scrolls the page.
     ========================================================= */
 
-    const navLinks = document.querySelectorAll('.puja-nav-link');
+    const navLinks = Array.from(
+        document.querySelectorAll('.puja-nav-link')
+    );
 
-    const sections = Array.from(navLinks)
-        .map(link => {
+    const tabPanels = Array.from(
+        document.querySelectorAll('.puja-tab-panel')
+    );
 
-            const id = link.getAttribute('href');
+    function activatePujaTab(targetId, updateHash = true) {
 
-            if (!id || !id.startsWith('#')) {
-                return null;
-            }
+        if (!targetId) return;
 
-            return document.querySelector(id);
+        const targetPanel = document.querySelector(targetId);
 
-        })
-        .filter(Boolean);
-
-    function setActiveNavigation(sectionId) {
+        if (!targetPanel || !targetPanel.classList.contains('puja-tab-panel')) {
+            return;
+        }
 
         navLinks.forEach(link => {
 
-            const isActive =
-                link.getAttribute('href') === '#' + sectionId;
+            const isActive = link.getAttribute('href') === targetId;
 
             link.classList.toggle('active', isActive);
-
-            if (isActive) {
-
-                link.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'nearest',
-                    inline: 'nearest'
-                });
-            }
+            link.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            link.setAttribute('role', 'tab');
+            link.setAttribute('tabindex', isActive ? '0' : '-1');
 
         });
-    }
 
-    if ('IntersectionObserver' in window && sections.length) {
+        tabPanels.forEach(panel => {
 
-        let observer;
+            const isActive = panel === targetPanel;
 
-        function createSectionObserver() {
+            panel.classList.toggle('active', isActive);
+            panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
 
-            if (observer) {
-                observer.disconnect();
-            }
+        });
 
-            const headerHeight = parseFloat(
-                getComputedStyle(document.documentElement)
-                    .getPropertyValue('--puja-header-height')
-            ) || 0;
-
-            const navHeight = navigation
-                ? navigation.offsetHeight
-                : 58;
-
-            const topOffset = Math.round(
-                headerHeight + navHeight + 35
-            );
-
-            observer = new IntersectionObserver(
-                function (entries) {
-
-                    const visibleSections = entries
-                        .filter(entry => entry.isIntersecting)
-                        .sort((a, b) => {
-                            return a.boundingClientRect.top -
-                                b.boundingClientRect.top;
-                        });
-
-                    if (visibleSections.length) {
-
-                        setActiveNavigation(
-                            visibleSections[0].target.id
-                        );
-                    }
-
-                },
-                {
-                    root: null,
-                    rootMargin:
-                        '-' + topOffset + 'px 0px -60% 0px',
-                    threshold: 0
-                }
-            );
-
-            sections.forEach(section => {
-                observer.observe(section);
-            });
+        if (updateHash) {
+            history.replaceState(null, '', targetId);
         }
-
-        createSectionObserver();
-
-        window.addEventListener(
-            'resize',
-            createSectionObserver
-        );
     }
-
-
-    /* =========================================================
-       13. NAVIGATION CLICK
-    ========================================================= */
 
     navLinks.forEach(link => {
 
         link.addEventListener('click', function (event) {
 
-            const targetId = this.getAttribute('href');
+            event.preventDefault();
 
-            const target = document.querySelector(targetId);
+            activatePujaTab(this.getAttribute('href'));
 
-            if (!target) return;
+        });
+
+        link.addEventListener('keydown', function (event) {
+
+            if (event.key !== 'Enter' && event.key !== ' ') {
+                return;
+            }
 
             event.preventDefault();
 
-            const headerHeight = parseFloat(
-                getComputedStyle(document.documentElement)
-                    .getPropertyValue('--puja-header-height')
-            ) || 0;
-
-            const navHeight = navigation
-                ? navigation.offsetHeight
-                : 58;
-
-            const gap = window.innerWidth <= 767 ? 7 : 12;
-
-            const extraSpace = 25;
-
-            const totalOffset =
-                headerHeight +
-                gap +
-                navHeight +
-                extraSpace;
-
-            const targetPosition =
-                target.getBoundingClientRect().top +
-                window.scrollY -
-                totalOffset;
-
-            navLinks.forEach(item => {
-                item.classList.remove('active');
-            });
-
-            this.classList.add('active');
-
-            window.scrollTo({
-                top: Math.max(0, targetPosition),
-                behavior: 'smooth'
-            });
-
-            history.replaceState(
-                null,
-                '',
-                targetId
-            );
+            activatePujaTab(this.getAttribute('href'));
 
         });
 
     });
 
+    if (navLinks.length && tabPanels.length) {
 
-    /* =========================================================
-       14. STICKY NAVIGATION STATUS
-    ========================================================= */
+        const overviewLink = navLinks.find(
+            link => link.getAttribute('href') === '#significance'
+        );
 
-    function updateStickyNavigation() {
+        const initialLink = overviewLink || navLinks[0];
 
-        if (!navigation) return;
+        activatePujaTab(
+            initialLink.getAttribute('href'),
+            false
+        );
 
-        const rect = navigation.getBoundingClientRect();
-
-        const headerHeight = parseFloat(
-            getComputedStyle(document.documentElement)
-                .getPropertyValue('--puja-header-height')
-        ) || 0;
-
-        if (rect.top <= headerHeight + 15) {
-
-            navigation.classList.add('is-sticky');
-
-        } else {
-
-            navigation.classList.remove('is-sticky');
-
-        }
     }
-
-    window.addEventListener(
-        'scroll',
-        updateStickyNavigation,
-        { passive: true }
-    );
-
-    updateStickyNavigation();
 
 });
 </script>
