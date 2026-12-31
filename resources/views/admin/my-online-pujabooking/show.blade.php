@@ -44,7 +44,7 @@
         padding: 30px;
         border-radius: 15px;
         color: #fff;
-        background: linear-gradient(120deg, #29245c, #4936a5, #7355c7);
+        background: linear-gradient(120deg, #610233, #610233, #610233);
         box-shadow: 0 8px 25px rgba(65, 53, 150, .18);
         margin-bottom: 25px;
     }
@@ -84,10 +84,10 @@
         display: inline-block;
         margin-top: 13px;
         padding: 7px 13px;
-        background: rgba(255,255,255,.13);
-        border: 1px solid rgba(255,255,255,.2);
+        background: #FFF6E6;
+        border: 1px solid rgba(211,174,65,.1);
         border-radius: 7px;
-        color: #fff;
+        color: #D3AE41;
         font-size: 12px;
     }
 
@@ -145,48 +145,48 @@
 
     /* Section Color Themes */
     .theme-purple {
-        border-top: 4px solid #7355c7;
+        border-top: 4px solid #610233;
     }
 
     .theme-purple .section-icon {
-        color: #7355c7;
+        color: #610233;
         background: #f0ebff;
     }
 
     .theme-blue {
-        border-top: 4px solid #3283d9;
+        border-top: 4px solid #610233;
     }
 
     .theme-blue .section-icon {
-        color: #3283d9;
+        color: #610233;
         background: #eaf4ff;
     }
 
     .theme-orange {
-        border-top: 4px solid #e89a32;
+        border-top: 4px solid #610233;
     }
 
     .theme-orange .section-icon {
-        color: #dc8a20;
-        background: #fff4e5;
+        color: #D3AE41;
+        background: #FFF6E6;
     }
 
     .theme-green {
-        border-top: 4px solid #27a879;
+        border-top: 4px solid #610233;
     }
 
     .theme-green .section-icon {
-        color: #22996d;
+        color: #610233;
         background: #e7f8f0;
     }
 
     .theme-pink {
-        border-top: 4px solid #df6090;
+        border-top: 4px solid #610233;
     }
 
     .theme-pink .section-icon {
-        color: #d94d81;
-        background: #fff0f5;
+        color: #610233;
+        background: #FFF6E6;
     }
     .theme-red {
         border-top: 4px solid #dd665b;
@@ -203,8 +203,8 @@
         gap: 13px;
         padding: 16px;
         border-radius: 10px;
-        border: 1px solid #edf0f5;
-        background: #fafbfe;
+        border: 1px solid #D3AE41;
+        background: #FFF6E6;
         height: 100%;
         transition: all .2s ease;
     }
@@ -256,17 +256,17 @@
     /* Individual Icon Colors */
     .icon-purple {
         background: #f0ebff;
-        color: #7355c7;
+        color: #610233;
     }
 
     .icon-blue {
         background: #eaf4ff;
-        color: #3283d9;
+        color: #610233;
     }
 
     .icon-orange {
-        background: #fff4e5;
-        color: #dc8a20;
+        background: #610233;
+        color: #D3AE41;
     }
 
     .icon-green {
@@ -322,8 +322,8 @@
 
     /* Package */
     .package-highlight {
-        background: linear-gradient(135deg, #fff8ec, #fff2dc);
-        border: 1px solid #f9e3bb;
+        background: linear-gradient(135deg, #FFF6E6, #FFF6E6);
+        border: 1px solid #D3AE41;
     }
 
     .package-description-box {
@@ -381,15 +381,15 @@
 
     /* Payment */
     .payment-highlight {
-        background: linear-gradient(135deg, #fff0f5, #fff7fa);
-        border: 1px solid #f8dce7;
+        background: linear-gradient(135deg, #FFF6E6, #FFF6E6);
+        border: 1px solid #D3AE41;
         border-radius: 11px;
         padding: 23px;
         height: 100%;
     }
 
     .payment-highlight .payment-label {
-        color: #a16a82;
+        color: #610233;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
@@ -399,7 +399,7 @@
     .payment-highlight .payment-amount {
         font-size: 26px;
         font-weight: 800;
-        color: #ca477b;
+        color: #610233;
         margin: 0;
     }
 
@@ -823,7 +823,7 @@
                 <div class="col-lg-4 col-md-6 mb-3">
                     <div class="info-box package-highlight">
                         <div class="info-icon icon-green">
-                            <i class="fa fa-inr"></i>
+                            <i class="fa fa-inr" aria-hidden="true"></i>
                         </div>
                         <div class="info-content">
                             <span class="info-label">Package Price</span>

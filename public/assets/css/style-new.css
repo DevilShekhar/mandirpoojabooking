@@ -5022,7 +5022,7 @@ pre {
     display: inline-block;
     font-size: 24px;
     margin-top: 3px;
-    color: #34395e;
+    color: #610233;
 }
 .section .section-header .section-header-back {
     margin-right: 15px;
@@ -8969,8 +8969,8 @@ body:not(.sidebar-mini)
     color: #6777ef;
 }
 .theme-white .btn-primary {
-    background-color: #6777ef;
-    border-color: transparent !important;
+    background-color: #610233;
+    border-color: #610233;
     color: #fff;
 }
 .theme-white .btn-primary:focus {
